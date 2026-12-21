@@ -2,7 +2,7 @@
 """Build the seeded, SYNTHETIC SQLite database used by the SQL tool.
 
 Deterministic: same seed -> identical database. Values follow data/kb/fact_sheet.md.
-Run: python src/supportdb/seed.py [--out data/db/support.db]
+Run: python -m supportdb.seed [--out data/db/support.db]
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import sqlite3
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT = REPO_ROOT / "data" / "db" / "support.db"
@@ -200,7 +200,8 @@ def _people(rng: random.Random):
     names = rng.sample([(f, l) for f in FIRST for l in LAST], N_CUSTOMERS - len(ANCHOR_CUSTOMERS))
     closed_ids = sorted(rng.sample(range(5, N_CUSTOMERS + 1), N_CLOSED))
     closed_account = {cid: N_CUSTOMERS + i + 1 for i, cid in enumerate(closed_ids)}
-    customers, accounts = [], []
+    customers: list[tuple[Any, ...]] = []
+    accounts: list[tuple[Any, ...]] = []
     tier_of: dict[int, str] = {}
     opened: dict[int, date] = {}
     for cid, name, email, phone, city, tier, kyc, lang, created in ANCHOR_CUSTOMERS:

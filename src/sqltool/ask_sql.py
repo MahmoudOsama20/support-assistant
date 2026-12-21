@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """SQL tool CLI.
 
-  python src/sqltool/ask_sql.py --show-prompt
-  python src/sqltool/ask_sql.py --sql "SELECT ..."          # validator + executor only, no LLM
-  python src/sqltool/ask_sql.py "question"                  # full tool (needs LLM env vars)
-  python src/sqltool/ask_sql.py --dev-cases [--limit N]     # execution match vs gold SQL
+  python -m sqltool.ask_sql --show-prompt
+  python -m sqltool.ask_sql --sql "SELECT ..."          # validator + executor only, no LLM
+  python -m sqltool.ask_sql "question"                  # full tool (needs LLM env vars)
+  python -m sqltool.ask_sql --dev-cases [--limit N]     # execution match vs gold SQL
 """
 from __future__ import annotations
 
@@ -13,23 +13,21 @@ import asyncio
 import dataclasses
 import json
 import os
-import sys
 from pathlib import Path
+from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from rag.normalize import detect_language  # noqa: E402
-from sqltool.dev_cases import DEV_CASES  # noqa: E402
-from sqltool.execute import SqlExecutionError, execute_readonly, fetch_sample_rows  # noqa: E402
-from sqltool.generate import answer_sql_question  # noqa: E402
-from sqltool.schema import build_schema_prompt  # noqa: E402
-from sqltool.validate import SqlRejected, validate_sql  # noqa: E402
+from rag.normalize import detect_language
+from sqltool.dev_cases import DEV_CASES
+from sqltool.execute import SqlExecutionError, execute_readonly, fetch_sample_rows
+from sqltool.generate import answer_sql_question
+from sqltool.schema import build_schema_prompt
+from sqltool.validate import SqlRejected, validate_sql
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = ROOT / "data" / "db" / "support.db"
 
 
-def _norm(rows: list[list]) -> list[tuple]:
+def _norm(rows: list[list[Any]]) -> list[tuple[Any, ...]]:
     return sorted((tuple(round(v, 4) if isinstance(v, float) else v for v in r) for r in rows), key=repr)
 
 
@@ -85,6 +83,7 @@ async def _run_dev_cases(db: Path, timeout: float, limit: int | None) -> int:
             print(f"     q: {case.question}\n     sql: {outcome.sql}\n     got: {outcome.rows}\n     want: {want}")
         records.append({"id": case.id, "pass": ok, "status": outcome.status, "sql": outcome.sql,
                         "rows": outcome.rows, "failure_codes": outcome.failure_codes, "llm_calls": outcome.llm_calls})
+    await complete.aclose()
     print(f"\n{passed}/{len(cases)} passed")
     model = os.environ.get("LLM_MODEL", "openai/gpt-oss-120b").replace("/", "_")
     out = ROOT / "results" / "sql" / f"dev_cases_{model}.json"

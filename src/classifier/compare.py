@@ -12,6 +12,7 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import yaml
@@ -118,7 +119,7 @@ def bootstrap_metrics(t, preds, ids, n_classes, n_boot, seed):
 
 def scope_report(t, preds, ids, n_classes, n_boot, seed, pairs):
     boot = bootstrap_metrics(t, preds, ids, n_classes, n_boot, seed)
-    out = {"n": int(len(t)), "models": {}, "diffs": {}}
+    out: dict[str, Any] = {"n": len(t), "models": {}, "diffs": {}}
     point = {n: present_metrics(t, p, n_classes) for n, p in preds.items()}
     for n, (acc, f1) in point.items():
         out["models"][n] = {
@@ -175,7 +176,7 @@ def arabic_buckets(keys, utts: dict[Key, str], t, preds) -> dict:
     for name, m in (("has_arabic", flags), ("no_arabic", ~flags)):
         idx = sel[m]
         out[name] = {
-            "n": int(len(idx)),
+            "n": len(idx),
             "accuracy": {n: (float((p[idx] == t[idx]).mean()) if len(idx) else None) for n, p in preds.items()},
         }
     return out

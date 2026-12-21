@@ -7,16 +7,12 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
 from typing import NamedTuple
 
-if __package__ in (None, ""):  # direct execution: make `rag` importable
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from rank_bm25 import BM25Okapi
 
-from rank_bm25 import BM25Okapi  # noqa: E402
-
-from rag.chunking import Chunk, load_chunks  # noqa: E402
-from rag.normalize import tokenize  # noqa: E402
+from rag.chunking import Chunk, load_chunks
+from rag.normalize import tokenize
 
 
 class Hit(NamedTuple):

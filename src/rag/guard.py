@@ -29,7 +29,7 @@ def foreign_host(text: str) -> str | None:
     """First hostname/email domain in the text that is not the official domain or a subdomain of it."""
     for host in _HOST.findall(normalize_text(text)):
         if host != OFFICIAL_DOMAIN and not host.endswith("." + OFFICIAL_DOMAIN):
-            return host
+            return str(host)
     return None
 
 

@@ -6,17 +6,15 @@ import argparse
 import json
 import platform
 import random
-import sys
 import time
 from pathlib import Path
 
+import numpy as np
+import torch
+
+from classifier.model import load_classifier, predict_probs
+
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "src"))
-
-import numpy as np  # noqa: E402
-import torch  # noqa: E402
-
-from classifier.model import load_classifier, predict_probs  # noqa: E402
 
 MAX_LENGTH = 64
 

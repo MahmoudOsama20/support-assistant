@@ -2,16 +2,12 @@
 from __future__ import annotations
 
 import logging
-import sys
 import uuid
-from pathlib import Path
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from agent.core import AgentResult  # noqa: E402
+from agent.core import AgentResult
 
 logger = logging.getLogger("agent.schemas")
 
@@ -109,17 +105,17 @@ class ErrorResponse(_Base):
 
 
 ChatResponse = Annotated[
-    Union[RagAnswer, SqlAnswer, Clarification, Refusal, ErrorResponse],
+    RagAnswer | SqlAnswer | Clarification | Refusal | ErrorResponse,
     Field(discriminator="type"),
 ]
-RESPONSE_ADAPTER: TypeAdapter = TypeAdapter(ChatResponse)
+RESPONSE_ADAPTER: TypeAdapter[ChatResponse] = TypeAdapter(ChatResponse)
 
 
 def new_request_id() -> str:
     return uuid.uuid4().hex
 
 
-def _lang(r: AgentResult) -> str:
+def _lang(r: AgentResult) -> Language:
     return "ar" if r.language == "ar" else "en"
 
 
@@ -138,18 +134,19 @@ def _map(r: AgentResult, request_id: str) -> ChatResponse:
         if r.tool == "rag":
             return RagAnswer(answer=r.answer, citations=[Citation.model_validate(c) for c in r.citations], **base)
         if r.tool == "sql":
-            return SqlAnswer(answer=r.answer, sql=r.sql, columns=r.columns, rows=r.rows,
-                             row_count=r.row_count, truncated=r.truncated, **base)
+            # model_validate: AgentResult fields are loosely typed; pydantic checks them at runtime.
+            return SqlAnswer.model_validate(dict(answer=r.answer, sql=r.sql, columns=r.columns, rows=r.rows,
+                                                 row_count=r.row_count, truncated=r.truncated, **base))
         raise ValueError(f"answered result without a tool: {r.tool!r}")
     if r.status == "clarify":
-        return Clarification(message=r.answer, tool=r.tool, **base)
+        return Clarification.model_validate(dict(message=r.answer, tool=r.tool, **base))
     if r.status == "refused":
-        return Refusal(reason=r.refusal_reason, message=r.answer, tool=r.tool,
-                       sql=r.sql, row_count=r.row_count, **base)
+        return Refusal.model_validate(dict(reason=r.refusal_reason, message=r.answer, tool=r.tool,
+                                           sql=r.sql, row_count=r.row_count, **base))
     if r.status == "error":
         code = r.error_code or "internal_error"
-        return ErrorResponse(code=code, message=ERROR_MESSAGES.get(code, "Request failed."),
-                             retryable=r.retryable, **base)
+        return ErrorResponse.model_validate(dict(code=code, message=ERROR_MESSAGES.get(code, "Request failed."),
+                                                 retryable=r.retryable, **base))
     raise ValueError(f"unknown status {r.status!r}")
 
 

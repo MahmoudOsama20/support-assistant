@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Build the routing dataset (synthetic + real MASSIVE out_of_scope).
 
-  python src/route/generate.py [--seed 42] [--out data/route] [--massive-dir data/massive]
+  python -m route.generate [--seed 42] [--out data/route] [--massive-dir data/massive]
                                [--calibration data/kb/calibration_queries.jsonl]
 Never reads the MASSIVE test partition.
 """
@@ -14,14 +14,11 @@ import json
 import random
 import re
 import string
-import sys
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from route.frames import FRAMES, POOLS, WRAPPERS  # noqa: E402
+from route.frames import FRAMES, POOLS, WRAPPERS
 
 LABELS = ("kb_question", "data_lookup", "out_of_scope", "unsafe_request")
 LANGS = ("ar", "en")
@@ -208,15 +205,15 @@ def build_dataset(massive_dir: Path, seed: int = 42, caps: Caps = Caps()) -> tup
         info["massive_dropped_support_like"][lang] = {"train": d1, "dev": d2}
         train_texts = {norm(r["utt"]) for r in train_rows}
         dev_rows = [r for r in dev_rows if norm(r["utt"]) not in train_texts]
-        def target(split: str) -> list[int]:
+        def target(split: str) -> list[int]:  # called immediately, inside the loop
             return [len(r["text"].split()) for r in out[split]
-                    if r["language"] == lang and r["source"] == "synthetic"]
+                    if r["language"] == lang and r["source"] == "synthetic"]  # noqa: B023
 
         picks = {"train": pick_length_matched(train_rows, caps.train, target("train"),random.Random(f"{seed}|oos|{lang}|train"))}
         picks["heldout"] = pick_length_matched(dev_rows, caps.heldout, target("heldout"),random.Random(f"{seed}|oos|{lang}|heldout"))
         held = {norm(r["utt"]) for r in picks["heldout"]}
         picks["dev"] = pick_length_matched([r for r in dev_rows if norm(r["utt"]) not in held], caps.dev,target("dev"), random.Random(f"{seed}|oos|{lang}|dev"))
-        
+
         for split in SPLITS:
             tw = sorted(target(split))
             ow = sorted(len(r["utt"].split()) for r in picks[split])

@@ -2,8 +2,14 @@ import numpy as np
 import pytest
 
 from classifier.compare import (
-    align, arabic_buckets, bootstrap_metrics, has_arabic, mcnemar_exact,
-    normalize_pred, present_metrics, quirky_qa_share,
+    align,
+    arabic_buckets,
+    bootstrap_metrics,
+    has_arabic,
+    mcnemar_exact,
+    normalize_pred,
+    present_metrics,
+    quirky_qa_share,
 )
 
 

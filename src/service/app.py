@@ -4,14 +4,14 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
-import os
 import re
 import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -23,14 +23,11 @@ from agent.schemas import (
     to_response,
 )
 from rag.normalize import detect_language
+from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
 
 log = logging.getLogger("support.service")
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_TRACE_PATH = ROOT / "logs" / "traces.jsonl"
-DEFAULT_DB_PATH = ROOT / "data" / "db" / "support.db"
-DEFAULT_WARMUP_QUERY = "what's the weather like in Cairo"  # refused by the route model: no LLM call
 
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
@@ -65,22 +62,21 @@ def error_response(request_id: str, query: str, code: str, message: str, retryab
     )
 
 
-def _build_real_agent() -> Any:
+def _build_real_agent(settings: Settings) -> Any:
     # Heavy imports stay here so importing this module never loads torch.
     from agent.build import build_agent, pick_device
     from agent.core import AgentConfig
 
-    db_path = Path(os.getenv("DB_PATH") or DEFAULT_DB_PATH)
     return build_agent(
         config=AgentConfig(),
-        db_path=db_path,
+        db_path=settings.db_path,
+        today=settings.reference_date,
         device=pick_device(),
         with_intent=True,
     )
 
 
-async def _warm_up(agent: Any) -> None:
-    query = os.getenv("WARMUP_QUERY", DEFAULT_WARMUP_QUERY)
+async def _warm_up(agent: Any, query: str) -> None:
     try:
         t0 = time.perf_counter()
         await agent.handle(query)
@@ -94,20 +90,24 @@ def create_app(
     agent: Any | None = None,
     trace_path: Path | str | None = None,
     request_timeout_s: float | None = None,
+    settings: Settings | None = None,
+    mode: str = "full",
 ) -> FastAPI:
-    timeout_s = request_timeout_s if request_timeout_s is not None else float(os.getenv("REQUEST_TIMEOUT_S", "60"))
-    trace = TraceWriter(trace_path or os.getenv("TRACE_PATH") or DEFAULT_TRACE_PATH)
-    log_query = os.getenv("TRACE_LOG_QUERY", "0") == "1"
+    """Build the API. ``mode`` is reported by /health; "demo-stub" marks the canned-answer demo agent."""
+    settings = settings or get_settings()
+    timeout_s = request_timeout_s if request_timeout_s is not None else settings.request_timeout_s
+    trace = TraceWriter(trace_path or settings.trace_path)
+    log_query = settings.trace_log_query
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         bundle = None
         if agent is not None:
             app.state.agent = agent
         else:
-            bundle = _build_real_agent()  # blocking, once, at startup
+            bundle = _build_real_agent(settings)  # blocking, once, at startup
             app.state.agent = bundle.agent
-            await _warm_up(app.state.agent)
+            await _warm_up(app.state.agent, settings.warmup_query)
         app.state.ready = True
         try:
             yield
@@ -121,15 +121,17 @@ def create_app(
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=settings.cors_origins,  # explicit list; never "*"
+        allow_credentials=False,  # the API uses no cookies
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
     )
 
     @app.middleware("http")
-    async def request_id_middleware(request, call_next):
+    async def request_id_middleware(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
         incoming = request.headers.get("x-request-id", "")
         rid = incoming if REQUEST_ID_RE.fullmatch(incoming) else new_request_id()
         token = request_id_var.set(rid)
@@ -138,14 +140,15 @@ def create_app(
         finally:
             request_id_var.reset(token)
         response.headers["X-Request-ID"] = rid
+        response.headers["X-Backend-Mode"] = mode
         return response
 
     @app.get("/health")
-    async def health():
-        return {"status": "ok" if app.state.ready else "starting", "model_ready": bool(app.state.ready)}
+    async def health() -> dict[str, Any]:
+        return {"status": "ok" if app.state.ready else "starting", "model_ready": bool(app.state.ready), "mode": mode}
 
     @app.post("/chat")
-    async def chat(body: ChatRequest):
+    async def chat(body: ChatRequest) -> JSONResponse:
         rid = request_id_var.get()
         t0 = time.perf_counter()
         result = None

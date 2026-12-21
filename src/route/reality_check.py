@@ -1,21 +1,19 @@
 """Score a route model on the hand-written reality-check set (DEV use only).
 
-Usage: python src/route/reality_check.py [--model-dir DIR] [--tau 0.95] [--device cpu]
+Usage: python -m route.reality_check [--model-dir DIR] [--tau 0.95] [--device cpu]
 """
 from __future__ import annotations
 
 import argparse
 import json
-import sys
 from collections import Counter
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from agent.models import ROUTE_DIR, RouteClassifier
+from agent.policy import DEFAULT_TAU_ROUTE, decide
+from agent.rules import is_too_short
 
-from agent.models import ROUTE_DIR, RouteClassifier  # noqa: E402
-from agent.policy import DEFAULT_TAU_ROUTE, decide  # noqa: E402
-from agent.rules import is_too_short  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 CHECK_PATH = PROJECT_ROOT / "data" / "route" / "reality_check.jsonl"
 TRAIN_PATH = PROJECT_ROOT / "data" / "route" / "route_train.jsonl"

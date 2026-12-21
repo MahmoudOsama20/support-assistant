@@ -111,7 +111,7 @@ def test_loader_rejects_invalid_json(tmp_path: Path) -> None:
 
 
 def test_loader_reports_missing_file(tmp_path: Path) -> None:
-    with pytest.raises(DatasetError, match="download_massive.py"):
+    with pytest.raises(DatasetError, match=r"download_massive\.py"):
         load_locale("en-US", tmp_path)
 
 
@@ -128,7 +128,7 @@ def massive() -> dict[str, list[Record]]:
 
 @pytest.mark.parametrize("locale", LOCALES)
 def test_real_locale_exists(massive, locale: str) -> None:
-    assert locale in massive and massive[locale]
+    assert massive.get(locale)
 
 
 @pytest.mark.parametrize("locale", LOCALES)

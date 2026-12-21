@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Split KB docs into one chunk per '## ' section.
 
-Run: python src/rag/chunking.py [--docs-dir data/kb/docs]
+Run: python -m rag.chunking [--docs-dir data/kb/docs]
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _split_front_matter(text: str, name: str) -> tuple[dict[str, str], str]:
 
 def _sections(body: str, title: str) -> list[tuple[str, str]]:
     sections: list[tuple[str, list[str]]] = []
-    heading, lines = title, []  # text before the first '## ' (if any) is filed under the title
+    heading, lines = title, list[str]()  # text before the first '## ' (if any) is filed under the title
     for line in body.split("\n"):
         if line.startswith("## "):
             sections.append((heading, lines))

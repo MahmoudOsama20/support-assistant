@@ -1,6 +1,6 @@
 """p50/p95 latency per route from the JSONL trace.
 
-python src/service/trace_stats.py [logs/traces.jsonl] [--skip-first N] [--exclude-cached] [--json]
+python -m service.trace_stats [logs/traces.jsonl] [--skip-first N] [--exclude-cached] [--json]
 """
 from __future__ import annotations
 

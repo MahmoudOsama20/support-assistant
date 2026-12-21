@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypeVar
 
 from rag.bm25 import Hit
+from rag.chunking import Chunk
+
+T = TypeVar("T")
 
 
 class Searcher(Protocol):
@@ -20,7 +23,7 @@ class Reranker(Protocol):
 def rrf_fuse(rankings: Sequence[Sequence[Hit]], *, k: int = 60, top: int = 20) -> list[Hit]:
     """RRF(d) = sum over rankings of 1 / (k + rank). Ranks are 1-based; ties keep first-seen order."""
     scores: dict[str, float] = {}
-    chunks: dict = {}
+    chunks: dict[str, Chunk] = {}
     order: dict[str, int] = {}
     for ranking in rankings:
         for rank, hit in enumerate(ranking, start=1):
@@ -52,7 +55,7 @@ class HybridRetriever:
     def retrieve(self, query: str, final_k: int = 4) -> RetrievalResult:
         timings: dict[str, float] = {}
 
-        def run(stage: str, fn):
+        def run(stage: str, fn: Callable[[], T]) -> T:
             start = time.perf_counter()
             out = fn()
             timings[stage] = (time.perf_counter() - start) * 1000
@@ -62,7 +65,8 @@ class HybridRetriever:
         dense_hits = run("dense", lambda: self.dense.search(query, self.fetch_k))
         fused = run("fuse", lambda: rrf_fuse([bm25_hits, dense_hits], top=self.fetch_k))
         reranked = None
-        if self.reranker is not None:
-            reranked = run("rerank", lambda: self.reranker.rerank(query, fused[:self.rerank_top], final_k))
+        reranker = self.reranker
+        if reranker is not None:
+            reranked = run("rerank", lambda: reranker.rerank(query, fused[:self.rerank_top], final_k))
         final = reranked if reranked is not None else fused[:final_k]
         return RetrievalResult(query, bm25_hits, dense_hits, fused, reranked, final, timings)

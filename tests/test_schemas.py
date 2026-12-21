@@ -4,8 +4,16 @@ import pytest
 from pydantic import ValidationError
 
 from agent.core import AgentResult
-from agent.schemas import (RESPONSE_ADAPTER, ChatRequest, Clarification, ErrorResponse, RagAnswer, Refusal,
-                           SqlAnswer, to_response)
+from agent.schemas import (
+    RESPONSE_ADAPTER,
+    ChatRequest,
+    Clarification,
+    ErrorResponse,
+    RagAnswer,
+    Refusal,
+    SqlAnswer,
+    to_response,
+)
 
 CITE = {"doc_id": "kb_003", "chunk_id": "kb_003#c1", "title": "Transfer limits", "heading": "Limits",
         "status": "active", "snippet": "s", "extra_key": 1}

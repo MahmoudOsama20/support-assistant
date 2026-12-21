@@ -7,8 +7,18 @@ import pytest
 
 from route.frames import FRAMES, POOLS
 from route.generate import (
-    LABELS, LANGS, SPLITS, Caps, build_dataset, expand, load_massive, norm, split_frames,
-    synthetic_candidates, verify, wrap,
+    LABELS,
+    LANGS,
+    SPLITS,
+    Caps,
+    build_dataset,
+    expand,
+    load_massive,
+    norm,
+    split_frames,
+    synthetic_candidates,
+    verify,
+    wrap,
 )
 
 SMALL = Caps(train=20, dev=5, heldout=5)

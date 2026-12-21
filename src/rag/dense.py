@@ -98,7 +98,8 @@ def _load_cache(path: Path, fingerprint: str, n_rows: int) -> np.ndarray | None:
         with np.load(path, allow_pickle=False) as data:
             if str(data["fingerprint"]) != fingerprint or data["vectors"].shape[0] != n_rows:
                 return None
-            return data["vectors"]
+            vectors: np.ndarray = data["vectors"]
+            return vectors
     except (OSError, ValueError, KeyError):
         return None  # unreadable cache -> rebuild
 

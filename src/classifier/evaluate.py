@@ -6,8 +6,8 @@ predictions, per-locale confusion matrices, per-intent reports and top
 confused pairs. Run on test only for final candidates.
 
 Usage:
-    python src/classifier/evaluate.py --run-dir results/runs/xlmr-base --partition dev
-    python src/classifier/evaluate.py --run-dir results/runs/xlmr-base --partition test
+    python -m classifier.evaluate --run-dir results/runs/xlmr-base --partition dev
+    python -m classifier.evaluate --run-dir results/runs/xlmr-base --partition test
 """
 
 from __future__ import annotations
@@ -18,28 +18,28 @@ import json
 import random
 import sys
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from sklearn.metrics import classification_report
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from classifier.dataset import (  # noqa: E402
+from classifier.dataset import (
     LOCALES,
     PARTITIONS,
     check_labels_cover,
     load_massive,
     select_split,
 )
-from classifier.metrics import (  # noqa: E402
+from classifier.metrics import (
     bootstrap_ci,
     build_confusion,
     compute_metrics,
     top_confused_pairs,
     within_scenario_error_share,
 )
-from classifier.model import load_classifier, predict_probs, resolve_device  # noqa: E402
+from classifier.model import load_classifier, predict_probs, resolve_device
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def write_confusion_csv(path: Path, cm: np.ndarray, labels: list[str]) -> None:
@@ -101,7 +101,7 @@ def main() -> int:
                      "within_scenario_error_share": {}}
     for scope, idx in scopes.items():
         yt, yp = [y_true[i] for i in idx], [y_pred[i] for i in idx]
-        entry = {"n": len(idx), **compute_metrics(yt, yp)}
+        entry: dict[str, Any] = {"n": len(idx), **compute_metrics(yt, yp)}
         if args.bootstrap:
             entry["ci95"] = bootstrap_ci(yt, yp, n_boot=args.bootstrap)
         results["scopes"][scope] = entry

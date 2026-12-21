@@ -5,8 +5,9 @@ Pure functions, no model or I/O. The LLM never chooses the tool.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any
 
 LABEL_TO_ACTION = {
     "kb_question": "rag",

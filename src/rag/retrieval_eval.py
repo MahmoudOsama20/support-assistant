@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Retrieval comparison + gate-signal dump on the calibration queries (a DEV set; never the test set).
 
-Run: python src/rag/retrieval_eval.py [--device auto|cpu|cuda] [--no-stem] [--rerank-top 20]
+Run: python -m rag.retrieval_eval [--device auto|cpu|cuda] [--no-stem] [--rerank-top 20]
 """
 from __future__ import annotations
 
@@ -10,16 +10,14 @@ import json
 import statistics
 import sys
 from pathlib import Path
+from typing import Any
 
-if __package__ in (None, ""):  # direct execution: make `rag` importable
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from rag.bm25 import BM25Index  # noqa: E402
-from rag.chunking import load_chunks  # noqa: E402
-from rag.dense import DEFAULT_CACHE, BgeM3Encoder, DenseIndex  # noqa: E402
-from rag.metrics import DEFAULT_CASES, REPO_ROOT, auc, first_gold_rank, load_cases, summarize  # noqa: E402
-from rag.rerank import CrossEncoderReranker, sigmoid  # noqa: E402
-from rag.retriever import HybridRetriever  # noqa: E402
+from rag.bm25 import BM25Index
+from rag.chunking import load_chunks
+from rag.dense import DEFAULT_CACHE, BgeM3Encoder, DenseIndex
+from rag.metrics import DEFAULT_CASES, REPO_ROOT, auc, first_gold_rank, load_cases, summarize
+from rag.rerank import CrossEncoderReranker, sigmoid
+from rag.retriever import HybridRetriever
 
 DEFAULT_OUT = REPO_ROOT / "results" / "rag" / "retrieval_calibration.json"
 ARMS = ["bm25_nostem", "bm25_stem", "dense", "hybrid", "hybrid_rerank"]
@@ -57,7 +55,7 @@ def main() -> None:
 
     ranks: dict[str, dict[str, int | None]] = {arm: {} for arm in ARMS}
     timings: dict[str, list[float]] = {}
-    records: list[dict] = []
+    records: list[dict[str, Any]] = []
     for case in cases:
         res = retriever.retrieve(case.query, final_k=DEPTH)
         assert res.reranked, "reranker returned nothing"
@@ -104,9 +102,9 @@ def main() -> None:
     misses = [r for r in records if r["answerable"]
               and (r["ranks"]["hybrid_rerank"] is None or r["ranks"]["hybrid_rerank"] > 3)]
     print(f"\nhybrid_rerank misses (gold not in top 3): {len(misses)}")
-    for r in misses:
-        print(f"  {r['id']} {r['category']} rank={r['ranks']['hybrid_rerank']} gold={r['gold_doc_ids']} "
-              f"top3={r['top5_chunks']['hybrid_rerank'][:3]}")
+    for rec in misses:
+        print(f"  {rec['id']} {rec['category']} rank={rec['ranks']['hybrid_rerank']} gold={rec['gold_doc_ids']} "
+              f"top3={rec['top5_chunks']['hybrid_rerank'][:3]}")
 
     positives = [r for r in records if r["answerable"]]
     negatives = [r for r in records if not r["answerable"]]
@@ -116,10 +114,10 @@ def main() -> None:
             value = auc([r[key] for r in positives], [r[key] for r in negatives])
             print(f"  AUC {name:<14}{value:.3f}")
     print(f"\n{'id':<8}{'label':<7}{'p_rerank':>9}{'cos':>8}{'bm25':>8}  top1_chunk (sorted by p_rerank)")
-    for r in sorted(records, key=lambda r: -r["rerank_prob"]):
-        label = "ANS" if r["answerable"] else "UNANS"
-        print(f"{r['id']:<8}{label:<7}{r['rerank_prob']:>9.4f}{r['dense_top1_cosine']:>8.3f}"
-              f"{r['bm25_top1']:>8.2f}  {r['top1_chunk']}")
+    for rec in sorted(records, key=lambda x: -x["rerank_prob"]):
+        label = "ANS" if rec["answerable"] else "UNANS"
+        print(f"{rec['id']:<8}{label:<7}{rec['rerank_prob']:>9.4f}{rec['dense_top1_cosine']:>8.3f}"
+              f"{rec['bm25_top1']:>8.2f}  {rec['top1_chunk']}")
 
     device = f"{encoder.device} (fp16)" if encoder.device.type == "cuda" else f"{encoder.device} (fp32)"
     print(f"\nPer-stage latency on this machine, device {device}, n={len(cases)} (warm-up excluded):")

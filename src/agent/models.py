@@ -1,7 +1,7 @@
 """Thin wrappers around the two fine-tuned classifiers (route model + Part A intent model).
 
 Sanity check with real models (no RAG/SQL):
-    python src/agent/models.py "what is the daily transfer limit?" "show tickets for Mona Adel" "what's the weather"
+    python -m agent.models "what is the daily transfer limit?" "show tickets for Mona Adel" "what's the weather"
 """
 
 from __future__ import annotations
@@ -14,13 +14,12 @@ from pathlib import Path
 
 import torch
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from agent.policy import DEFAULT_TAU_ROUTE, decide
+from agent.preprocess import preprocess
+from classifier.model import load_classifier, predict_probs, resolve_device
+from route.train_route import ROUTE_LABELS, collect_logits, softmax_np
 
-from agent.policy import DEFAULT_TAU_ROUTE, decide  # noqa: E402
-from agent.preprocess import preprocess  # noqa: E402
-from classifier.model import load_classifier, predict_probs, resolve_device  # noqa: E402
-from route.train_route import ROUTE_LABELS, collect_logits, softmax_np  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 ROUTE_DIR = PROJECT_ROOT / "results" / "runs" / "route-e5small" / "model"
 INTENT_DIR = PROJECT_ROOT / "results" / "runs" / "e5-small-e15" / "model"
@@ -29,7 +28,7 @@ INTENT_DIR = PROJECT_ROOT / "results" / "runs" / "e5-small-e15" / "model"
 class RouteClassifier:
     """4-way route model; probabilities use the temperature fit on route dev."""
 
-    def __init__(self, model_dir: Path, device: torch.device, max_length: int = 64) -> None:
+    def __init__(self, model_dir: Path, device: torch.device | str, max_length: int = 64) -> None:
         self.device, self.max_length = device, max_length
         self.model, self.tokenizer, labels = load_classifier(model_dir, device)
         self.labels: list[str] = list(labels)
@@ -40,13 +39,14 @@ class RouteClassifier:
 
     def predict(self, text: str) -> list[float]:
         logits = collect_logits(self.model, self.tokenizer, [text], self.device, self.max_length, 1)
-        return softmax_np(logits, self.temperature)[0].tolist()
+        probs: list[float] = softmax_np(logits, self.temperature)[0].tolist()
+        return probs
 
 
 class IntentClassifier:
     """Part A MASSIVE 60-way intent model (logged only; not used for routing)."""
 
-    def __init__(self, model_dir: Path, device: torch.device, max_length: int = 64) -> None:
+    def __init__(self, model_dir: Path, device: torch.device | str, max_length: int = 64) -> None:
         self.device, self.max_length = device, max_length
         self.model, self.tokenizer, labels = load_classifier(model_dir, device)
         self.labels: list[str] = list(labels)

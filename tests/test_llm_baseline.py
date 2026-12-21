@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from classifier.dataset import DatasetError, build_labels, load_massive

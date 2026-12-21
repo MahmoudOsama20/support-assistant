@@ -5,8 +5,8 @@ Selects the best epoch on route DEV macro-F1, then fits a temperature on DEV.
 Never reads the heldout split (see evaluate_route.py).
 
 Usage:
-    python src/route/train_route.py --device cuda
-    python src/route/train_route.py --run-name smoke --epochs 1 --device cpu
+    python -m route.train_route --device cuda
+    python -m route.train_route --run-name smoke --epochs 1 --device cpu
 """
 
 from __future__ import annotations
@@ -26,12 +26,9 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from classifier.metrics import compute_metrics  # noqa: E402
-from classifier.model import load_classifier, resolve_device  # noqa: E402
-from classifier.train import (  # noqa: E402
+from classifier.metrics import compute_metrics
+from classifier.model import load_classifier, resolve_device
+from classifier.train import (
     amp_context,
     evaluate_split,
     make_collate,
@@ -39,6 +36,8 @@ from classifier.train import (  # noqa: E402
     save_checkpoint,
     set_seed,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 ROUTE_LABELS = ["kb_question", "data_lookup", "out_of_scope", "unsafe_request"]
 REQUIRED_KEYS = (
@@ -195,8 +194,11 @@ def main() -> int:
     collate = make_collate(tokenizer, label2id, cfg["max_length"])
     gen = torch.Generator()
     gen.manual_seed(cfg["seed"])
-    train_loader = DataLoader(train, batch_size=cfg["batch_size"], shuffle=True, collate_fn=collate, generator=gen)
-    dev_loader = DataLoader(dev, batch_size=cfg["eval_batch_size"], shuffle=False, collate_fn=collate)
+    # A list is a valid map-style dataset at runtime; torch's stubs only accept Dataset.
+    train_loader: DataLoader[Any] = DataLoader(train, batch_size=cfg["batch_size"], shuffle=True,  # type: ignore[arg-type]
+                                               collate_fn=collate, generator=gen)
+    dev_loader: DataLoader[Any] = DataLoader(dev, batch_size=cfg["eval_batch_size"], shuffle=False,  # type: ignore[arg-type]
+                                             collate_fn=collate)
 
     optimizer = make_optimizer(model, cfg["learning_rate"], cfg["weight_decay"])
     total_steps = len(train_loader) * cfg["epochs"]

@@ -3,10 +3,10 @@
 
 Usage:
     export/set GROQ_API_KEY first (never commit it).
-    python src/classifier/llm_baseline.py --list-models
-    python src/classifier/llm_baseline.py --print-prompt
-    python src/classifier/llm_baseline.py --partition dev --n 50      # smoke test on DEV
-    python src/classifier/llm_baseline.py                             # final run (TEST, config defaults)
+    python -m classifier.llm_baseline --list-models
+    python -m classifier.llm_baseline --print-prompt
+    python -m classifier.llm_baseline --partition dev --n 50      # smoke test on DEV
+    python -m classifier.llm_baseline                             # final run (TEST, config defaults)
 
 Every response is cached in results/llm_baseline/<model>/<partition>/cache.jsonl, so an
 interrupted run resumes by re-running the same command.
@@ -27,19 +27,19 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 import yaml
 from tqdm import tqdm
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from classifier.dataset import LOCALES, PARTITIONS, build_labels, load_massive
+from classifier.metrics import bootstrap_ci, compute_metrics_present
 
-from classifier.dataset import LOCALES, PARTITIONS, build_labels, load_massive  # noqa: E402
-from classifier.metrics import bootstrap_ci, compute_metrics_present  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 PROMPT_VERSION = "zero_shot_v1"
 STRICT_METHODS = ("exact", "normalized")
@@ -121,7 +121,7 @@ def cache_key(model: str, messages: Sequence[Mapping[str, str]], temperature: fl
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
-def sample_ids(records_by_locale: Mapping[str, Sequence[Mapping[str, str]]],
+def sample_ids(records_by_locale: Mapping[str, Sequence[Mapping[str, Any]]],
                partition: str, n: int, seed: int) -> list[str]:
     """First n ids of a seeded shuffle of ids present in every locale (nested in n)."""
     id_sets = [
@@ -192,7 +192,7 @@ def chat_once(cfg: Mapping[str, Any], api_key: str,
         "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
     }
     url = cfg["base_url"].rstrip("/") + "/chat/completions"
-    retries, backoff_total = 0, 0.0
+    retries, backoff_total, last_error = 0, 0.0, "none"
 
     while True:
         started = time.perf_counter()
@@ -237,7 +237,7 @@ def chat_once(cfg: Mapping[str, Any], api_key: str,
 
         retries += 1
         if retries > cfg["max_retries"]:
-            raise LLMError(f"Giving up after {cfg['max_retries']} retries.")
+            raise LLMError(f"Giving up after {cfg['max_retries']} retries (last error: {last_error}).")
         time.sleep(wait)
         backoff_total += wait
 
@@ -258,7 +258,7 @@ def load_cache(path: Path) -> dict[str, dict[str, Any]]:
 
 
 def run_calls(cfg: Mapping[str, Any], api_key: str, labels: Sequence[str],
-              index: Mapping[tuple[str, str], Mapping[str, str]], ids: Sequence[str],
+              index: Mapping[tuple[str, str], Mapping[str, Any]], ids: Sequence[str],
               cache: dict[str, dict[str, Any]], cache_path: Path) -> int:
     """Call the API for every uncached (id, locale). Returns the number of new calls."""
     cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -279,7 +279,7 @@ def run_calls(cfg: Mapping[str, Any], api_key: str, labels: Sequence[str],
             row = {
                 "key": key, "id": id_, "locale": locale, "utt": record["utt"],
                 "model": cfg["model"], "prompt_version": PROMPT_VERSION,
-                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "ts": datetime.now(UTC).isoformat(timespec="seconds"),
                 **result,
             }
             with cache_path.open("a", encoding="utf-8") as handle:
@@ -310,7 +310,7 @@ def scope_metrics(rows: Sequence[Mapping[str, Any]], labels: Sequence[str],
 
 
 def evaluate_sample(cfg: Mapping[str, Any], labels: Sequence[str],
-                    index: Mapping[tuple[str, str], Mapping[str, str]], ids: Sequence[str],
+                    index: Mapping[tuple[str, str], Mapping[str, Any]], ids: Sequence[str],
                     cache: Mapping[str, Mapping[str, Any]], n_boot: int
                     ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     rows: list[dict[str, Any]] = []
@@ -383,7 +383,7 @@ def evaluate_sample(cfg: Mapping[str, Any], labels: Sequence[str],
         {"true": t, "pred": p, "count": c} for (t, p), c in errors.most_common(10)]
     summary["environment"] = {
         "python": platform.python_version(), "platform": platform.platform(),
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "timestamp_utc": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     return summary, rows
 

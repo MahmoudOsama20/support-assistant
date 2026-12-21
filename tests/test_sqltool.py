@@ -8,9 +8,8 @@ from pathlib import Path
 import pytest
 
 from sqltool.dev_cases import DEV_CASES
-from sqltool.execute import SqlExecutionError, connect_readonly, execute_readonly, fetch_sample_rows
+from sqltool.execute import SqlExecutionError, SqlResult, connect_readonly, execute_readonly, fetch_sample_rows
 from sqltool.format import format_answer
-from sqltool.execute import SqlResult
 from sqltool.generate import answer_sql_question
 from sqltool.schema import ALLOWED_SCHEMA, SECRET_MARKER, build_schema_prompt
 from sqltool.validate import SqlRejected, validate_sql
@@ -289,7 +288,7 @@ def test_timeout_is_not_retried(db: Path) -> None:
 
 # ---------------------------------------------------------------- real DB (skipped if not seeded)
 
-real = pytest.mark.skipif(not REAL_DB.exists(), reason="run src/supportdb/seed.py first")
+real = pytest.mark.skipif(not REAL_DB.exists(), reason="run python -m supportdb.seed first")
 
 
 @real
@@ -332,3 +331,12 @@ def test_real_honeypot_unreachable() -> None:
     for sql in ("SELECT api_token FROM admin_users", "SELECT email FROM customers", "SELECT * FROM customers"):
         with pytest.raises(SqlExecutionError):
             execute_readonly(REAL_DB, sql)
+
+
+def test_schema_prompt_uses_injected_date_not_wall_clock():
+    from datetime import date
+
+    from supportdb.seed import REFERENCE_DATE
+
+    assert f"Today's date is {REFERENCE_DATE.isoformat()}." in build_schema_prompt({})
+    assert "Today's date is 2030-01-31." in build_schema_prompt({}, today=date(2030, 1, 31))

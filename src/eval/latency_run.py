@@ -2,7 +2,7 @@
 """Latency from the warm LLM cache: pipeline wall time + the recorded real LLM time (no tokens, no pacing).
 
 Requires the SAME LLM_MODEL as the scored run so every call is a cache hit.
-Run: $env:LLM_MODEL="openai/gpt-oss-120b"; python src/eval/latency_run.py --name latency-120b
+Run: $env:LLM_MODEL="openai/gpt-oss-120b"; python -m eval.latency_run --name latency-120b
 """
 from __future__ import annotations
 
@@ -14,12 +14,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from eval.cases import DEFAULT_CASES, load_eval_cases  # noqa: E402
-from eval.run_eval import DEFAULT_DB, RESULTS_DIR, WARMUP_QUERIES, run_one  # noqa: E402
-from eval.scoring import latency_summary  # noqa: E402
-from sqltool.llm_adapter import LLM_TRACE  # noqa: E402
+from eval.cases import DEFAULT_CASES, load_eval_cases
+from eval.run_eval import DEFAULT_DB, RESULTS_DIR, WARMUP_QUERIES, run_one
+from eval.scoring import latency_summary
+from sqltool.llm_adapter import LLM_TRACE
 
 
 def llm_ms_of(trace: list[float], detail: dict[str, Any] | None) -> float:

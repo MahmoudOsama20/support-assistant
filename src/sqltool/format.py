@@ -1,6 +1,7 @@
 """Deterministic result text (no LLM)."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from sqltool.execute import SqlResult
@@ -45,7 +46,9 @@ def format_answer(result: SqlResult, language: str) -> str:
     t = _lang(language)
     if result.row_count == 0:
         return t["empty"]
-    pairs = lambda row: ", ".join(f"{c}: {_fmt(v)}" for c, v in zip(result.columns, row))  # noqa: E731
+    def pairs(row: Sequence[Any]) -> str:
+        return ", ".join(f"{c}: {_fmt(v)}" for c, v in zip(result.columns, row))
+
     if result.row_count == 1:
         return pairs(result.rows[0])
     head = t["rows"].format(n=result.row_count)

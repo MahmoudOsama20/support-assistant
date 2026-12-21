@@ -17,13 +17,10 @@ import sys
 import tarfile
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from classifier.dataset import (  # noqa: E402
+from classifier.dataset import (
     DEFAULT_DATA_DIR,
     LOCALES,
     DatasetError,
@@ -31,6 +28,8 @@ from classifier.dataset import (  # noqa: E402
     locale_path,
     verify_dataset,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATASET_VERSION = "1.1"
 ARCHIVE_NAME = "amazon-massive-dataset-1.1.tar.gz"
@@ -117,7 +116,7 @@ def write_manifest(data_dir: Path, source: str, archive_sha: str) -> Path:
         "version": DATASET_VERSION,
         "source": source,
         "archive_sha256": archive_sha,
-        "downloaded_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "downloaded_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "files": {
             f"{loc}.jsonl": sha256_file(locale_path(loc, data_dir)) for loc in LOCALES
         },

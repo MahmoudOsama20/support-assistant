@@ -12,12 +12,14 @@ export function ConnectionBadge() {
   const [status, setStatus] = useState<"checking" | "connected" | "disconnected">("checking");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
 
   const handleManualCheck = async () => {
     setStatus("checking");
     try {
       const res = await checkBackendHealth();
       setStatus(res.status === "ok" ? "connected" : "disconnected");
+      setIsDemo(res.mode === "demo-stub");
     } catch {
       setStatus("disconnected");
     } finally {
@@ -33,6 +35,7 @@ export function ConnectionBadge() {
         const res = await checkBackendHealth();
         if (isMounted) {
           setStatus(res.status === "ok" ? "connected" : "disconnected");
+          setIsDemo(res.mode === "demo-stub");
           setLastChecked(new Date());
         }
       } catch {
@@ -85,6 +88,14 @@ export function ConnectionBadge() {
         <span className={`h-2 w-2 rounded-full ring-4 ${badgeConfig.dot}`} />
         <span className="truncate">{badgeConfig.text}</span>
       </button>
+      {isDemo && status === "connected" && (
+        <span
+          className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
+          title="The backend runs with --demo: canned keyword answers, no models. Not the real assistant."
+        >
+          Demo: stubbed answers
+        </span>
+      )}
 
       <Modal
         isOpen={isModalOpen}
@@ -110,7 +121,7 @@ export function ConnectionBadge() {
             <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-900 dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-amber-200">
               <p className="font-semibold mb-1">How to start the backend service:</p>
               <pre className="mt-1.5 rounded bg-slate-900 p-2.5 font-mono text-[11px] text-emerald-400 overflow-x-auto">
-                python src/serve.py
+                uv run python -m service.serve
               </pre>
               <p className="mt-2 text-[11px] text-amber-800 dark:text-amber-300">
                 {t.startBackendHint}

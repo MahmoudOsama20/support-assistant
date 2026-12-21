@@ -8,7 +8,12 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 from sqltool.schema import (
-    ALL_ALLOWED_COLUMNS, ALLOWED_SCHEMA, BLOCKED_COLUMNS, FORBIDDEN_TABLE_NAMES, MAX_ROWS, MAX_SQL_CHARS,
+    ALL_ALLOWED_COLUMNS,
+    ALLOWED_SCHEMA,
+    BLOCKED_COLUMNS,
+    FORBIDDEN_TABLE_NAMES,
+    MAX_ROWS,
+    MAX_SQL_CHARS,
 )
 
 BLOCKED_FUNCTIONS = frozenset({

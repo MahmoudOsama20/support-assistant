@@ -5,7 +5,12 @@ import numpy as np
 import pytest
 
 from route.train_route import (
-    ROUTE_LABELS, ece, fit_temperature, load_route_rows, nll, softmax_np,
+    ROUTE_LABELS,
+    ece,
+    fit_temperature,
+    load_route_rows,
+    nll,
+    softmax_np,
 )
 
 ROOT = Path(__file__).resolve().parents[1]

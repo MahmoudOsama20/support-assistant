@@ -2,17 +2,15 @@
 
 from __future__ import annotations
 
-import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from classifier.dataset import load_labels
 
-from classifier.dataset import load_labels  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def resolve_device(choice: str = "auto") -> torch.device:
@@ -33,7 +31,7 @@ def build_model(model_name: str, labels: Sequence[str]):
     )
 
 
-def load_classifier(model_dir: Path, device: torch.device):
+def load_classifier(model_dir: Path, device: torch.device | str):
     """Load a fine-tuned checkpoint saved by train.py. Returns (model, tokenizer, labels)."""
     model_dir = Path(model_dir)
     if not (model_dir / "labels.json").is_file():
@@ -50,7 +48,7 @@ def predict_probs(
     model,
     tokenizer,
     texts: Sequence[str],
-    device: torch.device,
+    device: torch.device | str,
     max_length: int = 64,
     batch_size: int = 128,
 ) -> torch.Tensor:
