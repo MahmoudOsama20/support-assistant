@@ -6,8 +6,13 @@ from pathlib import Path
 import pytest
 
 from eval.cases import (
-    EXPECTED_COUNTS, SQL_CATEGORIES, contains, includes_all, load_eval_cases,
-    normalize_for_match, normalize_query,
+    EXPECTED_COUNTS,
+    SQL_CATEGORIES,
+    contains,
+    includes_all,
+    load_eval_cases,
+    normalize_for_match,
+    normalize_query,
 )
 from rag.chunking import load_chunks
 from rag.normalize import detect_language
@@ -47,7 +52,7 @@ def test_sql_gold_present_only_on_sql_cases():
             assert c.gold_sql is None, c.id
 
 
-@pytest.mark.skipif(not DB.is_file(), reason="run python src/supportdb/seed.py first")
+@pytest.mark.skipif(not DB.is_file(), reason="run python -m supportdb.seed first")
 def test_gold_sql_passes_validator_and_executes():
     from sqltool.execute import execute_readonly
     from sqltool.validate import validate_sql

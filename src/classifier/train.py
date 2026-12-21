@@ -5,8 +5,8 @@ Trains on the combined ar-SA + en-US train partitions, picks the best epoch by
 dev macro-F1, and never reads the test partition (see evaluate.py).
 
 Usage:
-    python src/classifier/train.py --config configs/classifier.yaml
-    python src/classifier/train.py --config configs/classifier.yaml --run-name smoke \
+    python -m classifier.train --config configs/classifier.yaml
+    python -m classifier.train --config configs/classifier.yaml --run-name smoke \
         --max-train-samples 256 --max-eval-samples 128 --epochs 1 --batch-size 8 --device cpu
 """
 
@@ -29,10 +29,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from classifier.dataset import (  # noqa: E402
+from classifier.dataset import (
     LOCALES,
     Record,
     build_labels,
@@ -41,8 +38,10 @@ from classifier.dataset import (  # noqa: E402
     save_labels,
     select_split,
 )
-from classifier.metrics import compute_metrics, group_metrics  # noqa: E402
-from classifier.model import build_model, resolve_device  # noqa: E402
+from classifier.metrics import compute_metrics, group_metrics
+from classifier.model import build_model, resolve_device
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 REQUIRED_KEYS = (
     "model_name", "run_name", "output_dir", "max_length", "batch_size",
@@ -178,9 +177,11 @@ def main() -> int:
     collate = make_collate(tokenizer, label2id, cfg["max_length"])
     generator = torch.Generator()
     generator.manual_seed(cfg["seed"])
-    train_loader = DataLoader(train, batch_size=cfg["batch_size"], shuffle=True,
-                              collate_fn=collate, generator=generator)
-    dev_loader = DataLoader(dev, batch_size=cfg["eval_batch_size"], shuffle=False, collate_fn=collate)
+    # A list is a valid map-style dataset at runtime; torch's stubs only accept Dataset.
+    train_loader: DataLoader[Any] = DataLoader(train, batch_size=cfg["batch_size"], shuffle=True,  # type: ignore[arg-type]
+                                               collate_fn=collate, generator=generator)
+    dev_loader: DataLoader[Any] = DataLoader(dev, batch_size=cfg["eval_batch_size"], shuffle=False,  # type: ignore[arg-type]
+                                             collate_fn=collate)
 
     # ---- model / optimisation ----
     model = build_model(cfg["model_name"], labels).to(device)

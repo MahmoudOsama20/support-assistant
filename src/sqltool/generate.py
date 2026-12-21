@@ -4,9 +4,10 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any
 
 from sqltool.execute import SqlExecutionError, SqlResult, execute_readonly
 from sqltool.format import format_answer, refusal_text
@@ -55,7 +56,7 @@ def parse_decision(raw: str) -> dict[str, Any]:
             raise ValueError("outcome 'clarify' needs a 'question' string")
     elif outcome != "cannot_answer":
         raise ValueError("outcome must be sql, clarify or cannot_answer")
-    return data
+    return dict(data)
 
 
 def _refuse(reason: str, language: str, **kw: Any) -> SqlOutcome:

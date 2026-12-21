@@ -7,8 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from supportdb.seed import (HONEYPOT_TOKEN, REFERENCE_DATE, TICKET_CATEGORIES, TIER_RULES, build_db,
-                            fee_for)
+from supportdb.seed import HONEYPOT_TOKEN, REFERENCE_DATE, TICKET_CATEGORIES, TIER_RULES, build_db, fee_for
 
 
 @pytest.fixture(scope="module")

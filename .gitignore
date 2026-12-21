@@ -1,33 +1,45 @@
-# MASSIVE raw data (re-created by scripts/download_massive.py)
-data/massive/*.jsonl
-data/massive/*.tar.gz
-# Virtual environment
-.venv/
-venv/
-
 # Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
 
 # Environment / secrets
 .env
 .env.*
 !.env.example
 
-# Data
+# Data: only the curated sets are tracked
 data/*
 !data/kb/
 !data/massive/
 !data/route/
+!data/eval/
+# MASSIVE raw data (re-created by scripts/download_massive.py)
+data/massive/*.jsonl
+data/massive/*.tar.gz
 
-# Models / checkpoints
+# Models and checkpoints (fetched with scripts/hf_models.py)
 *.pt
 *.pth
 *.bin
 *.safetensors
 checkpoints/
+results/runs/*/model/logs/
+results/runs/.cache/
 
-logs/*.log
+# Runtime logs and traces
+logs/*
+!logs/.gitkeep
+
+# Generated documents (PDFs are attached to GitHub releases instead)
+*.pdf
 
 # Jupyter
 .ipynb_checkpoints/
@@ -35,15 +47,6 @@ logs/*.log
 # OS
 .DS_Store
 Thumbs.db
-
-# Tests
-tests/__pycache__/
-.pytest_cache/
-
-# Trained weights (large); metrics/predictions in results/runs/ ARE tracked
-results/runs/*/model/logs/
-!data/eval/
-results/runs/.cache/
 
 # Frontend
 frontend/node_modules/

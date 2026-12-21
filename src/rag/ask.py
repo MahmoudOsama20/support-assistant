@@ -8,31 +8,29 @@ import asyncio
 import json
 import statistics
 import sys
+from collections.abc import Iterable
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
+
+from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
+from rag.answer import answer_question
+from rag.bm25 import BM25Index
+from rag.chunking import load_chunks
+from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
+from rag.dense import DEFAULT_CACHE, BgeM3Encoder, DenseIndex
+from rag.metrics import DEFAULT_CASES, REPO_ROOT, Case, load_cases
+from rag.normalize import detect_language
+from rag.rerank import CrossEncoderReranker
+from rag.retriever import HybridRetriever
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings  # noqa: E402
-from rag.answer import answer_question  # noqa: E402
-from rag.bm25 import BM25Index  # noqa: E402
-from rag.chunking import load_chunks  # noqa: E402
-from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context  # noqa: E402
-from rag.dense import DEFAULT_CACHE, BgeM3Encoder, DenseIndex  # noqa: E402
-from rag.metrics import DEFAULT_CASES, REPO_ROOT, Case, load_cases  # noqa: E402
-from rag.normalize import detect_language  # noqa: E402
-from rag.rerank import CrossEncoderReranker  # noqa: E402
-from rag.retriever import HybridRetriever  # noqa: E402
-
-
-
-def _status(outcome) -> str:
+def _status(outcome: Any) -> str:
     if outcome is None:
         return "-"
     if outcome.status == "answered":
@@ -78,7 +76,7 @@ async def run(args: argparse.Namespace) -> None:
             await llm.aclose()
 
 
-def summarize(rows: list, tau: float, llm: LLMClient | None) -> None:
+def summarize(rows: list[Any], tau: float, llm: LLMClient | None) -> None:
     ans = [r for r in rows if r[0].answerable]
     una = [r for r in rows if not r[0].answerable]
     print(f"\nGate @ tau={tau}: answerable passed {sum(r[1].passed for r in ans)}/{len(ans)}; "
@@ -91,7 +89,7 @@ def summarize(rows: list, tau: float, llm: LLMClient | None) -> None:
           f"degraded {sum(r[2].degraded for r in ans)}")
     print(f"Unanswerable: refused {sum(r[2].status == 'refused' for r in una)}/{len(una)}; "
           f"ANSWERED (bad): {[r[0].id for r in una if r[2].status == 'answered']}")
-    print(f"Dropped claims by reason: " + json.dumps(_count(d["reason"] for r in rows for d in r[2].dropped_claims)))
+    print("Dropped claims by reason: " + json.dumps(_count(d["reason"] for r in rows for d in r[2].dropped_claims)))
     calls = [r[2].llm for r in rows if r[2].llm and not r[2].llm["cached"]]
     if calls:
         lat = sorted(c["latency_ms"] for c in calls)
@@ -110,7 +108,7 @@ def summarize(rows: list, tau: float, llm: LLMClient | None) -> None:
     print(f"wrote {out}")
 
 
-def _count(items) -> dict[str, int]:
+def _count(items: Iterable[str]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for item in items:
         counts[item] = counts.get(item, 0) + 1

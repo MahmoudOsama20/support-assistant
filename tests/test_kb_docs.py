@@ -68,7 +68,7 @@ def test_injection_must_be_declared():
 
 def test_parse_doc_handles_crlf_and_missing_front_matter(tmp_path):
     p = tmp_path / "kb_001.md"
-    p.write_bytes(("---\r\ndoc_id: kb_001\r\n---\r\n# T\r\n## A\r\ntext\r\n").encode("utf-8"))
+    p.write_bytes(b"---\r\ndoc_id: kb_001\r\n---\r\n# T\r\n## A\r\ntext\r\n")
     d = parse_doc(p)
     assert d.meta["doc_id"] == "kb_001" and d.n_sections == 1
     bad = tmp_path / "bad.md"

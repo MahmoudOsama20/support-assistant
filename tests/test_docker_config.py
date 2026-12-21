@@ -1,3 +1,4 @@
+import tomllib
 from pathlib import Path
 
 import yaml
@@ -40,10 +41,19 @@ def test_dockerignore_excludes_secrets_and_weights():
 
 def test_dockerfile_serves_on_all_interfaces():
     text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "src/serve.py" in text and "0.0.0.0" in text
+    assert "service.serve" in text and "0.0.0.0" in text
 
 
-def test_requirements_pin_service_dependencies():
-    lines = [ln.strip().lower() for ln in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()]
-    for pkg in ("fastapi", "uvicorn"):
-        assert any(ln.startswith(pkg + "==") for ln in lines), f"{pkg} is not pinned"
+def test_dockerfile_installs_from_lock_with_cpu_torch():
+    text = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "uv sync --frozen --no-dev --extra cpu" in text
+    assert (ROOT / "uv.lock").is_file()
+
+
+def test_service_dependencies_are_pinned():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    deps = [d.replace(" ", "").lower() for d in project["dependencies"]]
+    for pkg in ("fastapi", "uvicorn", "transformers", "pydantic"):
+        assert any(d.startswith(pkg + "==") for d in deps), f"{pkg} is not pinned"
+    for extra in ("cpu", "cu126"):
+        assert project["optional-dependencies"][extra] == ["torch==2.14.1"]

@@ -1,6 +1,6 @@
 # Support Assistant: results report
 
-Nile Wallet is a fictional wallet-and-cards company in Egypt. The knowledge base (KB), SQLite database and routing data are **synthetic**; MASSIVE is real. Numbers are measured unless marked UNVERIFIED. Repo: github.com/MahmoudOsama20/support-assistant. Part A detail: `report/part_a_results.md`.
+Nile Wallet is a fictional wallet-and-cards company in Egypt. The knowledge base (KB), SQLite database and routing data are **synthetic**; MASSIVE is real. Numbers are measured unless marked UNVERIFIED. Repo: github.com/MahmoudOsama20/support-assistant. Part A detail: `docs/report/part_a_results.md`.
 
 ## 1. Summary
 

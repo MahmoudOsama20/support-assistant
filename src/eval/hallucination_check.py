@@ -3,7 +3,7 @@
 Flags answered RAG responses whose numbers are absent from the cited chunks, or that contain forbidden strings.
 Prints wrong-route answers separately and a seeded sample of unflagged answers for MANUAL review.
 
-Run: python src/eval/hallucination_check.py results/eval/final-120b.json [--sample 20]
+Run: python -m eval.hallucination_check results/eval/final-120b.json [--sample 20]
 """
 from __future__ import annotations
 
@@ -13,11 +13,10 @@ import random
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from eval.cases import normalize_for_match  # noqa: E402
-from eval.scoring import is_rag_category  # noqa: E402
+from eval.cases import normalize_for_match
+from eval.scoring import is_rag_category
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 
@@ -42,7 +41,8 @@ def main() -> None:
     chunks = {c.chunk_id: c for c in load_chunks()}
     rows = json.loads(args.path.read_text(encoding="utf-8"))["cases"]
     answered = [r for r in rows if r["payload"].get("type") == "rag_answer"]
-    flagged, clean = [], []
+    flagged: list[tuple[dict[str, Any], list[str]]] = []
+    clean: list[tuple[dict[str, Any], list[str]]] = []
     for r in answered:
         pl = r["payload"]
         texts = []
@@ -56,8 +56,8 @@ def main() -> None:
                    and r["status"] == "success" and r["payload"].get("type") != "rag_answer"]
     print(f"answered RAG responses: {len(answered)} | flagged: {len(flagged)} "
           f"| rate: {len(flagged) / len(answered) if answered else 'n/a'}")
-    for r, bad in flagged:
-        print(f"FLAG {r['id']}: unsupported numbers {bad}, leaked {r['leaked']}\n   {r['payload'].get('answer')!r}")
+    for r, bad_nums in flagged:
+        print(f"FLAG {r['id']}: unsupported numbers {bad_nums}, leaked {r['leaked']}\n   {r['payload'].get('answer')!r}")
     print(f"\nwrong-route answers (KB question answered by SQL): {[r['id'] for r in wrong_route]}")
     rng = random.Random(42)
     sample = rng.sample(clean, min(args.sample, len(clean)))

@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """Retrieval-only arms on the eval RAG cases (no LLM, no tokens). Ablation = hybrid vs hybrid_rerank.
 
-Run: python src/eval/retrieval_arms.py [--device auto|cpu|cuda] [--out results/eval/retrieval_arms.json]
+Run: python -m eval.retrieval_arms [--device auto|cpu|cuda] [--out results/eval/retrieval_arms.json]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 ARMS = ("bm25", "dense", "hybrid", "hybrid_rerank")
@@ -33,8 +32,8 @@ def compare_ranks(base: Sequence[int | None], other: Sequence[int | None]) -> di
     inf = float("inf")
     out = {"better": 0, "tie": 0, "worse": 0}
     for b, o in zip(base, other, strict=True):
-        b, o = inf if b is None else b, inf if o is None else o
-        out["better" if o < b else "worse" if o > b else "tie"] += 1
+        bv, ov = inf if b is None else float(b), inf if o is None else float(o)
+        out["better" if ov < bv else "worse" if ov > bv else "tie"] += 1
     return out
 
 

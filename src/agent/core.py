@@ -8,21 +8,20 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import sys
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Protocol, Sequence
+from typing import Any, Protocol
+
+from agent.messages import text_for
+from agent.policy import DEFAULT_TAU_ROUTE, decide
+from agent.preprocess import preprocess
+from agent.rules import is_too_short
+from agent.trace import Trace
+from llm.client import LLMError, LLMUnavailable
+from rag.guard import leaks_canary, looks_like_injection
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from agent.messages import text_for  # noqa: E402
-from agent.policy import DEFAULT_TAU_ROUTE, decide  # noqa: E402
-from agent.preprocess import preprocess  # noqa: E402
-from agent.rules import is_too_short  # noqa: E402
-from agent.trace import Trace  # noqa: E402
-from llm.client import LLMError, LLMUnavailable  # noqa: E402
-from rag.guard import leaks_canary, looks_like_injection  # noqa: E402
 
 logger = logging.getLogger("agent")
 
@@ -30,7 +29,8 @@ Tool = Callable[[str, str], Awaitable[Any]]
 
 
 class RouteModel(Protocol):
-    labels: Sequence[str]
+    @property
+    def labels(self) -> Sequence[str]: ...
 
     def predict(self, text: str) -> list[float]: ...
 
@@ -140,11 +140,13 @@ class SupportAgent:
             return self._map_rag(outcome, make, lang)
         return self._map_sql(outcome, make, lang)
 
-    async def _call_tool(self, name: str, fn: Tool, trace: Trace, query: str, lang: str):
+    async def _call_tool(
+        self, name: str, fn: Tool, trace: Trace, query: str, lang: str
+    ) -> tuple[Any, tuple[str, bool] | None]:
         try:
             with trace.span(name):
                 return await asyncio.wait_for(fn(query, lang), self.config.tool_timeout_s), None
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning("%s tool timed out after %.1fs", name, self.config.tool_timeout_s)
             return None, ("timeout", True)
         except LLMUnavailable:

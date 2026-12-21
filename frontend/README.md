@@ -44,8 +44,7 @@ A responsive, production-style Next.js web application for the Nile Wallet multi
 In the project root, activate your Python virtual environment and launch the backend:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
-python src/serve.py
+uv run python -m service.serve           # add --demo for the stubbed UI-only backend
 ```
 
 The backend starts at `http://127.0.0.1:8000`. Verify with:

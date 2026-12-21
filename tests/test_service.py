@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from service.app import REQUEST_ID_RE, create_app
+from service.settings import Settings
 from service.trace_stats import percentile, summarize
 
 
@@ -57,7 +58,42 @@ def test_health(tmp_path):
     with TestClient(app) as client:
         r = client.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "model_ready": True}
+    assert r.json() == {"status": "ok", "model_ready": True, "mode": "full"}
+    assert r.headers["X-Backend-Mode"] == "full"
+
+
+def test_health_reports_demo_stub_mode(tmp_path):
+    app = create_app(agent=FakeAgent(make_result()), trace_path=tmp_path / "t.jsonl", mode="demo-stub")
+    with TestClient(app) as client:
+        r = client.get("/health")
+    assert r.json()["mode"] == "demo-stub"
+    assert r.headers["X-Backend-Mode"] == "demo-stub"
+
+
+def test_cors_allows_only_configured_origins(tmp_path):
+    settings = Settings(cors_origins="http://localhost:3000")
+    app = create_app(agent=FakeAgent(make_result()), trace_path=tmp_path / "t.jsonl", settings=settings)
+    with TestClient(app) as client:
+        ok = client.options("/chat", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"})
+        bad = client.options("/chat", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    assert "access-control-allow-origin" not in bad.headers
+    assert "access-control-allow-credentials" not in ok.headers
+
+
+def test_settings_reject_wildcard_cors():
+    with pytest.raises(ValueError, match="explicit origins"):
+        Settings(cors_origins="*")
+
+
+def test_settings_read_environment(monkeypatch, tmp_path):
+    monkeypatch.setenv("REQUEST_TIMEOUT_S", "5")
+    monkeypatch.setenv("REFERENCE_DATE", "2027-01-02")
+    monkeypatch.setenv("CORS_ORIGINS", "http://a.test, http://b.test")
+    s = Settings(_env_file=None)
+    assert s.request_timeout_s == 5.0
+    assert s.reference_date.isoformat() == "2027-01-02"
+    assert s.cors_origins == ["http://a.test", "http://b.test"]
 
 
 def test_clarify_response_and_request_id_header(tmp_path):

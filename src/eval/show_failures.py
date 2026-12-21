@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Diagnostic table of failed cases from a results file (read-only; no tuning).
 
-Run: python src/eval/show_failures.py results/eval/final-120b.json [--full CASE_ID]
+Run: python -m eval.show_failures results/eval/final-120b.json [--full CASE_ID]
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ def main() -> None:
         cited = ",".join(sorted({c.get("doc_id", "?") for c in pl.get("citations") or []})) or "-"
         failed = [k for k, v in r["checks"].items() if not v]
         conf = pl.get("route_confidence")
-        print(f"{r['id']:<22}{r['expected_status'] + '->' + str(r['status']):<20}{str(r['route']):<15}"
-              f"{(f'{conf:.3f}' if conf is not None else '-'):>6} {str(r.get('reason')):<14}"
+        print(f"{r['id']:<22}{r['expected_status'] + '->' + str(r['status']):<20}{r['route']!s:<15}"
+              f"{(f'{conf:.3f}' if conf is not None else '-'):>6} {r.get('reason')!s:<14}"
               f"{len(det.get('dropped_claims') or []):>5}  {cited}  {failed}")
 
 

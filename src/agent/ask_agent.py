@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run queries through the full agent (real models, real tools).
 
-  python src/agent/ask_agent.py "query 1" "query 2" [--json] [--tau 0.95] [--device cpu|cuda] [--db PATH]
+  python -m agent.ask_agent "query 1" "query 2" [--json] [--tau 0.95] [--device cpu|cuda] [--db PATH]
 
 Default output is a short human-readable summary; --json prints the validated public response.
 Dev tip (free-tier quota): $env:LLM_MODEL="openai/gpt-oss-20b"; $env:LLM_MIN_INTERVAL_S="15"
@@ -10,17 +10,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import io
 import sys
 from pathlib import Path
+from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from agent.build import DEFAULT_DB, build_agent  # noqa: E402
-from agent.core import AgentConfig  # noqa: E402
-from agent.schemas import new_request_id, to_response  # noqa: E402
+from agent.build import DEFAULT_DB, build_agent
+from agent.core import AgentConfig
+from agent.schemas import new_request_id, to_response
 
 
-def show(res) -> None:
+def show(res: Any) -> None:
     print(f"[{res.status}] action={res.action} route={res.route} ({res.route_confidence:.3f}) "
           f"lang={res.language} total={res.timings_ms.get('total', 0):.0f}ms")
     if res.error_code:
@@ -54,7 +54,8 @@ async def run(queries: list[str], args: argparse.Namespace) -> int:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]  # Arabic on Windows consoles
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # Arabic on Windows consoles
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("queries", nargs="+")
     p.add_argument("--json", action="store_true", help="print the validated public response (Step 9 schema)")

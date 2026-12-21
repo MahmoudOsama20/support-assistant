@@ -6,20 +6,17 @@ import asyncio
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
+
+from llm.client import LLMClient, LLMError, LLMSettings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_ROOT / ".env")
 
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from llm.client import LLMClient, LLMError, LLMSettings  # noqa: E402
-
-
 SYSTEM = "You are a terse assistant."
-PROBES = [
+PROBES: list[tuple[str, dict[str, Any], str]] = [
     ("effort_low", {"reasoning_effort": "low", "max_tokens": 300}, "Reply with the single word OK."),
     ("effort_default", {"reasoning_effort": None, "max_tokens": 600}, "Reply with the single word OK."),
     ("tiny_budget", {"reasoning_effort": "low", "max_tokens": 24}, "Reply with the single word OK."),

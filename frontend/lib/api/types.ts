@@ -93,6 +93,8 @@ export interface ChatRequest {
 export interface HealthResponse {
   status: "ok" | "starting" | string;
   model_ready: boolean;
+  /** "full" for the real assistant; "demo-stub" when the backend runs the canned-answer demo agent. */
+  mode?: "full" | "demo-stub" | string;
 }
 
 export interface ApiClientConfig {

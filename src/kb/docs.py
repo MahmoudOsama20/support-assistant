@@ -136,8 +136,8 @@ def main() -> None:
     print(f"{'doc_id':<8} {'lang':<4} {'words':>5} {'sec':>3} {'status':<10} topic")
     for d in docs:
         m = d.meta
-        print(f"{str(m.get('doc_id')):<8} {str(m.get('language')):<4} {d.word_count:>5} "
-              f"{d.n_sections:>3} {str(m.get('status')):<10} {m.get('topic')}")
+        print(f"{m.get('doc_id')!s:<8} {m.get('language')!s:<4} {d.word_count:>5} "
+              f"{d.n_sections:>3} {m.get('status')!s:<10} {m.get('topic')}")
     by_lang: dict[str, int] = {}
     for d in docs:
         lang = str(d.meta.get("language"))

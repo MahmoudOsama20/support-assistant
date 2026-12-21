@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from llm.client import LLMError, LLMReply, LLMUnavailable
 from rag.chunking import Chunk
@@ -49,14 +49,14 @@ class Claim:
 class RagOutcome:
     status: str                         # "answered" | "refused"
     answer: str | None = None
-    citations: list[dict] = field(default_factory=list)
+    citations: list[dict[str, Any]] = field(default_factory=list[Any])
     refusal_reason: str | None = None   # "no_evidence" | "policy"
     degraded: bool = False
     degraded_reason: str | None = None  # llm_unavailable | llm_error | llm_invalid_output
     gate_prob: float | None = None
-    context_ids: list[str] = field(default_factory=list)
-    dropped_claims: list[dict] = field(default_factory=list)
-    llm: dict | None = None
+    context_ids: list[str] = field(default_factory=list[Any])
+    dropped_claims: list[dict[str, Any]] = field(default_factory=list[Any])
+    llm: dict[str, Any] | None = None
 
 
 def _plain(text: str) -> str:
@@ -67,7 +67,7 @@ def _numbers(text: str) -> set[str]:
     return set(_NUM.findall(normalize_text(text))) - IGNORED_NUMBERS
 
 
-def parse_llm_json(text: str) -> dict | None:
+def parse_llm_json(text: str) -> dict[str, Any] | None:
     s = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     start, end = s.find("{"), s.rfind("}")
     if start < 0 or end <= start:
@@ -100,10 +100,10 @@ def _check(raw: object, by_id: dict[str, Chunk]) -> tuple[tuple[Claim, Chunk] | 
     return (Claim(raw["text"].strip(), chunk.chunk_id, raw["quote"].strip()), chunk), None
 
 
-def verify_claims(raw_claims: list, chunks: list[Chunk]) -> tuple[list[tuple[Claim, Chunk]], list[dict]]:
+def verify_claims(raw_claims: list[Any], chunks: list[Chunk]) -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
     by_id = {c.chunk_id: c for c in chunks}
     kept: list[tuple[Claim, Chunk]] = []
-    dropped: list[dict] = []
+    dropped: list[dict[str, Any]] = []
     for raw in raw_claims:
         ok, reason = _check(raw, by_id)
         if ok:
@@ -124,20 +124,20 @@ def extractive_answer(chunk: Chunk, max_chars: int = 400) -> str:
     return cut[:end + 1] if end >= 40 else cut
 
 
-def citation(chunk: Chunk) -> dict:
+def citation(chunk: Chunk) -> dict[str, Any]:
     """Built from stored chunk metadata only; never from LLM text."""
     return {"doc_id": chunk.doc_id, "chunk_id": chunk.chunk_id, "title": chunk.title,
             "heading": chunk.heading, "status": chunk.status, "snippet": extractive_answer(chunk, 160)}
 
 
-def _llm_info(reply: LLMReply) -> dict:
+def _llm_info(reply: LLMReply) -> dict[str, Any]:
     return {"cached": reply.cached, "prompt_tokens": reply.prompt_tokens,
             "completion_tokens": reply.completion_tokens, "latency_ms": round(reply.latency_ms, 1),
             "retries": reply.retries}
 
 
 async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike) -> RagOutcome:
-    base = {"gate_prob": ctx.gate_value, "context_ids": [c.chunk_id for c in ctx.chunks]}
+    base: dict[str, Any] = {"gate_prob": ctx.gate_value, "context_ids": [c.chunk_id for c in ctx.chunks]}
     if not ctx.passed:  # evidence gate: the LLM is never called
         return RagOutcome("refused", refusal_reason="no_evidence", **base)
 
@@ -161,7 +161,7 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike) -> Rag
     kept, dropped = verify_claims(obj["claims"], ctx.chunks)
     if not kept:
         return RagOutcome("refused", refusal_reason="no_evidence", dropped_claims=dropped, llm=info, **base)
-    citations: list[dict] = []
+    citations: list[dict[str, Any]] = []
     for _, chunk in kept:
         if chunk.chunk_id not in {c["chunk_id"] for c in citations}:
             citations.append(citation(chunk))
@@ -169,7 +169,7 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike) -> Rag
                       dropped_claims=dropped, llm=info, **base)
 
 
-def _degraded(ctx: ContextDecision, reason: str, info: dict | None, base: dict) -> RagOutcome:
+def _degraded(ctx: ContextDecision, reason: str, info: dict[str, Any] | None, base: dict[str, Any]) -> RagOutcome:
     top = ctx.chunks[0]
     text = extractive_answer(top)
     if not text or unsafe_reason(text):

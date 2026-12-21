@@ -1,8 +1,12 @@
 # Support Assistant: intent model + agentic RAG service
 
+[![CI](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml)
+
+> The original 4-day take-home is preserved at tag [`v1.0-assessment`](https://github.com/MahmoudOsama20/support-assistant/tree/v1.0-assessment). `main` is being upgraded in phases; see `CHANGELOG.md`.
+
 AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal. Domain: **Nile Wallet**, a fictional Egyptian wallet company. The KB, database and routing data are synthetic.
 
-Results: `report/results_report.md` (Part A detail: `report/part_a_results.md`). Production note: `docs/production_note.md`.
+Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
 
@@ -18,35 +22,39 @@ Client -> FastAPI (/chat, request-id middleware)
 
 The LLM never picks the tool. Invalid response shapes become `error/invalid_response`, never a half-formed answer.
 
-## Setup (Windows PowerShell, Python 3.12)
+## Setup (Python 3.12, [uv](https://docs.astral.sh/uv/))
+
+Dependencies live in `pyproject.toml` and are pinned in `uv.lock`. Pick one PyTorch build: `cpu` or `cu126` (NVIDIA GPU).
 
 ```powershell
-python -m venv venv; .\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python src/supportdb/seed.py                 # data/db/support.db (deterministic)
-python src/kb/docs.py --expect-count 32      # validates the KB
-python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers   # classifier weights, about 1 GB
-python scripts/download_massive.py           # MASSIVE (needed by the Part A tests)
+uv sync --extra cu126                      # or: uv sync --extra cpu
+uv run python -m supportdb.seed            # data/db/support.db (deterministic)
+uv run python -m kb.docs --expect-count 32 # validates the KB
+uv run python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers   # classifier weights, about 1 GB
+uv run python scripts/download_massive.py  # MASSIVE (only needed by the Part A data tests)
 ```
 
-Verified on a fresh clone in this order: `pip install`, `seed.py`, `fetch`, `download_massive.py`, `pytest` gives 364 passed. The first service start also downloads bge-m3 and the reranker (several GB) and builds the dense index. `download_massive.py` rewrites the timestamp in the tracked `data/massive/MANIFEST.json`; restore it with `git checkout data/massive/MANIFEST.json` if you do not want that change.
+`uv sync` installs the project in editable mode, so every module runs as `python -m <package>.<module>` with no `sys.path` changes. Inside the activated venv (`.venv\Scripts\Activate.ps1`) you can drop the `uv run` prefix. On Kaggle or Colab, use `pip install -e .` first.
 
-Create `.env` at the repo root (gitignored) with `GROQ_API_KEY=...`. Optional: `LLM_MODEL` (default `openai/gpt-oss-120b`; the results use it), `LLM_MIN_INTERVAL_S` (pacing for free-tier limits).
+The test suite needs no model download: without MASSIVE the 23 `data`-marked tests are skipped. The first service start also downloads bge-m3 and the reranker (several GB) and builds the dense index. `download_massive.py` rewrites the timestamp in the tracked `data/massive/MANIFEST.json`; restore it with `git checkout data/massive/MANIFEST.json` if you do not want that change.
+
+Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
 **Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/route-e5small/model` (route). Fetch them from the Hugging Face Hub (about 1 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
 
 ## Run
 
 ```powershell
-python src/serve.py                          # http://127.0.0.1:8000
+python -m service.serve                          # http://127.0.0.1:8000
+python -m service.serve --demo                   # UI-only stub: canned keyword answers, no models (UI shows a "Demo" badge)
 Invoke-RestMethod http://127.0.0.1:8000/health
 $b = [Text.Encoding]::UTF8.GetBytes((@{query="what is the daily transfer limit?"} | ConvertTo-Json))
 Invoke-RestMethod http://127.0.0.1:8000/chat -Method Post -ContentType "application/json; charset=utf-8" -Body $b
-python src/agent/ask_agent.py --json "اعرض رصيد منى عادل"      # CLI, no server
-python src/service/trace_stats.py --exclude-cached              # p50/p95 per route
+python -m agent.ask_agent --json "اعرض رصيد منى عادل"      # CLI, no server
+python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars), `GET /health`. Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
 ## Web UI (Next.js + TypeScript + Tailwind CSS)
 
@@ -79,36 +87,47 @@ Full frontend documentation, architecture, and deployment guide: `frontend/READM
 
 ```powershell
 docker compose build
-docker compose run --rm -e HF_HUB_OFFLINE=0 api python src/download_models.py   # once; fills the hf_cache volume
+docker compose run --rm -e HF_HUB_OFFLINE=0 api python -m service.download_models   # once; fills the hf_cache volume
 docker compose up -d
 docker compose ps                            # healthy after the models load (start_period 180 s)
 ```
 
 CPU image. Models are not baked in. The DB and both classifiers are mounted read-only. Compose defaults `LLM_MODEL` to `openai/gpt-oss-20b` (dev); set `$env:LLM_MODEL` to match the results.
 
+## Development
+
+```powershell
+uv run pytest                    # fast suite, no models or API keys
+uv run ruff check src tests scripts
+uv run mypy src scripts          # strict on agent, rag, sqltool, service, llm
+uv run pre-commit install        # run ruff and basic checks on every commit
+```
+
+On Linux, macOS or Git Bash, `make help` lists the same commands. CI (`.github/workflows/ci.yml`) runs lint, type checks, the test suite, the frontend checks and a Docker build on every push and pull request.
+
 ## Tests and evaluation
 
 ```powershell
-python -m pytest -q                          # 364 passed (also on a fresh clone)
-python src/eval/build_cases.py               # refuses to overwrite: the 70-case file is the test set
-python src/eval/run_eval.py --name final-120b          # one scored run (spent; uses LLM quota)
-python src/eval/retrieval_arms.py            # retrieval arms and the reranker ablation (no LLM)
-python src/eval/latency_run.py --name latency-120b     # latency from the warm LLM cache
-python src/eval/hallucination_check.py results/eval/final-120b.json
-python src/eval/indirect_check.py            # component-level indirect-injection check
+python -m pytest -q                          # full suite; the data tests need scripts/download_massive.py
+python -m eval.build_cases               # refuses to overwrite: the 70-case file is the test set
+python -m eval.run_eval --name final-120b          # one scored run (spent; uses LLM quota)
+python -m eval.retrieval_arms            # retrieval arms and the reranker ablation (no LLM)
+python -m eval.latency_run --name latency-120b     # latency from the warm LLM cache
+python -m eval.hallucination_check results/eval/final-120b.json
+python -m eval.indirect_check            # component-level indirect-injection check
 ```
 
-Part A training: configs `configs/classifier.yaml` (XLM-R) and `configs/classifier_e5small.yaml` (E5-small, shipped); entry point `src/classifier/train.py`; trained on Kaggle (2x T4). Results and error analysis: `report/part_a_results.md`. Shipped model:
+Part A training: configs `configs/classifier.yaml` (XLM-R) and `configs/classifier_e5small.yaml` (E5-small, shipped); entry point `classifier.train`; trained on Kaggle (2x T4). Results and error analysis: `docs/report/part_a_results.md`. Shipped model:
 
 ```powershell
-python src/classifier/train.py --config configs/classifier_e5small.yaml --run-name e5-small-e15 --epochs 15 --learning-rate 1e-4 --seed 42
+python -m classifier.train --config configs/classifier_e5small.yaml --run-name e5-small-e15 --epochs 15 --learning-rate 1e-4 --seed 42
 ```
 
-(The config defaults are lr 5e-5 and 5 epochs; the shipped run overrode them.) Route model: `python src/route/train_route.py --run-name route-e5small` with `configs/route.yaml`, on the data at tag `route-data-v1`.
+(The config defaults are lr 5e-5 and 5 epochs; the shipped run overrode them.) Route model: `python -m route.train_route --run-name route-e5small` with `configs/route.yaml`, on the data at tag `route-data-v1`.
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` routing data and model. `src/agent` policy, core, builder, schemas. `src/service` FastAPI and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics.
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` routing data and model. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports, production note and walkthrough (PDF versions are attached to the `v1.0-assessment` release).
 
 ## Assumptions and limitations
 

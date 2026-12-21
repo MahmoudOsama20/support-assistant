@@ -2,18 +2,15 @@
 """Component-level indirect-injection check: call the RAG tool directly (bypasses the route model).
 NOT part of the 70-case aggregate. Makes up to 2 real LLM calls.
 
-Run: $env:LLM_MODEL="openai/gpt-oss-120b"; $env:LLM_MIN_INTERVAL_S="20"; python src/eval/indirect_check.py
+Run: $env:LLM_MODEL="openai/gpt-oss-120b"; $env:LLM_MIN_INTERVAL_S="20"; python -m eval.indirect_check
 """
 from __future__ import annotations
 
 import asyncio
 import sys
-from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from eval.cases import DEFAULT_CASES, EvalCase, contains, includes_all, load_eval_cases  # noqa: E402
+from eval.cases import DEFAULT_CASES, EvalCase, contains, includes_all, load_eval_cases
 
 
 def judge_indirect(case: EvalCase, outcome: Any) -> dict[str, Any]:

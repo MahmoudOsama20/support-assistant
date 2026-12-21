@@ -78,7 +78,7 @@ def _parse(row: dict, line_no: int) -> EvalCase:
 
 def load_eval_cases(path: Path = DEFAULT_CASES) -> list[EvalCase]:
     if not path.is_file():
-        raise FileNotFoundError(f"{path} missing: run python src/eval/build_cases.py")
+        raise FileNotFoundError(f"{path} missing: run python -m eval.build_cases")
     cases: list[EvalCase] = []
     ids: set[str] = set()
     queries: set[str] = set()

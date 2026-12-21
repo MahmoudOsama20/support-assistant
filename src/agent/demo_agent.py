@@ -1,7 +1,8 @@
-"""Lightweight demo agent for low-RAM or memory-constrained environments.
+"""STUBBED demo agent for UI work on low-RAM machines. It is NOT the real assistant.
 
-Uses the real synthetic SQLite database (data/db/support.db) and factual KB responses
-without loading multi-gigabyte PyTorch models into Windows virtual memory.
+It matches keywords and returns canned answers (plus a few lookups in the synthetic SQLite
+database) without loading any model. Served only with ``python -m service.serve --demo``;
+the API then reports ``mode: "demo-stub"`` on /health and the UI shows a "Demo" badge.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ class DemoAgent:
     def __init__(self, db_path: Path | str = DB_PATH):
         self.db_path = Path(db_path)
 
-    async def handle(self, query: str):
+    async def handle(self, query: str) -> SimpleNamespace:
         q = query.strip().lower()
         t0 = time.perf_counter()
 

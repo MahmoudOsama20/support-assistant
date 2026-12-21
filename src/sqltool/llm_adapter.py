@@ -6,8 +6,8 @@ LLM_TRACE: optional per-request list; when set, each reply's latency_ms is appen
 """
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
-from typing import Awaitable, Callable
 
 from llm.client import LLMClient, LLMSettings
 from llm.env import ENV_FILE, load_dotenv_file  # noqa: F401  (re-exported for older imports)
@@ -41,10 +41,21 @@ def make_complete_from(client: LLMClient) -> Complete:
     return complete
 
 
-def make_complete() -> Complete:
+class OwnedComplete:
+    """A `Complete` that owns its client: call it like a function, then `await aclose()`."""
+
+    def __init__(self, client: LLMClient) -> None:
+        self._client = client
+        self._complete = make_complete_from(client)
+
+    async def __call__(self, messages: list[dict[str, str]]) -> str:
+        return await self._complete(messages)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
+
+
+def make_complete() -> OwnedComplete:
     """Standalone version for the SQL CLI: loads .env, owns its (uncached) client."""
     load_dotenv_file()
-    client = LLMClient(LLMSettings.from_env())
-    complete = make_complete_from(client)
-    complete.aclose = client.aclose  # type: ignore[attr-defined]
-    return complete
+    return OwnedComplete(LLMClient(LLMSettings.from_env()))

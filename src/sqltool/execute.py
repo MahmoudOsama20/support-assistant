@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import sqlite3
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -49,7 +50,7 @@ def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
     return conn
 
 
-def _make_authorizer(denied: list[str]):
+def _make_authorizer(denied: list[str]) -> Callable[[int, str | None, str | None, str | None, str | None], int]:
     def authorizer(action: int, arg1: str | None, arg2: str | None, dbname: str | None, source: str | None) -> int:
         if action == _SELECT:
             return _OK

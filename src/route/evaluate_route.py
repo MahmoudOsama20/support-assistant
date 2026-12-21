@@ -4,8 +4,8 @@
 Heldout is run ONCE per frozen model: an existing heldout report is not overwritten without --force.
 
 Usage:
-    python src/route/evaluate_route.py --split dev
-    python src/route/evaluate_route.py --split heldout
+    python -m route.evaluate_route --split dev
+    python -m route.evaluate_route --split heldout
 """
 
 from __future__ import annotations
@@ -15,13 +15,10 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
+from classifier.model import load_classifier, resolve_device
+from route.train_route import ROUTE_LABELS, collect_logits, load_route_rows, route_report
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
-
-from classifier.model import load_classifier, resolve_device  # noqa: E402
-from route.train_route import ROUTE_LABELS, collect_logits, load_route_rows, route_report  # noqa: E402
 
 
 def main() -> int:

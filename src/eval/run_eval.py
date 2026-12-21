@@ -5,7 +5,7 @@ Pass 1 = real run (LLM calls paced by LLM_MIN_INTERVAL_S, cache populated).
 Pass 2 = rerun from the LLM cache -> pipeline latency without LLM wait or pacing.
 estimated_total = pass-2 wall time + pass-1 LLM time (an estimate).
 
-Run: python src/eval/run_eval.py --name final-120b [--ids a,b] [--categories x,y] [--limit N]
+Run: python -m eval.run_eval --name final-120b [--ids a,b] [--categories x,y] [--limit N]
      [--no-warmup] [--no-second-pass] [--timeout 60] [--force]
 """
 from __future__ import annotations
@@ -17,16 +17,14 @@ import os
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from agent.schemas import RESPONSE_ADAPTER, new_request_id, to_response  # noqa: E402
-from eval.cases import DEFAULT_CASES, EvalCase, load_eval_cases  # noqa: E402
-from eval.scoring import aggregate, latency_summary, llm_time_ms, run_gold, score_case  # noqa: E402
-from service.app import error_response  # noqa: E402
+from agent.schemas import RESPONSE_ADAPTER, new_request_id, to_response
+from eval.cases import DEFAULT_CASES, EvalCase, load_eval_cases
+from eval.scoring import aggregate, latency_summary, llm_time_ms, run_gold, score_case
+from service.app import error_response
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DB = ROOT / "data" / "db" / "support.db"
@@ -127,7 +125,7 @@ async def amain(args: argparse.Namespace) -> None:
     print(f"{len(cases)} cases | LLM_MODEL={model} | LLM_MIN_INTERVAL_S={interval}")
 
     def on_result(case: EvalCase, payload: dict, wall_ms: float) -> None:
-        print(f"  {case.id:<22}{payload.get('status'):<9}{str(payload.get('route')):<15}{wall_ms:>8.0f} ms")
+        print(f"  {case.id:<22}{payload.get('status'):<9}{payload.get('route')!s:<15}{wall_ms:>8.0f} ms")
 
     try:
         if not args.no_warmup:
@@ -164,7 +162,7 @@ async def amain(args: argparse.Namespace) -> None:
     meta = {
         "name": args.name, "complete": complete, "n_cases": len(cases), "subset": len(cases) != 70,
         "llm_model": model, "llm_min_interval_s": interval, "commit": git_commit(),
-        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ts": datetime.now(UTC).isoformat(timespec="seconds"),
         "status_changed_pass2": changed, "llm_ms_may_include_pacing": paced,
     }
     target = out_path if complete else out_path.with_suffix(".partial.json")

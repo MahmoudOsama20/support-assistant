@@ -6,8 +6,10 @@ import hashlib
 import json
 import os
 import time
+from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -76,7 +78,8 @@ def _retry_after(resp: httpx.Response) -> float | None:
 
 class LLMClient:
     def __init__(self, settings: LLMSettings, cache_dir: Path | None = None, *,
-                 transport: httpx.AsyncBaseTransport | None = None, sleep=asyncio.sleep) -> None:
+                 transport: httpx.AsyncBaseTransport | None = None,
+                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
         if not settings.api_key:
             raise LLMError("no API key: set LLM_API_KEY or GROQ_API_KEY")
         self.settings, self.cache_dir, self._sleep = settings, cache_dir, sleep
@@ -90,7 +93,7 @@ class LLMClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    def _body(self, system: str, user: str, max_tokens: int | None) -> dict:
+    def _body(self, system: str, user: str, max_tokens: int | None) -> dict[str, Any]:
         s = self.settings
         body = {"model": s.model, "temperature": s.temperature, "max_tokens": max_tokens or s.max_tokens,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
@@ -134,7 +137,7 @@ class LLMClient:
                 await self._sleep(wait)
             self._last_call = time.monotonic()
 
-    async def _request(self, body: dict) -> LLMReply:
+    async def _request(self, body: dict[str, Any]) -> LLMReply:
         s = self.settings
         attempts = s.max_retries + 1
         last = "no response"

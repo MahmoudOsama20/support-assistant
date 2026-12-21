@@ -2,7 +2,7 @@
 """Sweep tau_route on route DEV only (never heldout) using the real decide().
 
 Usage:
-    python src/route/policy_sweep.py
+    python -m route.policy_sweep
 """
 
 from __future__ import annotations
@@ -12,12 +12,11 @@ import json
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(PROJECT_ROOT / "src"))
+from agent.policy import threshold_sweep
+from classifier.model import load_classifier, resolve_device
+from route.train_route import ROUTE_LABELS, collect_logits, load_route_rows, softmax_np
 
-from agent.policy import threshold_sweep  # noqa: E402
-from classifier.model import load_classifier, resolve_device  # noqa: E402
-from route.train_route import ROUTE_LABELS, collect_logits, load_route_rows, softmax_np  # noqa: E402
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 GRID = [0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99]
 
