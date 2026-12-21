@@ -13,7 +13,7 @@ from sqltool.llm_adapter import make_complete_from
 def test_sql_tool_passes_args_and_normalizes_language(monkeypatch) -> None:
     seen: dict = {}
 
-    async def fake(question, schema_prompt, db_path, complete, *, language, timeout_s):
+    async def fake(question, schema_prompt, db_path, complete, *, language, timeout_s, schema):
         seen.update(question=question, schema=schema_prompt, db=db_path, language=language, timeout=timeout_s)
         return "outcome"
 
@@ -48,7 +48,7 @@ def test_rag_tool_serializes_retrieval_and_uses_gate_tau(monkeypatch) -> None:
         taus.append(tau)
         return SimpleNamespace(hits=hits)
 
-    async def fake_answer(query, ctx, llm):
+    async def fake_answer(query, ctx, llm, *, assistant_role):
         return f"answer:{query}:{ctx.hits}"
 
     monkeypatch.setattr(build, "build_context", fake_ctx)

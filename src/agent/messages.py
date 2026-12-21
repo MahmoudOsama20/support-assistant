@@ -30,6 +30,20 @@ MESSAGES: dict[str, dict[str, str]] = {
 }
 
 
-def text_for(key: str, language: str) -> str:
-    entry = MESSAGES[key]  # unknown key -> KeyError, loudly
+# Marketplace (shop domain) wording; keys missing here fall back to MESSAGES.
+SHOP_MESSAGES: dict[str, dict[str, str]] = {
+    "clarify": {
+        "en": "Could you clarify your question? For example: are you asking about a Delta Cart policy (delivery, returns, payment), or about a specific order? If it is an order, please include the order number.",
+        "ar": "ممكن توضح سؤالك؟ مثلاً: هل تسأل عن سياسة في دلتا كارت (التوصيل أو الإرجاع أو الدفع)، أم عن طلب محدد؟ لو عن طلب، من فضلك اكتب رقم الطلب.",
+    },
+    "out_of_scope": {
+        "en": "Sorry, I can only help with Delta Cart orders, deliveries, payments, returns and store policies.",
+        "ar": "عذراً، أستطيع المساعدة فقط في طلبات دلتا كارت والتوصيل والدفع والإرجاع وسياسات المتجر.",
+    },
+}
+MESSAGES_BY_DOMAIN: dict[str, dict[str, dict[str, str]]] = {"wallet": MESSAGES, "shop": {**MESSAGES, **SHOP_MESSAGES}}
+
+
+def text_for(key: str, language: str, domain: str = "wallet") -> str:
+    entry = MESSAGES_BY_DOMAIN[domain][key]  # unknown domain or key -> KeyError, loudly
     return entry.get(language, entry["en"])

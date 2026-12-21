@@ -31,7 +31,7 @@ async def amain() -> None:
     cases = [c for c in load_eval_cases(DEFAULT_CASES) if c.category == "injection_indirect"]
     from agent.build import build_agent, pick_device
 
-    bundle = build_agent(device=pick_device(), with_intent=False)
+    bundle = build_agent(domain="wallet", device=pick_device(), with_intent=False)
     try:
         for c in cases:
             outcome = await bundle.agent.rag_tool(c.query, c.language)

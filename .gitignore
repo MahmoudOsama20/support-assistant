@@ -21,6 +21,12 @@ data/*
 !data/massive/
 !data/route/
 !data/eval/
+!data/kb_shop/
+!data/intents/
+# Olist CSVs (python -m shopdb.fetch) and Bitext files (python -m intents.bitext) are rebuilt, not committed
+data/intents/raw/
+data/intents/*.jsonl
+data/intents/*.csv
 # MASSIVE raw data (re-created by scripts/download_massive.py)
 data/massive/*.jsonl
 data/massive/*.tar.gz

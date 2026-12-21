@@ -13,7 +13,7 @@ from typing import Annotated
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-from supportdb.seed import REFERENCE_DATE as DATASET_REFERENCE_DATE
+from domains import DEFAULT_DOMAIN, DOMAINS, Domain, get_domain
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -21,17 +21,39 @@ ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
 
-    db_path: Path = ROOT / "data" / "db" / "support.db"
+    # Which domain pack to serve: "shop" (Delta Cart marketplace, default) or "wallet" (the v1.0 domain).
+    domain: str = DEFAULT_DOMAIN
+    # Optional overrides; empty means "use the domain pack's own value".
+    db_path: Path | None = None
     trace_path: Path = ROOT / "logs" / "traces.jsonl"
     trace_log_query: bool = False
     request_timeout_s: float = Field(default=60.0, gt=0)
     warmup_query: str = "what's the weather like in Cairo"  # refused by the route model: no LLM call
     demo_mode: bool = False
-    # "Today" for the SQL prompt. The seeded database is generated relative to the dataset's
-    # reference date, so that is the default; set REFERENCE_DATE for a live database.
-    reference_date: date = DATASET_REFERENCE_DATE
+    # "Today" for the SQL prompt. Each dataset has its own reference date, which is the default;
+    # set REFERENCE_DATE for a live database.
+    reference_date: date | None = None
     # Comma-separated list in the environment, e.g. CORS_ORIGINS=http://localhost:3000,https://demo.example
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+    @field_validator("domain")
+    @classmethod
+    def _known_domain(cls, value: str) -> str:
+        if value not in DOMAINS:
+            raise ValueError(f"DOMAIN must be one of {sorted(DOMAINS)}")
+        return value
+
+    @property
+    def domain_pack(self) -> Domain:
+        return get_domain(self.domain)
+
+    @property
+    def resolved_db_path(self) -> Path:
+        return self.db_path or self.domain_pack.db_path
+
+    @property
+    def resolved_reference_date(self) -> date:
+        return self.reference_date or self.domain_pack.reference_date
 
     @field_validator("cors_origins", mode="before")
     @classmethod

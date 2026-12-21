@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from sqltool.schema import ALLOWED_SCHEMA, MAX_ROWS, SECRET_MARKER
+from sqltool.schema import MAX_ROWS, WALLET_SCHEMA, SqlSchema
 
 # SQLite C constants (stable): authorizer return codes and action codes
 _OK, _DENY = 0, 1
@@ -44,19 +44,21 @@ class SqlResult:
 def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path)
     if not path.is_file():
-        raise SqlExecutionError("db_missing", f"database not found: {path} (run src/supportdb/seed.py)")
+        raise SqlExecutionError("db_missing", f"database not found: {path} (build it first: see README)")
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
     conn.execute("PRAGMA query_only=ON")
     return conn
 
 
-def _make_authorizer(denied: list[str]) -> Callable[[int, str | None, str | None, str | None, str | None], int]:
+def _make_authorizer(
+    denied: list[str], schema: SqlSchema = WALLET_SCHEMA
+) -> Callable[[int, str | None, str | None, str | None, str | None], int]:
     def authorizer(action: int, arg1: str | None, arg2: str | None, dbname: str | None, source: str | None) -> int:
         if action == _SELECT:
             return _OK
         if action == _READ:
             table, column = (arg1 or "").lower(), (arg2 or "").lower()
-            cols = ALLOWED_SCHEMA.get(table)
+            cols = schema.allowed.get(table)
             if cols is not None and (column == "" or column in cols):
                 return _OK
             denied.append(f"read of {table}.{column}")
@@ -79,7 +81,8 @@ def _jsonable(value: Any) -> Any:
 
 
 def execute_readonly(
-    db_path: str | Path, sql: str, *, max_rows: int = MAX_ROWS, timeout_s: float = 2.0
+    db_path: str | Path, sql: str, *, max_rows: int = MAX_ROWS, timeout_s: float = 2.0,
+    schema: SqlSchema = WALLET_SCHEMA,
 ) -> SqlResult:
     conn = connect_readonly(db_path)
     denied: list[str] = []
@@ -95,7 +98,7 @@ def execute_readonly(
         return 0
 
     try:
-        conn.set_authorizer(_make_authorizer(denied))
+        conn.set_authorizer(_make_authorizer(denied, schema))
         conn.set_progress_handler(progress, 1000)
         try:
             cur = conn.execute(sql)
@@ -113,17 +116,17 @@ def execute_readonly(
     truncated = len(fetched) > max_rows
     rows = [[_jsonable(v) for v in row] for row in fetched[:max_rows]]
     for cell in [*columns, *(v for row in rows for v in row)]:
-        if isinstance(cell, str) and SECRET_MARKER in cell:
+        if isinstance(cell, str) and schema.secret_marker in cell:
             raise SqlExecutionError("denied", "result contains a protected value")
     return SqlResult(columns, rows, len(rows), truncated, round((time.perf_counter() - start) * 1000, 2))
 
 
-def fetch_sample_rows(db_path: str | Path) -> dict[str, dict[str, Any]]:
+def fetch_sample_rows(db_path: str | Path, schema: SqlSchema = WALLET_SCHEMA) -> dict[str, dict[str, Any]]:
     """First row per allowed table, allowed columns only (used in the schema prompt)."""
     conn = connect_readonly(db_path)
     out: dict[str, dict[str, Any]] = {}
     try:
-        for table, cols in ALLOWED_SCHEMA.items():
+        for table, cols in schema.allowed.items():
             try:
                 row = conn.execute(f"SELECT {', '.join(cols)} FROM {table} ORDER BY 1 LIMIT 1").fetchone()
             except sqlite3.Error as exc:

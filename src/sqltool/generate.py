@@ -11,7 +11,7 @@ from typing import Any
 
 from sqltool.execute import SqlExecutionError, SqlResult, execute_readonly
 from sqltool.format import format_answer, refusal_text
-from sqltool.schema import MAX_ROWS
+from sqltool.schema import MAX_ROWS, WALLET_SCHEMA, SqlSchema
 from sqltool.validate import SqlRejected, validate_sql
 
 Complete = Callable[[list[dict[str, str]]], Awaitable[str]]
@@ -72,6 +72,7 @@ async def answer_sql_question(
     language: str = "en",
     max_repairs: int = 1,
     timeout_s: float = 2.0,
+    schema: SqlSchema = WALLET_SCHEMA,
 ) -> SqlOutcome:
     messages = [
         {"role": "system", "content": schema_prompt},
@@ -101,11 +102,12 @@ async def answer_sql_question(
                 return SqlOutcome(status="clarify", answer=decision["question"], clarification=decision["question"],
                                   llm_calls=llm_calls, failure_codes=codes, timings_ms=timings())
             try:
-                validated = validate_sql(decision["sql"])
+                validated = validate_sql(decision["sql"], schema=schema)
                 t1 = time.perf_counter()
                 try:
                     result: SqlResult = await asyncio.to_thread(
-                        execute_readonly, db_path, validated.sql, max_rows=MAX_ROWS, timeout_s=timeout_s
+                        execute_readonly, db_path, validated.sql, max_rows=MAX_ROWS, timeout_s=timeout_s,
+                        schema=schema,
                     )
                 finally:
                     sql_ms += (time.perf_counter() - t1) * 1000

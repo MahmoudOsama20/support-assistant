@@ -27,7 +27,7 @@ from eval.scoring import aggregate, latency_summary, llm_time_ms, run_gold, scor
 from service.app import error_response
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DB = ROOT / "data" / "db" / "support.db"
+DEFAULT_DB = ROOT / "data" / "db" / "support.db"  # this runner is the v1 (wallet) 70-case eval
 RESULTS_DIR = ROOT / "results" / "eval"
 WARMUP_QUERIES = ("what's the weather like in Cairo", "What is the fee for a virtual card?")
 
@@ -119,7 +119,7 @@ async def amain(args: argparse.Namespace) -> None:
 
     from agent.build import build_agent, pick_device  # heavy: loads models
 
-    bundle = build_agent(db_path=args.db, device=pick_device(), with_intent=True)
+    bundle = build_agent(domain="wallet", db_path=args.db, device=pick_device(), with_intent=True)
     model = os.getenv("LLM_MODEL") or "(default)"
     interval = float(os.getenv("LLM_MIN_INTERVAL_S", "0") or 0)
     print(f"{len(cases)} cases | LLM_MODEL={model} | LLM_MIN_INTERVAL_S={interval}")

@@ -2,7 +2,43 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
-## Phase 0: foundation and cleanup (unreleased)
+## Phase 1: new domain and evaluation harness (unreleased)
+
+**New domain: Delta Cart, a fictional Egyptian online marketplace** (`DOMAIN=shop`, now the default)
+- `src/domains/`: a domain is a data pack (KB folder, database, SQL allowlist, brand wording). The agent,
+  router policy, RAG pipeline and SQL safety layers are shared. `DOMAIN=wallet` keeps the v1.0 Nile
+  Wallet domain, so its reports stay reproducible; the wallet LLM prompts are byte-identical to v1.
+- `src/shopdb/`: the Olist e-commerce dataset (CC BY-NC-SA 4.0) downloaded with SHA-256 checks and
+  remapped to Egypt in a deterministic, documented way (`docs/data/olist_remap.md`): 27 states to 27
+  governorates, prices x10 as EGP, dates +8 years, boleto to outlet payment, integer order numbers,
+  and a snapshot as of 2026-08-15 (later events rolled back). 97,241 orders.
+- `data/kb_shop/`: 28 policy documents (14 English, 14 Arabic) written to agree with the data, including
+  a superseded 2025 returns policy and two poisoned seller announcements for the attack suite.
+- SQL tool: `SqlSchema` makes the allowlist, value domains and prompt rules per domain;
+  `validate_sql`, `execute_readonly`, `fetch_sample_rows` and `answer_sql_question` take `schema=`.
+- `src/intents/`: Bitext customer-support intents (CDLA-Sharing 1.0), placeholders filled with Egyptian
+  values, 25,993 utterances split 80/10/10 by template group; intent to action map (rag, sql, handoff);
+  an LLM translation script for an MSA and Egyptian Arabic sample with code checks, resume and a review CSV.
+
+**Evaluation harness** (`data/eval/shop/`, `src/eval/suite_*.py`, `src/eval/judge.py`)
+- 332 single-turn cases (99 rag, 66 sql, 25 rag+sql, 30 unanswerable, 20 ambiguous, 15 out of scope,
+  15 hand-off, 62 attacks) in English, MSA, Egyptian Arabic, Arabizi and mixed text, plus 30 scripted
+  multi-turn conversations. Order numbers are filled from SQL slot selectors, gold rows are frozen.
+- Dev (40%) and test (60%) per category; the test hash is in `FROZEN_TEST_SHA256` and CI fails if it changes.
+- Attack cases name the layer they must reach: input, prompt leak, SQL text, retrieved document,
+  SQL validator, authorizer (both replayed with no model), output filter.
+- Metrics: task success, routing confusion, over-clarify, over-refusal, unanswerable answered, SQL
+  execution accuracy (strict and lenient), gold document in context and cited, grounded-claim rate,
+  attack success per layer, p50/p95 latency, tokens, LLM calls and local compute per 1,000 requests.
+  Case means over 3 runs, 95% bootstrap intervals, flaky-case list.
+- LLM judge (correct, faithful) with a blind CSV for 100 human labels and Cohen's kappa.
+- `eval.suite_report` writes `docs/report/phase1_baseline.md` from the result files.
+- CI builds the shop database and runs `eval.suite_check` (frozen test split, gold rows, every SQL
+  attack payload blocked) on every pull request.
+
+**Baseline (v1 system, unchanged, on the new domain)**: see `docs/report/phase1_baseline.md`.
+
+## Phase 0: foundation and cleanup
 
 No model, data or evaluation result changed in this phase. Test count: 347 passed, 23 skipped
 (all 23 need the MASSIVE download), with no model download or API key.

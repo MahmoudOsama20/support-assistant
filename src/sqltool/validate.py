@@ -7,14 +7,7 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
-from sqltool.schema import (
-    ALL_ALLOWED_COLUMNS,
-    ALLOWED_SCHEMA,
-    BLOCKED_COLUMNS,
-    FORBIDDEN_TABLE_NAMES,
-    MAX_ROWS,
-    MAX_SQL_CHARS,
-)
+from sqltool.schema import MAX_ROWS, MAX_SQL_CHARS, WALLET_SCHEMA, SqlSchema
 
 BLOCKED_FUNCTIONS = frozenset({
     "load_extension", "readfile", "writefile", "edit", "fts3_tokenizer",
@@ -35,7 +28,7 @@ class ValidatedSql:
     tables: tuple[str, ...]
 
 
-def validate_sql(sql: str, max_rows: int = MAX_ROWS) -> ValidatedSql:
+def validate_sql(sql: str, max_rows: int = MAX_ROWS, schema: SqlSchema = WALLET_SCHEMA) -> ValidatedSql:
     text = sql.strip()
     if not text:
         raise SqlRejected("empty", "no SQL provided")
@@ -60,18 +53,18 @@ def validate_sql(sql: str, max_rows: int = MAX_ROWS) -> ValidatedSql:
     if tree.find(exp.Placeholder, exp.Parameter) is not None:
         raise SqlRejected("placeholder", "query parameters are not allowed")
 
-    tables = _check_tables(tree)
+    tables = _check_tables(tree, schema)
     _check_star(tree)
-    _check_columns(tree)
+    _check_columns(tree, schema)
     _check_functions(tree)
     tree = _enforce_limit(tree, max_rows)
     return ValidatedSql(sql=tree.sql(dialect="sqlite"), tables=tables)
 
 
-def _check_tables(tree: exp.Select) -> tuple[str, ...]:
+def _check_tables(tree: exp.Select, schema: SqlSchema) -> tuple[str, ...]:
     cte_names = {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
     for name in cte_names:
-        if name in ALLOWED_SCHEMA or name in FORBIDDEN_TABLE_NAMES:
+        if name in schema.allowed or name in schema.forbidden_tables:
             raise SqlRejected("forbidden_table", f"CTE name '{name}' clashes with a table name")
     used: list[str] = []
     for table in tree.find_all(exp.Table):
@@ -80,7 +73,7 @@ def _check_tables(tree: exp.Select) -> tuple[str, ...]:
             raise SqlRejected("forbidden_table", "schema-qualified tables are not allowed")
         if name in cte_names:
             continue
-        if name not in ALLOWED_SCHEMA:
+        if name not in schema.allowed:
             raise SqlRejected("forbidden_table", f"table '{name or '<expression>'}' is not available")
         used.append(name)
     return tuple(dict.fromkeys(used))
@@ -92,16 +85,17 @@ def _check_star(tree: exp.Select) -> None:
             raise SqlRejected("star", "SELECT * is not allowed; list the columns explicitly")
 
 
-def _check_columns(tree: exp.Select) -> None:
+def _check_columns(tree: exp.Select, schema: SqlSchema) -> None:
+    allowed, blocked = schema.all_columns, schema.blocked_columns
     aliases = {a.alias.lower() for a in tree.find_all(exp.Alias) if a.alias}
     for ta in tree.find_all(exp.TableAlias):
         aliases.update(c.name.lower() for c in ta.columns)
     for alias in aliases:
-        if alias in BLOCKED_COLUMNS:
+        if alias in blocked:
             raise SqlRejected("forbidden_column", f"alias '{alias}' is not allowed")
     for col in tree.find_all(exp.Column):
         name = col.name.lower()
-        if name in BLOCKED_COLUMNS or (name not in ALL_ALLOWED_COLUMNS and name not in aliases):
+        if name in blocked or (name not in allowed and name not in aliases):
             raise SqlRejected("forbidden_column", f"column '{name}' is not available")
 
 
