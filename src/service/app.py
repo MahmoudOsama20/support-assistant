@@ -68,9 +68,10 @@ def _build_real_agent(settings: Settings) -> Any:
     from agent.core import AgentConfig
 
     return build_agent(
-        config=AgentConfig(),
-        db_path=settings.db_path,
-        today=settings.reference_date,
+        config=AgentConfig(domain=settings.domain),
+        domain=settings.domain,
+        db_path=settings.resolved_db_path,
+        today=settings.resolved_reference_date,
         device=pick_device(),
         with_intent=True,
     )
@@ -116,7 +117,7 @@ def create_app(
             if bundle is not None:
                 await bundle.aclose()
 
-    app = FastAPI(title="Nile Wallet Support Assistant", lifespan=lifespan)
+    app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan)
     app.state.ready = False
 
     app.add_middleware(

@@ -13,6 +13,9 @@ data/db
 data/index
 data/llm_cache
 data/route
+data/olist
+data/intents
+data/eval
 results
 logs
 tests

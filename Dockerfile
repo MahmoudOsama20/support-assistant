@@ -19,6 +19,7 @@ RUN uv sync --frozen --no-dev --extra cpu --no-install-project
 
 COPY src ./src
 COPY data/kb ./data/kb
+COPY data/kb_shop ./data/kb_shop
 RUN uv sync --frozen --no-dev --extra cpu
 
 RUN useradd --create-home --uid 1000 app \

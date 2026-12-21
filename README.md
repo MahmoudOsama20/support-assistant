@@ -4,7 +4,11 @@
 
 > The original 4-day take-home is preserved at tag [`v1.0-assessment`](https://github.com/MahmoudOsama20/support-assistant/tree/v1.0-assessment). `main` is being upgraded in phases; see `CHANGELOG.md`.
 
-AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal. Domain: **Nile Wallet**, a fictional Egyptian wallet company. The KB, database and routing data are synthetic.
+AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal.
+
+**Domains.** Since Phase 1 the default domain is **Delta Cart**, a fictional Egyptian online marketplace (order, delivery, payment and returns support). Its order database is real e-commerce data, the Olist dataset remapped to Egypt and EGP (`docs/data/olist_remap.md`, CC BY-NC-SA 4.0), and its knowledge base is 28 bilingual policy documents (`data/kb_shop/`). The original synthetic domain, **Nile Wallet**, stays available with `DOMAIN=wallet` so the v1.0 results remain reproducible. A domain is a data pack (`src/domains/`): the agent, router policy, RAG pipeline and SQL safety layers are shared.
+
+**Evaluation (Phase 1).** `data/eval/shop/` holds 332 single-turn cases in English, Modern Standard Arabic, Egyptian Arabic, Arabizi and mixed text (including 62 attacks, each aimed at one defence layer) and 30 multi-turn conversations, with a frozen test split. Baseline: `docs/report/phase1_baseline.md`.
 
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
@@ -41,6 +45,38 @@ The test suite needs no model download: without MASSIVE the 23 `data`-marked tes
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
 **Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/route-e5small/model` (route). Fetch them from the Hugging Face Hub (about 1 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
+
+## Delta Cart data and the evaluation suite (Phase 1)
+
+These commands work the same in cmd and PowerShell.
+
+Build the data (Olist download about 65 MB, hash-checked; the database is a snapshot as of 2026-08-15):
+
+```
+uv run python -m shopdb.fetch
+uv run python -m shopdb.build
+uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
+uv run python -m eval.suite_check
+```
+
+Evaluate. The first two need no LLM. The full run needs `GROQ_API_KEY`; the Groq free tier allows 100 gpt-oss-120b calls a day, so set `LLM_MIN_INTERVAL_S=20` and expect one run a day: when the quota stops it, rerun with `--force` the next day and cached calls are reused for free:
+
+```
+uv run python -m eval.suite_run --name v1-router --mode router --split all
+uv run python -m eval.suite_retrieval
+uv run python -m eval.suite_run --name v1-baseline --runs 3
+uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json
+uv run python -m eval.suite_report
+```
+
+Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arabic with the LLM):
+
+```
+uv run python -m intents.bitext
+uv run python -m intents.translate
+```
+
+The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` rebuilds the files. Scores are case means over runs with 95% bootstrap intervals. The LLM judge is calibrated against your own labels (`eval.judge export` and `eval.judge agreement`, Cohen's kappa).
 
 ## Run
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Run queries through the full agent (real models, real tools).
 
-  python -m agent.ask_agent "query 1" "query 2" [--json] [--tau 0.95] [--device cpu|cuda] [--db PATH]
+  python -m agent.ask_agent "query 1" "query 2" [--json] [--tau 0.95] [--device cpu|cuda] [--domain shop|wallet] [--db PATH]
 
 Default output is a short human-readable summary; --json prints the validated public response.
 Dev tip (free-tier quota): $env:LLM_MODEL="openai/gpt-oss-20b"; $env:LLM_MIN_INTERVAL_S="15"
@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from agent.build import DEFAULT_DB, build_agent
+from agent.build import build_agent
 from agent.core import AgentConfig
 from agent.schemas import new_request_id, to_response
+from domains import DEFAULT_DOMAIN, DOMAINS
 
 
 def show(res: Any) -> None:
@@ -39,7 +40,8 @@ def show(res: Any) -> None:
 
 
 async def run(queries: list[str], args: argparse.Namespace) -> int:
-    bundle = build_agent(config=AgentConfig(tau_route=args.tau), db_path=args.db, device=args.device)
+    bundle = build_agent(config=AgentConfig(tau_route=args.tau, domain=args.domain), domain=args.domain,
+                         db_path=args.db, device=args.device)
     try:
         for q in queries:
             print(f"\n> {q}")
@@ -61,7 +63,8 @@ def main() -> int:
     p.add_argument("--json", action="store_true", help="print the validated public response (Step 9 schema)")
     p.add_argument("--tau", type=float, default=AgentConfig().tau_route)
     p.add_argument("--device", choices=["cpu", "cuda"])
-    p.add_argument("--db", type=Path, default=DEFAULT_DB)
+    p.add_argument("--domain", choices=sorted(DOMAINS), default=DEFAULT_DOMAIN)
+    p.add_argument("--db", type=Path, help="default: the domain's own database")
     args = p.parse_args()
     return asyncio.run(run(args.queries, args))
 

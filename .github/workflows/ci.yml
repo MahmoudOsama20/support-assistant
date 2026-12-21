@@ -38,8 +38,24 @@ jobs:
       - name: Seed the synthetic database
         run: uv run python -m supportdb.seed
 
-      - name: Validate the knowledge base
-        run: uv run python -m kb.docs --expect-count 32
+      - name: Validate the knowledge bases
+        run: |
+          uv run python -m kb.docs --expect-count 32
+          uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
+
+      - name: Cache the Olist CSV files
+        uses: actions/cache@v5
+        with:
+          path: data/olist/raw
+          key: olist-${{ hashFiles('src/shopdb/fetch.py') }}
+
+      - name: Build the shop database (Olist, remapped to Egypt)
+        run: |
+          uv run python -m shopdb.fetch
+          uv run python -m shopdb.build
+
+      - name: Eval suite gate (frozen test split, gold rows, SQL attack replay)
+        run: uv run python -m eval.suite_check
 
       - name: Tests (no model download, no API key)
         env:

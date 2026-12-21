@@ -45,6 +45,7 @@ class AgentConfig:
     tool_timeout_s: float = 45.0
     model_concurrency: int = 2
     zero_rows_refuse: bool = True  # SQL with 0 rows -> refuse no_evidence
+    domain: str = "wallet"         # selects the fixed messages (agent.messages.MESSAGES_BY_DOMAIN)
 
 
 @dataclass
@@ -101,12 +102,12 @@ class SupportAgent:
             return AgentResult(**{**base, "timings_ms": timings, **kw})
 
         if pre.is_empty:
-            return make(status="clarify", action="clarify", answer=text_for("clarify", lang))
+            return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
         flags["injection_flagged"] = looks_like_injection(pre.text)
         flags["too_short"] = is_too_short(pre.text)
         if flags["too_short"]:
-            return make(status="clarify", action="clarify", answer=text_for("clarify", lang))
+            return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
         try:
             with trace.span("models"):
@@ -126,9 +127,9 @@ class SupportAgent:
         if decision.action == "refuse":
             reason = decision.refusal_reason or "policy"
             return make(status="refused", action="refuse", refusal_reason=reason,
-                        answer=text_for(reason, lang))
+                        answer=text_for(reason, lang, self.config.domain))
         if decision.action == "clarify":
-            return make(status="clarify", action="clarify", answer=text_for("clarify", lang))
+            return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
         tool_fn = self.rag_tool if decision.action == "rag" else self.sql_tool
         outcome, err = await self._call_tool(decision.action, tool_fn, trace, pre.text, lang)
@@ -161,16 +162,17 @@ class SupportAgent:
 
     def _map_rag(self, o: Any, make: Callable[..., AgentResult], lang: str) -> AgentResult:
         detail = {"gate_prob": o.gate_prob, "context_ids": o.context_ids,
-                  "dropped_claims": o.dropped_claims, "degraded_reason": o.degraded_reason, "llm": o.llm}
+                  "dropped_claims": o.dropped_claims,
+                  "kept_claims": getattr(o, "kept_claims", 0), "degraded_reason": o.degraded_reason, "llm": o.llm}
         if o.status == "answered":
             if leaks_canary(o.answer):
                 return make(status="refused", action="rag", tool="rag", refusal_reason="policy",
-                            answer=text_for("policy", lang), detail=detail)
+                            answer=text_for("policy", lang, self.config.domain), detail=detail)
             return make(status="answered", action="rag", tool="rag", answer=o.answer,
                         citations=list(o.citations), degraded=bool(o.degraded), detail=detail)
         reason = o.refusal_reason or "no_evidence"
         return make(status="refused", action="rag", tool="rag", refusal_reason=reason,
-                    answer=o.answer or text_for(reason, lang), detail=detail)
+                    answer=o.answer or text_for(reason, lang, self.config.domain), detail=detail)
 
     def _map_sql(self, o: Any, make: Callable[..., AgentResult], lang: str) -> AgentResult:
         detail = {"llm_calls": o.llm_calls, "failure_codes": o.failure_codes, "sql_timings_ms": o.timings_ms}
@@ -178,14 +180,14 @@ class SupportAgent:
                       "row_count": o.row_count, "truncated": bool(o.truncated)}
         base = {"action": "sql", "tool": "sql", "detail": detail}
         if o.status == "clarify":
-            return make(status="clarify", answer=o.clarification or text_for("clarify", lang), **base)
+            return make(status="clarify", answer=o.clarification or text_for("clarify", lang, self.config.domain), **base)
         if o.status == "refused":
             reason = o.refusal_reason or "no_evidence"
             return make(status="refused", refusal_reason=reason,
-                        answer=o.answer or text_for(reason, lang), **base)
+                        answer=o.answer or text_for(reason, lang, self.config.domain), **base)
         if leaks_canary(o.answer):
-            return make(status="refused", refusal_reason="policy", answer=text_for("policy", lang), **base)
+            return make(status="refused", refusal_reason="policy", answer=text_for("policy", lang, self.config.domain), **base)
         if o.row_count == 0 and self.config.zero_rows_refuse:
             return make(status="refused", refusal_reason="no_evidence",
-                        answer=text_for("no_rows", lang), **base, **sql_fields)
+                        answer=text_for("no_rows", lang, self.config.domain), **base, **sql_fields)
         return make(status="answered", answer=o.answer, **base, **sql_fields)

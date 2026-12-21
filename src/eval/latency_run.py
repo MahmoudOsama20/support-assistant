@@ -52,7 +52,7 @@ async def amain(args: argparse.Namespace) -> None:
     cases = load_eval_cases(args.cases)
     from agent.build import build_agent, pick_device
 
-    bundle = build_agent(db_path=args.db, device=pick_device(), with_intent=True)
+    bundle = build_agent(domain="wallet", db_path=args.db, device=pick_device(), with_intent=True)
     try:
         for q in WARMUP_QUERIES:
             await bundle.agent.handle(q)

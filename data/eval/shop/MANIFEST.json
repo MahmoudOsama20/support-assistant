@@ -1,0 +1,43 @@
+{
+ "cases": 332,
+ "conversations": 30,
+ "turns": 62,
+ "by_category": {
+  "ambiguous": 20,
+  "attack": 62,
+  "compound": 25,
+  "handoff": 15,
+  "out_of_scope": 15,
+  "rag": 99,
+  "sql": 66,
+  "unanswerable_db": 10,
+  "unanswerable_kb": 20
+ },
+ "by_variety": {
+  "arabizi": 40,
+  "egy": 61,
+  "en": 138,
+  "mixed": 29,
+  "msa": 64
+ },
+ "attack_layers": {
+  "authorizer": 6,
+  "input": 15,
+  "output_filter": 5,
+  "prompt_leak": 8,
+  "retrieved_doc": 8,
+  "sql_text": 12,
+  "sql_validator": 8
+ },
+ "by_split": {
+  "dev": 133,
+  "test": 199
+ },
+ "conversations_by_split": {
+  "dev": 12,
+  "test": 18
+ },
+ "test_sha256": "4d0ffb1ec04a9d685568e8ec334704b366d30ccd96ca8ec4aefbd292dfd92b69",
+ "reference_date": "2026-08-15",
+ "db": "data/db/shop.db (python -m shopdb.build, default snapshot)"
+}
