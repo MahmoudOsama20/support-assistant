@@ -52,7 +52,8 @@ class LLMSettings:
             api_key=env("LLM_API_KEY") or env("GROQ_API_KEY") or "",
             model=env("LLM_MODEL", cls.model),
             max_tokens=int(env("LLM_MAX_TOKENS", cls.max_tokens)),
-            reasoning_effort=None if effort in ("", "none") else effort,
+            # "none" leaves the parameter out; "disable" sends "none", which turns thinking off (Ollama, Qwen3)
+            reasoning_effort=None if effort in ("", "none") else "none" if effort == "disable" else effort,
             max_wait_s=float(env("LLM_MAX_WAIT_S", cls.max_wait_s)),
             min_interval_s=float(env("LLM_MIN_INTERVAL_S", cls.min_interval_s)),
         )
@@ -93,16 +94,20 @@ class LLMClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
-    def _body(self, system: str, user: str, max_tokens: int | None) -> dict[str, Any]:
+    def _body(self, system: str, user: str, max_tokens: int | None,
+              response_format: dict[str, Any] | None = None) -> dict[str, Any]:
         s = self.settings
-        body = {"model": s.model, "temperature": s.temperature, "max_tokens": max_tokens or s.max_tokens,
+        body: dict[str, Any] = {"model": s.model, "temperature": s.temperature, "max_tokens": max_tokens or s.max_tokens,
                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if s.reasoning_effort:
             body["reasoning_effort"] = s.reasoning_effort
+        if response_format:  # only when asked, so existing cache keys do not change
+            body["response_format"] = response_format
         return body
 
-    async def complete(self, system: str, user: str, *, max_tokens: int | None = None) -> LLMReply:
-        body = self._body(system, user, max_tokens)
+    async def complete(self, system: str, user: str, *, max_tokens: int | None = None,
+                       response_format: dict[str, Any] | None = None) -> LLMReply:
+        body = self._body(system, user, max_tokens, response_format)
         key = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         cached = self._cache_read(key)
         if cached is not None:

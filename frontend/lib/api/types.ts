@@ -1,5 +1,6 @@
 export type Language = "ar" | "en";
-export type Tool = "rag" | "sql";
+export type Tool = "rag" | "sql" | "rag+sql";
+export type ClarifyOption = Tool | "handoff";
 export type RefusalReason = "no_evidence" | "out_of_scope" | "unsafe_request" | "policy";
 export type ErrorCode =
   | "timeout"
@@ -54,11 +55,27 @@ export interface SqlAnswer extends BaseResponse {
   truncated: boolean;
 }
 
+/** Router v2: order facts and policy text for one question. */
+export interface CombinedAnswer extends Omit<SqlAnswer, "type" | "tool"> {
+  type: "combined_answer";
+  tool: "rag+sql";
+  citations: Citation[];
+}
+
 export interface Clarification extends BaseResponse {
   type: "clarification";
   status: "clarify";
   message: string;
   tool?: Tool | null;
+  /** Router v2: the actions the question offers. */
+  options?: ClarifyOption[];
+}
+
+/** Router v2: a person has to do this. */
+export interface Handoff extends BaseResponse {
+  type: "handoff";
+  status: "handoff";
+  message: string;
 }
 
 export interface Refusal extends BaseResponse {
@@ -82,7 +99,9 @@ export interface ErrorResponse extends BaseResponse {
 export type ChatResponse =
   | RagAnswer
   | SqlAnswer
+  | CombinedAnswer
   | Clarification
+  | Handoff
   | Refusal
   | ErrorResponse;
 

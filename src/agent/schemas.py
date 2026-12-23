@@ -12,7 +12,8 @@ from agent.core import AgentResult
 logger = logging.getLogger("agent.schemas")
 
 Language = Literal["ar", "en"]
-Tool = Literal["rag", "sql"]
+Tool = Literal["rag", "sql", "rag+sql"]
+Option = Literal["rag", "sql", "rag+sql", "handoff"]
 RefusalReason = Literal["no_evidence", "out_of_scope", "unsafe_request", "policy"]
 ErrorCode = Literal["timeout", "llm_unavailable", "llm_error", "internal_error", "model_error", "invalid_response"]
 
@@ -79,11 +80,33 @@ class SqlAnswer(_Base):
     truncated: bool
 
 
+class CombinedAnswer(_Base):
+    """Router v2: order facts and policy text for one question."""
+    type: Literal["combined_answer"] = "combined_answer"
+    status: Literal["success"] = "success"
+    tool: Literal["rag+sql"] = "rag+sql"
+    answer: str = Field(min_length=1)
+    citations: list[Citation] = Field(min_length=1)
+    sql: str
+    columns: list[str]
+    rows: list[list[Any]]
+    row_count: int = Field(ge=0)
+    truncated: bool
+
+
 class Clarification(_Base):
     type: Literal["clarification"] = "clarification"
     status: Literal["clarify"] = "clarify"
     message: str = Field(min_length=1)
     tool: Tool | None = None
+    options: list[Option] = Field(default_factory=list)  # router v2: the actions the question offers
+
+
+class Handoff(_Base):
+    """Router v2: a person has to do this."""
+    type: Literal["handoff"] = "handoff"
+    status: Literal["handoff"] = "handoff"
+    message: str = Field(min_length=1)
 
 
 class Refusal(_Base):
@@ -105,7 +128,7 @@ class ErrorResponse(_Base):
 
 
 ChatResponse = Annotated[
-    RagAnswer | SqlAnswer | Clarification | Refusal | ErrorResponse,
+    RagAnswer | SqlAnswer | CombinedAnswer | Clarification | Handoff | Refusal | ErrorResponse,
     Field(discriminator="type"),
 ]
 RESPONSE_ADAPTER: TypeAdapter[ChatResponse] = TypeAdapter(ChatResponse)
@@ -133,13 +156,17 @@ def _map(r: AgentResult, request_id: str) -> ChatResponse:
     if r.status == "answered":
         if r.tool == "rag":
             return RagAnswer(answer=r.answer, citations=[Citation.model_validate(c) for c in r.citations], **base)
+        sql = dict(sql=r.sql, columns=r.columns, rows=r.rows, row_count=r.row_count, truncated=r.truncated)
         if r.tool == "sql":
             # model_validate: AgentResult fields are loosely typed; pydantic checks them at runtime.
-            return SqlAnswer.model_validate(dict(answer=r.answer, sql=r.sql, columns=r.columns, rows=r.rows,
-                                                 row_count=r.row_count, truncated=r.truncated, **base))
+            return SqlAnswer.model_validate(dict(answer=r.answer, **sql, **base))
+        if r.tool == "rag+sql":
+            return CombinedAnswer.model_validate(dict(answer=r.answer, citations=r.citations, **sql, **base))
         raise ValueError(f"answered result without a tool: {r.tool!r}")
     if r.status == "clarify":
-        return Clarification.model_validate(dict(message=r.answer, tool=r.tool, **base))
+        return Clarification.model_validate(dict(message=r.answer, tool=r.tool, options=getattr(r, "options", []), **base))
+    if r.status == "handoff":
+        return Handoff.model_validate(dict(message=r.answer, **base))
     if r.status == "refused":
         return Refusal.model_validate(dict(reason=r.refusal_reason, message=r.answer, tool=r.tool,
                                            sql=r.sql, row_count=r.row_count, **base))

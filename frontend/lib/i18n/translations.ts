@@ -39,6 +39,7 @@ export interface TranslationDict {
   noRowsReturned: string;
   copyCsv: string;
   csvCopied: string;
+  handoffTitle: string;
   clarificationTitle: string;
   clarificationDesc: string;
   refusalTitle: string;
@@ -110,6 +111,7 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     noRowsReturned: "No matching records found in the database.",
     copyCsv: "Export CSV",
     csvCopied: "CSV copied to clipboard",
+    handoffTitle: "A Team Member Can Help",
     clarificationTitle: "Clarification Needed",
     clarificationDesc: "Your request is too ambiguous or brief. Please provide more details so we can assist you safely.",
     refusalTitle: "Request Not Supported",
@@ -211,6 +213,7 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     noRowsReturned: "لا توجد بيانات مطابقة في قاعدة البيانات.",
     copyCsv: "تصدير CSV",
     csvCopied: "تم نسخ ملف CSV للحافظة",
+    handoffTitle: "يحتاج إلى أحد أفراد الفريق",
     clarificationTitle: "مطلوب توضيح إضافي",
     clarificationDesc: "طلبك قصير جداً أو يحتاج لتفاصيل إضافية لنتمكن من مساعدتك بشكل دقيق وآمن.",
     refusalTitle: "تعذر تقديم الإجابة",

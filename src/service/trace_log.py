@@ -56,6 +56,9 @@ def build_record(
         "type": payload.get("type"),
         "status": payload.get("status"),
         "tool": payload.get("tool"),
+        "route_basis": getattr(result, "route_basis", None),  # router v2 only
+        "route_set": getattr(result, "route_set", None),
+        "options": payload.get("options"),
         "reason": payload.get("reason"),
         "error_code": payload.get("code"),
         "http_status": http_status,

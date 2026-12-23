@@ -13,6 +13,8 @@ from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
 from llm.env import load_dotenv_file
 from rag.answer import DEFAULT_ROLE, RagOutcome, answer_question
 from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
+from routing.llm_router import LLMRouter
+from routing.router import DEFAULT_RUN, RUNS, load_router
 from sqltool.execute import fetch_sample_rows
 from sqltool.generate import SqlOutcome, answer_sql_question
 from sqltool.llm_adapter import Complete, make_complete_from
@@ -67,9 +69,14 @@ class AgentBundle:
 
 def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMAIN,
                 db_path: Path | None = None, device: str | None = None, with_intent: bool = True,
-                today: date | None = None) -> AgentBundle:
-    """Wire the real models for one domain pack. ``db_path`` and ``today`` default to the pack's own."""
+                today: date | None = None, router: str = "v1", router_run: str = DEFAULT_RUN) -> AgentBundle:
+    """Wire the real models for one domain pack. ``db_path`` and ``today`` default to the pack's own.
+    ``router="v2"`` uses results/runs/<router_run> (package ``routing``), trained for the shop domain only."""
     pack = get_domain(domain)
+    if router not in ("v1", "v2"):
+        raise ValueError(f"router must be v1 or v2, got {router!r}")
+    if router == "v2" and pack.name != "shop":
+        raise ValueError("router v2 is trained for the shop domain only")
     config = config or AgentConfig(domain=pack.name)
     if config.domain != pack.name:
         raise ValueError(f"AgentConfig.domain={config.domain!r} but domain={pack.name!r}")
@@ -99,16 +106,21 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
         CrossEncoderReranker(device=dev),
         fetch_k=20, rerank_top=20,
     )
-    route = RouteClassifier(ROUTE_DIR, dev)
+    route = RouteClassifier(ROUTE_DIR, dev) if router == "v1" else None
     intent = IntentClassifier(INTENT_DIR, dev) if with_intent else None
     schema_prompt = build_schema_prompt(fetch_sample_rows(db_path, pack.sql_schema), today=today,
                                         schema=pack.sql_schema)
 
+    v2 = load_router(RUNS / router_run, dev) if router == "v2" else None
+
     llm = LLMClient(settings, cache_dir=DEFAULT_CACHE_DIR)  # last, so a failed load leaks nothing
+    if v2 is not None:
+        v2.llm_router = LLMRouter(llm)
     agent = SupportAgent(
         route, intent,
         build_rag_tool(retriever, llm, assistant_role=pack.assistant_role),
         build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema),
         config,
+        router=v2,
     )
     return AgentBundle(agent=agent, llm=llm)

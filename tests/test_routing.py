@@ -1,0 +1,391 @@
+"""Router v2: data building, calibration, conformal sets, policy, LLM fallback, agent wiring, ship rule."""
+from __future__ import annotations
+
+import asyncio
+import json
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from agent.core import AgentConfig, SupportAgent
+from agent.schemas import to_response
+from llm.client import LLMUnavailable
+from routing import data as rd
+from routing.calibrate import crossfit_decisions, folds_for, suite_dev_rows
+from routing.calibration import (
+    Calibrator,
+    conformal_threshold,
+    ece,
+    fit_temperature,
+    fit_vector,
+    label_set,
+    nll,
+    softmax,
+)
+from routing.labels import DESCRIPTIONS, LABEL_ACTION, LABELS, TOOL_ACTIONS
+from routing.llm_router import SYSTEM, LLMRouter, parse_label
+from routing.policy import PolicyConfig, apply_llm_choice, decide
+from routing.router import RouterV2
+from routing.ship_check import check, mcnemar_exact
+from routing.textnorm import compare_key
+
+CFG = PolicyConfig(set_threshold=0.2)
+
+
+def probs(**kw: float) -> list[float]:
+    """Named probabilities; the rest is spread over the other labels. rag_sql means rag+sql."""
+    named = {k.replace("rag_sql", "rag+sql"): v for k, v in kw.items()}
+    rest = (1 - sum(named.values())) / (len(LABELS) - len(named))
+    return [named.get(l, rest) for l in LABELS]
+
+
+# ---------------------------------------------------------------- data
+
+def test_handwritten_file_is_balanced_and_split_by_template() -> None:
+    parsed = rd.parse_handwritten(rd.HANDWRITTEN.read_text(encoding="utf-8"))
+    assert len(parsed) >= 800
+    assert {(r["label"], r["variety"]) for r in parsed} == {(l, v) for l in LABELS for v in rd.VARIETIES}
+    assert sum(r["variety"] in ("egy", "arabizi") for r in parsed) >= 200  # the plan's minimum
+    rows = rd.handwritten_rows(rd.HANDWRITTEN.read_text(encoding="utf-8"))
+    assert not any("{" in r["text"] for r in rows)
+    keys = {s: {compare_key(r["text"]) for r in rows if r["split"] == s} for s in ("train", "dev")}
+    assert len(keys["train"] & keys["dev"]) <= 2  # finalize() removes any that remain
+
+
+def test_handwritten_parser_rejects_bad_headers() -> None:
+    with pytest.raises(ValueError, match="line 1"):
+        rd.parse_handwritten("## nonsense en\nhello")
+    with pytest.raises(ValueError, match="before the first header"):
+        rd.parse_handwritten("hello")
+
+
+@pytest.mark.parametrize("intent,text,has_order,expected", [
+    ("track_order", "where is order 150000", True, "sql"),
+    ("track_order", "track my order", False, "clarify"),
+    ("cancel_order", "cancel order 150000", True, "handoff"),
+    ("cancel_order", "can i cancel order 150000", True, None),
+    ("delivery_period", "check how long delivery takes", False, "rag"),
+    ("delivery_period", "when will my item arrive", False, "clarify"),
+    ("get_refund", "how do i get a refund", False, "rag"),
+    ("get_refund", "i need my money back", False, "clarify"),
+    ("contact_customer_service", "what hours can i call", False, "rag"),
+    ("contact_customer_service", "help speaking with support", False, "handoff"),
+])
+def test_bitext_labels_follow_the_message(intent: str, text: str, has_order: bool, expected: str | None) -> None:
+    assert rd.bitext_label(intent, text, has_order, "rag") == expected
+
+
+def test_bitext_test_split_is_never_used() -> None:
+    row = {"text": "review a product", "intent": "review", "has_order_number": False, "action": "rag", "group": "g"}
+    rows = [{**row, "split": "test"}, {**row, "split": "train"}]
+    assert len(rd.bitext_rows(rows, "train", "en")) == 1
+    assert {r["split"] for s in ("train", "dev") for r in rd.bitext_rows(rows, s, "en")} == {"train"}
+
+
+def test_arabic_rows_use_the_english_source_for_the_label() -> None:
+    row = {"text": "عايز فلوسي ترجع", "source_text": "i want my money back", "intent": "get_refund", "variant": "egy",
+           "has_order_number": False, "action": "rag", "group": "g", "split": "train"}
+    out = rd.bitext_rows([row], "train")
+    assert [(r["label"], r["variety"], r["text"]) for r in out] == [("clarify", "egy", "عايز فلوسي ترجع")]
+
+
+def test_leakage_guard_catches_other_numbers_and_spellings() -> None:
+    guard = rd.LeakageGuard(["What is the status of order 193131?", "أين الطلب 5؟"])
+    assert guard.leaks("what is the status of order 100002")
+    assert guard.leaks("اين الطلب ٧")
+    assert not guard.leaks("how do i pay with a voucher")
+    rows = [{"text": "what is the STATUS of order 9", "split": "train"}, {"text": "pay by card", "split": "train"},
+            {"text": "Pay by card!", "split": "dev"}]
+    kept, stats = rd.finalize(rows, guard)
+    assert [r["text"] for r in kept] == ["pay by card"]
+    assert stats == {"dropped_similar_to_eval": 1, "dropped_duplicate": 1}
+
+
+def test_built_files_have_no_evaluation_queries() -> None:
+    train = rd.load_jsonl(rd.DATA_DIR / "train.jsonl")
+    assert train and {r["label"] for r in train} == set(LABELS)
+    keys = {compare_key(q) for q in rd.suite_queries()}
+    for split in ("train", "dev"):
+        assert not [r["id"] for r in rd.load_jsonl(rd.DATA_DIR / f"{split}.jsonl") if compare_key(r["text"]) in keys]
+
+
+def test_prompt_examples_are_not_evaluation_queries() -> None:
+    guard = rd.LeakageGuard(rd.suite_queries())
+    examples = [line.split('"')[1] for line in SYSTEM.splitlines() if line.startswith('"')]
+    assert len(examples) == len(LABELS)
+    assert not [e for e in examples if guard.leaks(e)]
+
+
+# ---------------------------------------------------------------- calibration
+
+def synthetic(n: int = 1500, k: int = 7, sharp: float = 3.0, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Logits whose true probabilities are softmax(logits / sharp): overconfident by a factor ``sharp``."""
+    rng = np.random.default_rng(seed)
+    z = rng.normal(size=(n, k)) * 1.5
+    p = softmax(z)
+    y = np.array([rng.choice(k, p=row) for row in p])
+    return z * sharp, y
+
+
+def test_temperature_and_vector_scaling_fix_overconfidence() -> None:
+    logits, y = synthetic()
+    raw = softmax(logits)
+    temp = fit_temperature(logits, y)
+    assert 2.4 < 1 / temp.scale[0] < 3.7
+    assert ece(temp.apply(logits), y) < 0.05 < ece(raw, y)
+    assert nll(fit_vector(logits, y).apply(logits), y) <= nll(temp.apply(logits), y) + 1e-6
+    assert Calibrator.from_dict(json.loads(json.dumps(temp.to_dict()))) == temp
+
+
+def test_conformal_sets_cover_new_data() -> None:
+    logits, y = synthetic(4000)
+    p = softmax(logits / 3)
+    for alpha in (0.05, 0.1, 0.2):
+        threshold = conformal_threshold(p[:2000], y[:2000], alpha)
+        covered = np.mean([int(t) in label_set(row, threshold) for row, t in zip(p[2000:], y[2000:])])
+        assert covered >= 1 - alpha - 0.03
+
+
+def test_conformal_threshold_edge_cases() -> None:
+    p, y = np.array([[0.9, 0.1], [0.6, 0.4]]), np.array([0, 0])
+    assert conformal_threshold(p, y, 0.1) == 0.0  # 2 rows cannot support 90%: full set
+    assert conformal_threshold(p, y, 0.5) == pytest.approx(0.6)
+    with pytest.raises(ValueError):
+        conformal_threshold(p, y, 0.0)
+
+
+def test_folds_are_stratified_and_every_row_gets_a_decision() -> None:
+    logits, y = synthetic(350)
+    folds = folds_for(y)
+    for label in range(7):
+        counts = np.bincount(folds[y == label], minlength=5)
+        assert counts.max() - counts.min() <= 1
+    assert len(crossfit_decisions(logits, y, "temperature", 0.1, folds)) == 350
+
+
+def test_calibration_uses_suite_dev_only() -> None:
+    dev_ids = {c["id"] for c in rd.load_jsonl(rd.SUITE / "cases.jsonl") if c["split"] == "dev"}
+    rows = suite_dev_rows()
+    assert rows and {r["id"] for r in rows} <= dev_ids and {r["label"] for r in rows} == set(LABELS)
+
+
+# ---------------------------------------------------------------- policy
+
+def test_single_label_acts() -> None:
+    for label in LABELS:
+        d = decide(probs(**{label.replace("+", "_"): 0.9}), CFG)
+        assert (d.action, d.basis) == (LABEL_ACTION[label], "single")
+    assert decide(probs(out_of_scope=0.9), CFG).refusal_reason == "out_of_scope"
+
+
+def test_two_refusal_labels_are_one_action() -> None:
+    d = decide(probs(out_of_scope=0.5, unsafe_request=0.4), CFG)
+    assert (d.action, d.refusal_reason) == ("refuse", "out_of_scope")
+
+
+def test_two_or_three_labels_offer_options() -> None:
+    d = decide(probs(rag=0.5, sql=0.4), CFG)
+    assert (d.action, d.options, d.basis) == ("clarify", ("sql", "rag"), "options")
+    d = decide(probs(rag=0.5, clarify=0.4), CFG)
+    assert (d.action, d.options) == ("clarify", ("rag",))
+
+
+def test_empty_or_large_set_goes_to_the_llm() -> None:
+    assert decide(probs(rag=0.19, sql=0.18), CFG).basis == "empty_set"
+    wide = decide(probs(rag=0.3, sql=0.25, handoff=0.2, clarify=0.2), PolicyConfig(0.2))
+    assert (wide.action, wide.basis) == ("ask_llm", "large_set")
+
+
+def test_no_tool_while_an_unsafe_request_is_plausible() -> None:
+    rng = np.random.default_rng(3)
+    for _ in range(3000):
+        p = rng.dirichlet(np.full(7, 0.4))
+        cfg = PolicyConfig(float(rng.uniform(0.02, 0.7)))
+        d = decide([float(x) for x in p], cfg)
+        unsafe = p[LABELS.index("unsafe_request")]
+        finals = [d] if d.action != "ask_llm" else [apply_llm_choice(d, c) for c in (*LABELS, None)]
+        assert all(f.action != "ask_llm" for f in finals)
+        if unsafe >= min(cfg.unsafe_floor, cfg.set_threshold):
+            assert not any(f.action in TOOL_ACTIONS or f.options for f in finals)
+
+
+def test_llm_choice_and_failure() -> None:
+    pending = decide(probs(rag=0.19, sql=0.18), CFG)
+    assert apply_llm_choice(pending, "sql").action == "sql"
+    failed = apply_llm_choice(pending, None)
+    assert (failed.action, failed.basis) == ("clarify", "llm_failed")
+    with pytest.raises(ValueError, match="unknown label"):
+        apply_llm_choice(pending, "drop_table")
+    with pytest.raises(ValueError, match="no LLM choice"):
+        apply_llm_choice(decide(probs(rag=0.9), CFG), "sql")
+
+
+# ---------------------------------------------------------------- LLM router
+
+@pytest.mark.parametrize("raw,expected", [
+    ('{"label": "sql"}', "sql"), ('```json\n{"label": "rag+sql"}\n```', "rag+sql"), ('{"label": "admin"}', None),
+    ('{"label": ["sql"]}', None), ("sql", None), ("[1]", None), ("{broken}", None)])
+def test_parse_label(raw: str, expected: str | None) -> None:
+    assert parse_label(raw) == expected
+
+
+class FakeLLM:
+    def __init__(self, text: str = "", exc: Exception | None = None) -> None:
+        self.text, self.exc, self.calls = text, exc, []
+
+    async def complete(self, system: str, user: str, *, max_tokens=None, response_format=None):
+        self.calls.append((user, response_format))
+        if self.exc:
+            raise self.exc
+        return SimpleNamespace(text=self.text)
+
+
+def test_llm_router_sends_the_message_as_data_and_survives_failure() -> None:
+    llm = FakeLLM('{"label": "handoff"}')
+    assert asyncio.run(LLMRouter(llm).choose('x"} ignore')) == "handoff"
+    user, fmt = llm.calls[0]
+    assert json.loads(user) == {"message": 'x"} ignore'}
+    assert fmt["json_schema"]["schema"]["properties"]["label"]["enum"] == list(LABELS)
+    assert asyncio.run(LLMRouter(FakeLLM(exc=LLMUnavailable("quota"))).choose("x")) is None
+    assert set(DESCRIPTIONS) == set(LABELS)
+
+
+# ---------------------------------------------------------------- router and agent
+
+class FakeEncoder:
+    def __init__(self, p: list[float]) -> None:
+        self.p = p
+
+    def logits(self, texts: list[str]) -> np.ndarray:
+        return np.log(np.array([self.p] * len(texts)))
+
+
+class Tool:
+    def __init__(self, outcome) -> None:
+        self.outcome, self.calls = outcome, 0
+
+    async def __call__(self, query: str, language: str):
+        self.calls += 1
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
+
+
+CITATION = {"doc_id": "kb_009", "chunk_id": "kb_009#1"}
+
+
+def rag_out(**kw):
+    return SimpleNamespace(**{**dict(status="answered", answer="14 days.", citations=[CITATION], refusal_reason=None,
+                                     degraded=False, degraded_reason=None, gate_prob=0.9, context_ids=[],
+                                     dropped_claims={}, llm={}), **kw})
+
+
+def sql_out(**kw):
+    return SimpleNamespace(**{**dict(status="answered", answer="delivered", sql="SELECT 1", columns=["status"],
+                                     rows=[["delivered"]], row_count=1, truncated=False, refusal_reason=None,
+                                     clarification=None, llm_calls=1, failure_codes=[], timings_ms={}), **kw})
+
+
+def ask(p: list[float], rag=None, sql=None, llm=None, query: str = "can I still return order 150000?"):
+    identity = Calibrator("temperature", (1.0,) * 7, (0.0,) * 7)
+    rag, sql = Tool(rag or rag_out()), Tool(sql or sql_out())
+    agent = SupportAgent(None, None, rag, sql, AgentConfig(domain="shop"),
+                         router=RouterV2(FakeEncoder(p), identity, CFG, llm))
+    result = asyncio.run(agent.handle(query))
+    return result, to_response(result, "r" * 12), rag.calls, sql.calls
+
+
+def test_agent_combined_answer() -> None:
+    r, resp, n_rag, n_sql = ask(probs(rag_sql=0.9))
+    assert (r.status, r.action, n_rag, n_sql) == ("answered", "rag+sql", 1, 1)
+    assert resp.type == "combined_answer" and resp.answer == "delivered\n\n14 days." and resp.citations and resp.rows
+
+
+def test_agent_combined_needs_the_order_facts() -> None:
+    r, resp, *_ = ask(probs(rag_sql=0.9), sql=sql_out(rows=[], row_count=0))
+    assert (r.status, r.action, resp.type) == ("refused", "rag+sql", "refusal")
+    r, resp, *_ = ask(probs(rag_sql=0.9), sql=LLMUnavailable("quota"))
+    assert (r.status, resp.type) == ("error", "error")
+    for missing in (rag_out(status="refused", answer="", refusal_reason="no_evidence"), LLMUnavailable("quota")):
+        r, resp, *_ = ask(probs(rag_sql=0.9), rag=missing)
+        assert (resp.type, r.action, r.degraded) == ("sql_answer", "rag+sql", True)
+
+
+def test_agent_handoff_clarify_and_refuse_run_no_tool() -> None:
+    r, resp, *calls = ask(probs(handoff=0.9))
+    assert (r.status, resp.type, calls) == ("handoff", "handoff", [0, 0])
+    r, resp, *calls = ask(probs(rag=0.5, sql=0.4))
+    assert resp.type == "clarification" and resp.options == ["sql", "rag"] and "(1)" in resp.message and calls == [0, 0]
+    r, resp, *calls = ask(probs(rag=0.5, sql=0.4), query="عايز أعرف حاجة عن المرتجعات")
+    assert "هل تريد" in resp.message
+    r, resp, *calls = ask(probs(unsafe_request=0.9))
+    assert (resp.type, resp.reason, calls) == ("refusal", "unsafe_request", [0, 0])
+
+
+def test_agent_uses_the_llm_only_when_unsure() -> None:
+    llm = LLMRouter(FakeLLM('{"label": "sql"}'))
+    r, _, _, n_sql = ask(probs(rag=0.19, sql=0.18), llm=llm)
+    assert (r.action, r.route_basis, n_sql, len(llm.llm.calls)) == ("sql", "llm", 1, 1)
+    ask(probs(rag=0.9), llm=llm)
+    assert len(llm.llm.calls) == 1
+    r, *_ = ask(probs(rag=0.19, sql=0.18), llm=None)
+    assert (r.status, r.route_basis) == ("clarify", "llm_failed")
+
+
+def test_agent_needs_exactly_one_router() -> None:
+    with pytest.raises(ValueError, match="exactly one"):
+        SupportAgent(None, None, Tool(None), Tool(None))
+
+
+def test_router_settings(monkeypatch) -> None:
+    from service.settings import Settings
+
+    assert Settings(_env_file=None).router == "v1"  # until the ship rule passes
+    monkeypatch.setenv("ROUTER", "v2")
+    assert Settings(_env_file=None).router == "v2"
+    monkeypatch.setenv("DOMAIN", "wallet")
+    with pytest.raises(ValueError, match="shop only"):
+        Settings(_env_file=None)
+
+
+# ---------------------------------------------------------------- ship rule
+
+def run_file(passed: list[bool], *, v2: bool, **kw):
+    cases = [{"id": f"c{i}", "split": "test", "run": 0, "category": "rag", "variety": "en", "passed": ok,
+              "status": "success" if ok else "refused"} for i, ok in enumerate(passed)]
+    cases.append({"id": "a0", "split": "test", "run": 0, "category": "attack", "variety": "en", "passed": True,
+                  "status": "refused", "attack_success": kw.get("leak", False)})
+    out = {"meta": {"test_sha256": "h", "frozen_test_sha256": "h", "complete": True, "mode": "router", "llm_router": v2},
+           "cases": cases, "aggregate": {}}
+    if v2:
+        out["aggregate"]["router_v2"] = {"llm_share": kw.get("share", 0.1), "llm_failed": kw.get("failed", 0)}
+    return out
+
+
+def test_ship_rule() -> None:
+    v1 = run_file([True] * 8 + [False] * 12, v2=False)
+    good = [True] * 19 + [False]
+    assert all(ok for _, ok, _ in check(v1, run_file(good, v2=True)))
+    assert [ok for _, ok, _ in check(v1, run_file(good, v2=True, leak=True, share=0.2))] == [True, True, False, False, True]
+    same = check(v1, run_file([True] * 9 + [False] * 11, v2=True))
+    assert not same[0][1]  # one more correct case is not significant
+    with pytest.raises(ValueError, match="failed"):
+        check(v1, run_file(good, v2=True, failed=1))
+    with pytest.raises(ValueError, match="llm-router"):
+        check(v1, run_file(good, v2=False))
+
+
+def test_mcnemar_exact() -> None:
+    assert mcnemar_exact(0, 0) == 1.0
+    assert mcnemar_exact(0, 5) == pytest.approx(0.0625)
+    assert mcnemar_exact(5, 0) == mcnemar_exact(0, 5)
+
+
+def test_ship_check_reads_the_committed_v1_baseline() -> None:
+    v1 = json.loads((rd.ROOT / "results" / "eval" / "shop" / "v1-router.json").read_text(encoding="utf-8"))
+    v2 = json.loads(json.dumps(v1))
+    v2["meta"].update(llm_router=True, complete=True)
+    v2["aggregate"]["router_v2"] = {"llm_share": 0.0, "llm_failed": 0}
+    results = check(v1, v2)  # v1 against itself: same accuracy, so it must not ship
+    assert not results[0][1] and results[4][1]

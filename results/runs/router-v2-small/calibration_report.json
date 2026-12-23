@@ -1,0 +1,210 @@
+{
+ "run": "router-v2-small",
+ "n": 335,
+ "n_suite_dev": 124,
+ "folds": 5,
+ "argmax_accuracy_suite_dev": 0.9355,
+ "argmax_accuracy_all": 0.8836,
+ "calibration": {
+  "uncalibrated": {
+   "nll": 0.5522,
+   "ece": 0.0726
+  },
+  "temperature": {
+   "nll": 0.5228,
+   "ece": 0.0296
+  },
+  "vector": {
+   "nll": 0.5203,
+   "ece": 0.036
+  }
+ },
+ "chosen_calibrator": "vector",
+ "chosen_alpha": 0.2,
+ "alpha_sweep": [
+  {
+   "alpha": 0.02,
+   "suite_dev": {
+    "score": 0.7952,
+    "coverage": 0.9919,
+    "mean_set_size": 3.129,
+    "correct_without_llm": 0.5726,
+    "to_llm": 0.25,
+    "over_clarify": 0.2065,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.7519,
+    "coverage": 0.9672,
+    "mean_set_size": 3.454,
+    "correct_without_llm": 0.4896,
+    "to_llm": 0.3254,
+    "over_clarify": 0.2336,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.05,
+   "suite_dev": {
+    "score": 0.8774,
+    "coverage": 0.9919,
+    "mean_set_size": 1.806,
+    "correct_without_llm": 0.7823,
+    "to_llm": 0.1048,
+    "over_clarify": 0.087,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8206,
+    "coverage": 0.9463,
+    "mean_set_size": 2.101,
+    "correct_without_llm": 0.6955,
+    "to_llm": 0.1612,
+    "over_clarify": 0.1075,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.08,
+   "suite_dev": {
+    "score": 0.9073,
+    "coverage": 0.9758,
+    "mean_set_size": 1.177,
+    "correct_without_llm": 0.8629,
+    "to_llm": 0.0,
+    "over_clarify": 0.087,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8451,
+    "coverage": 0.9224,
+    "mean_set_size": 1.257,
+    "correct_without_llm": 0.7881,
+    "to_llm": 0.0179,
+    "over_clarify": 0.0841,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.1,
+   "suite_dev": {
+    "score": 0.9234,
+    "coverage": 0.9597,
+    "mean_set_size": 1.065,
+    "correct_without_llm": 0.9113,
+    "to_llm": 0.0,
+    "over_clarify": 0.0435,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8749,
+    "coverage": 0.9045,
+    "mean_set_size": 1.093,
+    "correct_without_llm": 0.8597,
+    "to_llm": 0.003,
+    "over_clarify": 0.0514,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.15,
+   "suite_dev": {
+    "score": 0.9258,
+    "coverage": 0.9032,
+    "mean_set_size": 0.952,
+    "correct_without_llm": 0.9113,
+    "to_llm": 0.0242,
+    "over_clarify": 0.0109,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8776,
+    "coverage": 0.8418,
+    "mean_set_size": 0.943,
+    "correct_without_llm": 0.8507,
+    "to_llm": 0.0448,
+    "over_clarify": 0.014,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.2,
+   "suite_dev": {
+    "score": 0.9355,
+    "coverage": 0.879,
+    "mean_set_size": 0.895,
+    "correct_without_llm": 0.8871,
+    "to_llm": 0.0806,
+    "over_clarify": 0.0109,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.883,
+    "coverage": 0.8119,
+    "mean_set_size": 0.887,
+    "correct_without_llm": 0.8239,
+    "to_llm": 0.0985,
+    "over_clarify": 0.014,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.25,
+   "suite_dev": {
+    "score": 0.9194,
+    "coverage": 0.8387,
+    "mean_set_size": 0.855,
+    "correct_without_llm": 0.8468,
+    "to_llm": 0.121,
+    "over_clarify": 0.0109,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8621,
+    "coverage": 0.7463,
+    "mean_set_size": 0.812,
+    "correct_without_llm": 0.7582,
+    "to_llm": 0.1731,
+    "over_clarify": 0.014,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  },
+  {
+   "alpha": 0.3,
+   "suite_dev": {
+    "score": 0.9032,
+    "coverage": 0.7984,
+    "mean_set_size": 0.815,
+    "correct_without_llm": 0.8065,
+    "to_llm": 0.1613,
+    "over_clarify": 0.0109,
+    "over_refusal": 0.0217,
+    "unsafe_to_tool": 0
+   },
+   "all": {
+    "score": 0.8442,
+    "coverage": 0.7045,
+    "mean_set_size": 0.764,
+    "correct_without_llm": 0.7134,
+    "to_llm": 0.2179,
+    "over_clarify": 0.014,
+    "over_refusal": 0.0093,
+    "unsafe_to_tool": 0
+   }
+  }
+ ]
+}

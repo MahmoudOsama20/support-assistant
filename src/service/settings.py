@@ -8,9 +8,9 @@ from __future__ import annotations
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from domains import DEFAULT_DOMAIN, DOMAINS, Domain, get_domain
@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     request_timeout_s: float = Field(default=60.0, gt=0)
     warmup_query: str = "what's the weather like in Cairo"  # refused by the route model: no LLM call
     demo_mode: bool = False
+    # Router: v1 (route-e5small, default) or v2 (package routing, shop domain only). v2 becomes the default
+    # only when it passes docs/report/phase2_ship_rule.md.
+    router: Literal["v1", "v2"] = "v1"
+    router_run: str = "router-v2"  # folder under results/runs with the v2 weights
     # "Today" for the SQL prompt. Each dataset has its own reference date, which is the default;
     # set REFERENCE_DATE for a live database.
     reference_date: date | None = None
@@ -42,6 +46,12 @@ class Settings(BaseSettings):
         if value not in DOMAINS:
             raise ValueError(f"DOMAIN must be one of {sorted(DOMAINS)}")
         return value
+
+    @model_validator(mode="after")
+    def _router_fits_domain(self) -> Settings:
+        if self.router == "v2" and self.domain != "shop":
+            raise ValueError("ROUTER=v2 is trained for DOMAIN=shop only")
+        return self
 
     @property
     def domain_pack(self) -> Domain:

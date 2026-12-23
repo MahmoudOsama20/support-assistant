@@ -2,6 +2,10 @@
 
 preprocess -> (empty?) -> injection flag -> route + intent models -> decide() -> RAG | SQL | CLARIFY | REFUSE.
 Tools are injected as `async (query, language) -> outcome`; the LLM never picks the tool.
+
+With a v2 router (``router=``, package ``routing``) the actions RAG+SQL and HANDOFF are added, a clarification
+can offer the actions the router found plausible, and an LLM may choose a *label* from a fixed list when the
+encoder is unsure. Code still maps that label to an action and blocks tools for plausible unsafe requests.
 """
 
 from __future__ import annotations
@@ -13,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from agent.messages import text_for
+from agent.messages import clarify_with_options, text_for
 from agent.policy import DEFAULT_TAU_ROUTE, decide
 from agent.preprocess import preprocess
 from agent.rules import is_too_short
@@ -35,6 +39,12 @@ class RouteModel(Protocol):
     def predict(self, text: str) -> list[float]: ...
 
 
+class Router(Protocol):
+    """routing.router.RouterV2: returns a routing.policy.RouterDecision."""
+
+    async def route(self, text: str) -> Any: ...
+
+
 class IntentModel(Protocol):
     def predict(self, text: str) -> tuple[str, float]: ...
 
@@ -50,13 +60,13 @@ class AgentConfig:
 
 @dataclass
 class AgentResult:
-    status: str                      # answered | refused | clarify | error
-    action: str                      # rag | sql | clarify | refuse
+    status: str                      # answered | refused | clarify | handoff | error
+    action: str                      # rag | sql | rag+sql | clarify | refuse | handoff
     language: str
     route: str                       # top-1 route label ("none" for an empty query)
     route_confidence: float
     answer: str = ""
-    tool: str | None = None          # rag | sql
+    tool: str | None = None          # rag | sql | rag+sql
     refusal_reason: str | None = None
     intent: str | None = None
     intent_confidence: float | None = None
@@ -72,12 +82,18 @@ class AgentResult:
     flags: dict[str, bool] = field(default_factory=dict)
     timings_ms: dict[str, float] = field(default_factory=dict)
     detail: dict[str, Any] = field(default_factory=dict)
+    options: list[str] = field(default_factory=list)      # v2: labels offered in a clarification
+    route_basis: str | None = None                         # v2: why the router decided (routing.policy)
+    route_set: list[str] = field(default_factory=list)     # v2: the conformal label set
 
 
 class SupportAgent:
-    def __init__(self, route_model: RouteModel, intent_model: IntentModel | None,
-                 rag_tool: Tool, sql_tool: Tool, config: AgentConfig = AgentConfig()) -> None:
-        self.route_model, self.intent_model = route_model, intent_model
+    def __init__(self, route_model: RouteModel | None, intent_model: IntentModel | None,
+                 rag_tool: Tool, sql_tool: Tool, config: AgentConfig = AgentConfig(),
+                 router: Router | None = None) -> None:
+        if (route_model is None) == (router is None):
+            raise ValueError("pass exactly one of route_model (v1) and router (v2)")
+        self.route_model, self.intent_model, self.router = route_model, intent_model, router
         self.rag_tool, self.sql_tool, self.config = rag_tool, sql_tool, config
         self._sem = asyncio.Semaphore(config.model_concurrency)
 
@@ -109,12 +125,14 @@ class SupportAgent:
         if flags["too_short"]:
             return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
+        intent_task = self._infer(self.intent_model.predict, pre.text) if self.intent_model else self._none()
+        if self.router is not None:
+            return await self._handle_v2(self.router, pre.text, lang, intent_task, trace, base, make)
+        assert self.route_model is not None  # checked in __init__
+
         try:
             with trace.span("models"):
-                probs, intent = await asyncio.gather(
-                    self._infer(self.route_model.predict, pre.text),
-                    self._infer(self.intent_model.predict, pre.text) if self.intent_model else self._none(),
-                )
+                probs, intent = await asyncio.gather(self._infer(self.route_model.predict, pre.text), intent_task)
         except Exception:
             logger.exception("classifier inference failed")
             return make(status="error", action="clarify", error_code="model_error", retryable=False)
@@ -140,6 +158,58 @@ class SupportAgent:
         if decision.action == "rag":
             return self._map_rag(outcome, make, lang)
         return self._map_sql(outcome, make, lang)
+
+    async def _handle_v2(self, router: Router, text: str, lang: str, intent_task: Awaitable[Any], trace: Trace,
+                         base: dict[str, Any], make: Callable[..., AgentResult]) -> AgentResult:
+        domain = self.config.domain
+        try:
+            with trace.span("models"):
+                d, intent = await asyncio.gather(router.route(text), intent_task)
+        except Exception:
+            logger.exception("router v2 failed")
+            return make(status="error", action="clarify", error_code="model_error", retryable=False)
+        base.update(route=d.route, route_confidence=d.confidence, route_basis=d.basis, route_set=list(d.label_set),
+                    intent=intent[0] if intent else None, intent_confidence=intent[1] if intent else None)
+
+        if d.action == "refuse":
+            return make(status="refused", action="refuse", refusal_reason=d.refusal_reason,
+                        answer=text_for(d.refusal_reason, lang, domain))
+        if d.action == "handoff":
+            return make(status="handoff", action="handoff", answer=text_for("handoff", lang, domain))
+        if d.action in ("rag", "sql"):
+            fn = self.rag_tool if d.action == "rag" else self.sql_tool
+            outcome, err = await self._call_tool(d.action, fn, trace, text, lang)
+            if err is not None:
+                return make(status="error", action=d.action, tool=d.action, error_code=err[0], retryable=err[1])
+            return (self._map_rag if d.action == "rag" else self._map_sql)(outcome, make, lang)
+        if d.action == "rag+sql":
+            return await self._both_tools(text, lang, trace, make)
+        return make(status="clarify", action="clarify", options=list(d.options),
+                    answer=clarify_with_options(d.options, lang, domain))
+
+    async def _both_tools(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult]) -> AgentResult:
+        """Order facts and policy side by side. The order facts are required: a policy answer without them
+        could mislead. (Phase 4 replaces this with sql first, then rag on the facts.)"""
+        (sql_out, sql_err), (rag_out, rag_err) = await asyncio.gather(
+            self._call_tool("sql", self.sql_tool, trace, text, lang),
+            self._call_tool("rag", self.rag_tool, trace, text, lang))
+        if sql_err is not None:
+            return make(status="error", action="rag+sql", tool="rag+sql", error_code=sql_err[0], retryable=sql_err[1])
+        facts = self._map_sql(sql_out, make, lang)
+        facts.action = "rag+sql"
+        if facts.status != "answered":
+            return facts
+        policy = None if rag_err is not None else self._map_rag(rag_out, make, lang)
+        if policy is None or policy.status != "answered":
+            facts.degraded = True  # a plain sql answer; the policy half is missing
+            facts.detail["policy_missing"] = rag_err[0] if rag_err else "no_evidence"
+            return facts
+        facts.tool = "rag+sql"
+        facts.answer = f"{facts.answer}\n\n{policy.answer}"
+        facts.citations = policy.citations
+        facts.degraded = facts.degraded or policy.degraded
+        facts.detail = {**facts.detail, **policy.detail}
+        return facts
 
     async def _call_tool(
         self, name: str, fn: Tool, trace: Trace, query: str, lang: str

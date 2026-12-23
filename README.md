@@ -78,6 +78,19 @@ uv run python -m intents.translate
 
 The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` rebuilds the files. Scores are case means over runs with 95% bootstrap intervals. The LLM judge is calibrated against your own labels (`eval.judge export` and `eval.judge agreement`, Cohen's kappa).
 
+## Router v2 (Phase 2, opt-in until it passes the ship rule)
+
+```
+uv run python -m intents.bitext
+uv run python -m routing.data
+uv run python -m routing.train
+uv run python -m routing.calibrate --run router-v2-small
+uv run python -m routing.compare --run router-v2-small
+uv run python -m routing.report --run router-v2-small
+```
+
+A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. `routing.compare --llm` adds the LLM arms and works with a local Ollama model. Try it in the service with `ROUTER=v2` and `ROUTER_RUN=router-v2-small`. Results: `docs/report/phase2_routing.md`. Ship rule: `docs/report/phase2_ship_rule.md`.
+
 ## Run
 
 ```powershell
@@ -90,7 +103,7 @@ python -m agent.ask_agent --json "اعرض رصيد منى عادل"      # CLI,
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
 ## Web UI (Next.js + TypeScript + Tailwind CSS)
 
@@ -163,7 +176,7 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` routing data and model. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports, production note and walkthrough (PDF versions are attached to the `v1.0-assessment` release).
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports, production note and walkthrough (PDF versions are attached to the `v1.0-assessment` release).
 
 ## Assumptions and limitations
 

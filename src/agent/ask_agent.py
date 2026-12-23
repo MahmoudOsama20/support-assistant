@@ -2,6 +2,7 @@
 """Run queries through the full agent (real models, real tools).
 
   python -m agent.ask_agent "query 1" "query 2" [--json] [--tau 0.95] [--device cpu|cuda] [--domain shop|wallet] [--db PATH]
+                          [--router v1|v2] [--router-run NAME]
 
 Default output is a short human-readable summary; --json prints the validated public response.
 Dev tip (free-tier quota): $env:LLM_MODEL="openai/gpt-oss-20b"; $env:LLM_MIN_INTERVAL_S="15"
@@ -19,6 +20,7 @@ from agent.build import build_agent
 from agent.core import AgentConfig
 from agent.schemas import new_request_id, to_response
 from domains import DEFAULT_DOMAIN, DOMAINS
+from routing.router import DEFAULT_RUN
 
 
 def show(res: Any) -> None:
@@ -34,6 +36,8 @@ def show(res: Any) -> None:
         print(f"  cite: {c.get('doc_id')} {c.get('chunk_id')}")
     if res.sql:
         print(f"  sql: {res.sql} -> rows={res.row_count}")
+    if res.route_basis:
+        print(f"  router v2: basis={res.route_basis} set={res.route_set} options={res.options}")
     active = [k for k, v in res.flags.items() if v]
     print(f"  flags: {active} | intent: {res.intent} ({res.intent_confidence}) | degraded: {res.degraded}")
     print(f"  timings_ms: { {k: round(v, 1) for k, v in res.timings_ms.items()} }")
@@ -41,7 +45,7 @@ def show(res: Any) -> None:
 
 async def run(queries: list[str], args: argparse.Namespace) -> int:
     bundle = build_agent(config=AgentConfig(tau_route=args.tau, domain=args.domain), domain=args.domain,
-                         db_path=args.db, device=args.device)
+                         db_path=args.db, device=args.device, router=args.router, router_run=args.router_run)
     try:
         for q in queries:
             print(f"\n> {q}")
@@ -65,6 +69,8 @@ def main() -> int:
     p.add_argument("--device", choices=["cpu", "cuda"])
     p.add_argument("--domain", choices=sorted(DOMAINS), default=DEFAULT_DOMAIN)
     p.add_argument("--db", type=Path, help="default: the domain's own database")
+    p.add_argument("--router", choices=["v1", "v2"], default="v1")
+    p.add_argument("--router-run", default=DEFAULT_RUN, help="run folder of router v2 under results/runs")
     args = p.parse_args()
     return asyncio.run(run(args.queries, args))
 

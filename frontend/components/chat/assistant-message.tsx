@@ -20,6 +20,7 @@ import {
   HelpCircle,
   ShieldAlert,
   AlertTriangle,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -36,9 +37,9 @@ export function AssistantMessage({ message, onRetry, showDevPanel = false }: Ass
 
   const handleCopy = async () => {
     const textToCopy =
-      response?.type === "rag_answer" || response?.type === "sql_answer"
+      response?.type === "rag_answer" || response?.type === "sql_answer" || response?.type === "combined_answer"
         ? response.answer
-        : response?.type === "clarification" || response?.type === "refusal"
+        : response?.type === "clarification" || response?.type === "refusal" || response?.type === "handoff"
         ? response.message
         : message.content;
 
@@ -102,8 +103,8 @@ export function AssistantMessage({ message, onRetry, showDevPanel = false }: Ass
       );
     }
 
-    // 4. Structured SQL Answer
-    if (response.type === "sql_answer") {
+    // 4. Structured SQL Answer, alone or with policy text and its sources
+    if (response.type === "sql_answer" || response.type === "combined_answer") {
       return (
         <div>
           <div className="prose prose-sm dark:prose-invert max-w-none text-slate-800 dark:text-slate-200 leading-relaxed">
@@ -116,6 +117,7 @@ export function AssistantMessage({ message, onRetry, showDevPanel = false }: Ass
             sql={response.sql}
             truncated={response.truncated}
           />
+          {response.type === "combined_answer" && <CitationList citations={response.citations} />}
         </div>
       );
     }
@@ -133,6 +135,21 @@ export function AssistantMessage({ message, onRetry, showDevPanel = false }: Ass
           </p>
           <p className="mt-2 text-[11px] text-amber-800/80 dark:text-amber-300/80">
             {t.clarificationDesc}
+          </p>
+        </div>
+      );
+    }
+
+    // Hand-off to a person
+    if (response.type === "handoff") {
+      return (
+        <div className="rounded-xl border border-sky-200/80 bg-sky-50/60 p-4 text-xs dark:border-sky-900/40 dark:bg-sky-950/30">
+          <div className="flex items-center gap-2 font-semibold text-sky-900 dark:text-sky-200">
+            <UserRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+            <span>{t.handoffTitle}</span>
+          </div>
+          <p className="mt-2 text-sm text-sky-950 dark:text-sky-100 font-medium leading-relaxed">
+            {response.message}
           </p>
         </div>
       );
