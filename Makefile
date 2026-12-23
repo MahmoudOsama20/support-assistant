@@ -1,7 +1,7 @@
 # Shortcuts for Linux, macOS and Git Bash. On plain Windows PowerShell, run the commands shown in README.md.
 TORCH ?= cpu   # or cu126 for an NVIDIA GPU
 
-.PHONY: help setup seed shop-data intents translate suite suite-check eval-router eval-retrieval eval-full report lint format typecheck test check serve serve-demo eval docker up down
+.PHONY: help setup seed shop-data intents translate router-v2 suite suite-check eval-router eval-retrieval eval-full report lint format typecheck test check serve serve-demo eval docker up down
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -24,6 +24,12 @@ intents:  ## Bitext support intents -> data/intents/bitext_en.jsonl
 
 translate:  ## Arabic (MSA + Egyptian) translation of a Bitext sample with the LLM (needs GROQ_API_KEY)
 	uv run python -m intents.translate
+
+router-v2:  ## Router v2: build data, train, calibrate, compare on dev (GPU recommended)
+	uv run python -m routing.data
+	uv run python -m routing.train
+	uv run python -m routing.calibrate --run router-v2-small
+	uv run python -m routing.compare --run router-v2-small
 
 suite:  ## Rebuild the eval suite from eval/suite_specs.py (the test split must stay frozen)
 	uv run python -m eval.suite_build

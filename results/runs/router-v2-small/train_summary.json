@@ -1,0 +1,29 @@
+{
+ "config": {
+  "model_name": "intfloat/multilingual-e5-small",
+  "run_name": "router-v2-small",
+  "output_dir": "results/runs",
+  "max_length": 64,
+  "batch_size": 32,
+  "eval_batch_size": 128,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "label_smoothing": 0.05,
+  "handwritten_weight": 3,
+  "freeze_embeddings": true,
+  "epochs": 12,
+  "patience": 3,
+  "seed": 42,
+  "fp16": true
+ },
+ "best_epoch": 10,
+ "best_handwritten_dev_macro_f1": 0.832346575178485,
+ "arabic_bitext": false,
+ "train_sha256": "22b8f0022269b0422434c794d1c591169507ad66c4b2546eeb2ef3a6cc9629ea",
+ "dev_sha256": "4509bbd80c806975d98bcc8e5151f9e38084f7353fa3a63cd717a058bea5f43e",
+ "train_rows": 2452,
+ "device": "cpu",
+ "gpu": null,
+ "train_seconds": 770.3
+}

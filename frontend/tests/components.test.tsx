@@ -5,8 +5,54 @@ import { formatAsCsv } from "../components/results/csv-export";
 import { SourceCard } from "../components/evidence/source-card";
 import { SqlTable } from "../components/results/sql-table";
 import { LanguageProvider } from "../lib/i18n/context";
+import { AssistantMessage } from "../components/chat/assistant-message";
+import { ChatResponse } from "../lib/api/types";
+
+const base = {
+  request_id: "req_12345678",
+  language: "en" as const,
+  intent: null,
+  intent_confidence: null,
+  route: "rag+sql",
+  route_confidence: 0.9,
+  metadata: { flags: {}, timings_ms: {}, degraded: false },
+};
+
+function renderResponse(response: ChatResponse) {
+  render(
+    <LanguageProvider>
+      <AssistantMessage
+        message={{ id: "1", role: "assistant", content: "", timestamp: "2026-08-15T10:00:00Z", status: "success", response }}
+      />
+    </LanguageProvider>
+  );
+}
 
 describe("UI Components & Helpers", () => {
+  it("renders a combined answer with its order rows and its sources", () => {
+    renderResponse({
+      ...base,
+      type: "combined_answer",
+      status: "success",
+      tool: "rag+sql",
+      answer: "You can return it within 14 days.",
+      citations: [{ doc_id: "kb_009", chunk_id: "kb_009#1", title: "Returns Policy", snippet: "within 14 days" }],
+      sql: "SELECT status FROM orders",
+      columns: ["status"],
+      rows: [["delivered"]],
+      row_count: 1,
+      truncated: false,
+    });
+    expect(screen.getByText("You can return it within 14 days.")).toBeDefined();
+    expect(screen.getByText("delivered")).toBeDefined();
+    expect(screen.getByText(/Returns Policy/)).toBeDefined();
+  });
+
+  it("renders a hand-off message", () => {
+    renderResponse({ ...base, type: "handoff", status: "handoff", message: "Please contact support in the app chat." });
+    expect(screen.getByText("Please contact support in the app chat.")).toBeDefined();
+  });
+
   it("formats CSV correctly with comma escaping and null values", () => {
     const columns = ["id", "name", "notes"];
     const rows = [

@@ -74,6 +74,8 @@ def _build_real_agent(settings: Settings) -> Any:
         today=settings.resolved_reference_date,
         device=pick_device(),
         with_intent=True,
+        router=settings.router,
+        router_run=settings.router_run,
     )
 
 

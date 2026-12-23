@@ -97,7 +97,7 @@ ignore = [
 extend-immutable-calls = ["agent.core.AgentConfig"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["agent", "classifier", "domains", "eval", "intents", "kb", "llm", "rag", "route", "service", "shopdb", "sqltool", "supportdb"]
+known-first-party = ["agent", "classifier", "domains", "eval", "intents", "kb", "llm", "rag", "route", "routing", "service", "shopdb", "sqltool", "supportdb"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
@@ -111,7 +111,7 @@ check_untyped_defs = true
 
 # The runtime path (agent, RAG, SQL tool, service) is held to strict typing.
 [[tool.mypy.overrides]]
-module = ["agent.*", "rag.*", "sqltool.*", "service.*", "llm.*", "domains.*", "shopdb.*"]
+module = ["agent.*", "rag.*", "sqltool.*", "service.*", "llm.*", "domains.*", "shopdb.*", "routing.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true

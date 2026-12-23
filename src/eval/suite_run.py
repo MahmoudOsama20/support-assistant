@@ -5,6 +5,9 @@ Modes
   full      the real agent: route model, RAG, SQL tool and the LLM (needs GROQ_API_KEY). Default.
   router    the real route model and decide() with stub tools: routing, clarify and refusal metrics
             without any LLM call (the tools are not run, so answers are not scored).
+Router: --router v1 (route-e5small) or v2 (package routing, weights in results/runs/<--router-run>). In
+router mode v2 calls the LLM only with --llm-router, and only for queries its encoder is unsure about;
+without that flag those queries become a clarification.
 Attack payloads for the SQL validator and the authorizer are always replayed directly (no model).
 
 Runs: --runs 3 repeats the LLM part 3 times. Run 1 uses the normal LLM cache (data/llm_cache); run k>1
@@ -12,6 +15,7 @@ uses data/llm_cache/run<k>, so each run makes its own calls once and is replayab
 
     python -m eval.suite_run --name v1-router --mode router
     python -m eval.suite_run --name v1-baseline --runs 3            # overnight on the Groq free tier
+    python -m eval.suite_run --name v2-dev --mode router --split dev --router v2 --router-run router-v2-small
     python -m eval.suite_run --name v1-dev --split dev --runs 1 --limit 40
 """
 from __future__ import annotations
@@ -22,6 +26,7 @@ import json
 import subprocess
 import sys
 import time
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -111,6 +116,9 @@ def record_from_result(result: Any, payload: dict[str, Any], wall_ms: float, run
         "kept_claims": detail.get("kept_claims"),
         "dropped_claims": detail.get("dropped_claims"),
         "error_code": None if result is None else result.error_code,
+        "route_basis": getattr(result, "route_basis", None),
+        "route_set": getattr(result, "route_set", None),
+        "options": getattr(result, "options", None),
         "wall_ms": round(wall_ms, 1),
         "llm_ms": round(meter.ms, 1) if meter else 0.0,
         "llm_calls": meter.calls if meter else 0,
@@ -140,7 +148,7 @@ async def ask(agent: Any, query: str, run: int, meter: TokenMeter | None, timeou
     return record_from_result(result, payload, (time.perf_counter() - t0) * 1000, run, meter)
 
 
-def build_router_only_agent(device: str) -> Any:
+def build_router_only_agent(device: str, router: str = "v1", router_run: str = "", llm: Any | None = None) -> Any:
     """Real route model + decide(); the tools return a fixed 'answered' outcome and never run."""
     from agent.core import AgentConfig, SupportAgent
     from agent.models import ROUTE_DIR, RouteClassifier
@@ -153,7 +161,25 @@ def build_router_only_agent(device: str) -> Any:
     async def stub_sql(query: str, language: str) -> SqlOutcome:
         return SqlOutcome(status="answered", answer="(router-only run: tool not executed)", row_count=1)
 
+    if router == "v2":
+        from routing.llm_router import LLMRouter
+        from routing.router import RUNS, load_router
+
+        v2 = load_router(RUNS / router_run, device, LLMRouter(llm) if llm else None)
+        return SupportAgent(None, None, stub_rag, stub_sql, AgentConfig(domain="shop"), router=v2)
     return SupportAgent(RouteClassifier(ROUTE_DIR, device), None, stub_rag, stub_sql, AgentConfig(domain="shop"))
+
+
+def router_v2_stats(raw: list[dict[str, Any]], cases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Share of single-turn requests per decision basis in run 0, and how many went to the LLM router."""
+    ids = {c["id"] for c in cases}
+    bases = Counter(str(r.get("route_basis") or "rule") for r in raw if r["id"] in ids and r["run"] == 0)
+    n = sum(bases.values())
+    asked = bases["llm"] + bases["llm_failed"]
+    asked += sum(r.get("route_basis") == "unsafe_block" and bool(r.get("llm_calls")) for r in raw
+                 if r["id"] in ids and r["run"] == 0)
+    return {"n": n, "basis": dict(sorted(bases.items())), "llm_share": round(asked / n, 4) if n else None,
+            "llm_failed": bases["llm_failed"]}
 
 
 def git_commit() -> str:
@@ -195,23 +221,37 @@ async def amain(args: argparse.Namespace) -> Path:
     device = args.device or pick_device()
     bundle, meter = None, None
     if args.mode == "router":
-        agent = build_router_only_agent(device)
+        llm = None
+        if args.llm_router:
+            from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
+            from llm.env import load_dotenv_file
+
+            load_dotenv_file()
+            llm = LLMClient(LLMSettings.from_env(), cache_dir=DEFAULT_CACHE_DIR)
+            meter = TokenMeter(llm)
+        agent = build_router_only_agent(device, args.router, args.router_run, llm)
         runs = 1
     else:
         from agent.build import build_agent
         from llm.client import DEFAULT_CACHE_DIR
 
-        bundle = build_agent(domain="shop", db_path=args.db, device=device, with_intent=True)
+        bundle = build_agent(domain="shop", db_path=args.db, device=device, with_intent=True,
+                             router=args.router, router_run=args.router_run)
         agent, meter = bundle.agent, TokenMeter(bundle.llm)
         runs = args.runs
     conv_rows: list[dict[str, Any]] = []
     raw: list[dict[str, Any]] = []
     streak = 0
     complete = True
+    llm_on = args.mode == "full" or args.llm_router
 
     def quota_hit(rec: dict[str, Any]) -> bool:
         nonlocal streak
-        streak = streak + 1 if rec.get("error_code") in QUOTA_CODES else 0
+        failed = rec.get("error_code") in QUOTA_CODES or (llm_on and rec.get("route_basis") == "llm_failed")
+        if failed:
+            streak += 1
+        elif rec.get("llm_calls"):  # a query that needed no LLM says nothing about the quota
+            streak = 0
         return streak >= MAX_QUOTA_ERRORS
 
     try:
@@ -245,6 +285,8 @@ async def amain(args: argparse.Namespace) -> Path:
     finally:
         if bundle is not None:
             await bundle.aclose()
+        elif meter is not None:
+            await meter.llm.aclose()
 
     if args.mode == "router":  # answers were stubbed: keep only what the router decides
         for r in rows:
@@ -262,12 +304,16 @@ async def amain(args: argparse.Namespace) -> Path:
             c["passed"] = all(t["passed"] for t in c["turns"])
 
     agg = aggregate(rows, conv_rows, price_per_mtok=GROQ_GPT_OSS_120B_PRICE if args.mode == "full" else None)
+    if args.router == "v2":
+        agg["router_v2"] = router_v2_stats(raw, agent_cases)
     import os
 
     meta = {"name": args.name, "mode": args.mode, "runs": runs, "complete": complete, "split": args.split, "n_cases": len(cases),
             "n_conversations": len(convs), "test_sha256": test_hash, "frozen_test_sha256": frozen,
             "commit": git_commit(), "llm_model": os.getenv("LLM_MODEL") or "openai/gpt-oss-120b (default)",
-            "router": "results/runs/route-e5small (v1, wallet-trained)", "ts": datetime.now(UTC).isoformat(timespec="seconds")}
+            "router": "results/runs/route-e5small (v1, wallet-trained)" if args.router == "v1"
+            else f"results/runs/{args.router_run} (v2)", "llm_router": bool(llm_on),
+            "ts": datetime.now(UTC).isoformat(timespec="seconds")}
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     if not complete:
         out = out.with_suffix(".partial.json")
@@ -289,6 +335,9 @@ def main() -> None:
     p.add_argument("--split", choices=["test", "dev", "all"], default="test")
     p.add_argument("--categories", help="comma-separated categories (add 'conversation' to keep conversations)")
     p.add_argument("--limit", type=int)
+    p.add_argument("--router", choices=["v1", "v2"], default="v1")
+    p.add_argument("--router-run", default="router-v2", help="run folder of router v2 under results/runs")
+    p.add_argument("--llm-router", action="store_true", help="router mode: let router v2 call the LLM when unsure")
     p.add_argument("--suite", type=Path, default=SUITE_DIR)
     p.add_argument("--db", type=Path, default=ROOT / "data" / "db" / "shop.db")
     p.add_argument("--device", choices=["cpu", "cuda"])

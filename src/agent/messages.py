@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 MESSAGES: dict[str, dict[str, str]] = {
     "clarify": {
         "en": "Could you clarify your question? For example: are you asking about a Nile Wallet policy or service, or about a specific account or transaction?",
@@ -41,9 +43,35 @@ SHOP_MESSAGES: dict[str, dict[str, str]] = {
         "ar": "عذراً، أستطيع المساعدة فقط في طلبات دلتا كارت والتوصيل والدفع والإرجاع وسياسات المتجر.",
     },
 }
+SHOP_MESSAGES["handoff"] = {
+    "en": "A member of our team needs to do this for you. Please contact support in the app chat (daily, 9:00 to 23:00) or at help@deltacart.example, and include your order number if you have one.",
+    "ar": "هذا الطلب يحتاج إلى أحد أفراد فريق الدعم. من فضلك تواصل معنا من خلال الدردشة في التطبيق (يوميًا من 9:00 إلى 23:00) أو عبر help@deltacart.example، واكتب رقم الطلب إن وجد.",
+}
+
+# Router v2: what a clarifying question offers, by router label.
+OPTION_TEXT: dict[str, dict[str, str]] = {
+    "sql": {"en": "look up a specific order (please send the order number)",
+            "ar": "الاستعلام عن طلب محدد (من فضلك اكتب رقم الطلب)"},
+    "rag+sql": {"en": "check what our policy allows for a specific order (please send the order number)",
+                "ar": "معرفة ما تسمح به سياستنا لطلب محدد (من فضلك اكتب رقم الطلب)"},
+    "rag": {"en": "explain a store policy (delivery, returns, refunds, payment)",
+            "ar": "شرح سياسة من سياسات المتجر (التوصيل، الإرجاع، الاسترداد، الدفع)"},
+    "handoff": {"en": "put you in touch with a support agent", "ar": "توصيلك بأحد موظفي الدعم"},
+}
 MESSAGES_BY_DOMAIN: dict[str, dict[str, dict[str, str]]] = {"wallet": MESSAGES, "shop": {**MESSAGES, **SHOP_MESSAGES}}
 
 
 def text_for(key: str, language: str, domain: str = "wallet") -> str:
     entry = MESSAGES_BY_DOMAIN[domain][key]  # unknown domain or key -> KeyError, loudly
     return entry.get(language, entry["en"])
+
+
+def clarify_with_options(options: Sequence[str], language: str, domain: str) -> str:
+    """One question that names the plausible actions; the generic clarification when there are fewer than two."""
+    if len(options) < 2:
+        return text_for("clarify", language, domain)
+    lang = "ar" if language == "ar" else "en"
+    parts = [f"({i}) {OPTION_TEXT[o][lang]}" for i, o in enumerate(options, 1)]
+    if lang == "ar":
+        return "هل تريد: " + "، أو ".join(parts) + "؟"
+    return "Which one do you need: " + ", or ".join(parts) + "?"

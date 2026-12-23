@@ -1,0 +1,17 @@
+# Routing v2, small encoder (the one to train first; fits a 4 GB GPU; also trains on a CPU).
+model_name: intfloat/multilingual-e5-small
+run_name: router-v2-small
+output_dir: results/runs
+max_length: 64
+batch_size: 32
+eval_batch_size: 128
+learning_rate: 1.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.1
+label_smoothing: 0.05        # keeps the softmax from saturating, so calibration has something to work with
+handwritten_weight: 3        # each hand-written row is seen this many times per epoch
+freeze_embeddings: true    # 96M of the 118M parameters are word embeddings; freezing them is much faster
+epochs: 12
+patience: 3
+seed: 42
+fp16: true

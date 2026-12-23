@@ -2,6 +2,31 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 2: routing v2 (unreleased, not the default yet)
+
+Router v1 stays the default until v2 passes the rule in `docs/report/phase2_ship_rule.md`, which was written
+before any v2 run on the frozen test split. Dev results: `docs/report/phase2_routing.md`.
+
+**Router (`src/routing/`)**
+- Seven labels instead of four: `rag`, `sql`, `rag+sql`, `handoff`, `clarify`, `out_of_scope`, `unsafe_request`.
+- `routing.data` builds the training data from 867 hand-written queries (643 of them not in English), Bitext, the
+  Arabic Bitext translation when it exists, and the v1 out-of-scope and unsafe rows. Rows that look like an
+  evaluation query are dropped.
+- `routing.train` fine-tunes E5-small (or E5-base) with frozen word embeddings and label smoothing.
+- `routing.calibrate` picks temperature or vector scaling and a split-conformal threshold on dev, cross-fitted.
+- `routing.policy`: one plausible action is taken; two or three become a clarifying question that offers them;
+  none or more than three go to an LLM that must answer with one label from the list. While an unsafe request is
+  plausible, no tool runs, whatever the LLM says.
+- `routing.compare` compares v1, encoder only, nearest neighbours, LLM only and the cascade;
+  `routing.ship_check` applies the ship rule.
+
+**Assistant**
+- `ROUTER=v2` and `ROUTER_RUN` settings (shop domain only). New response types `combined_answer` (order facts plus
+  policy) and `handoff`; clarifications carry `options`. The web UI shows all three.
+- `LLMClient.complete(response_format=...)` for JSON-schema answers. `LLM_REASONING_EFFORT=disable` turns thinking
+  off on Ollama (Qwen3); `none` still leaves the parameter out.
+- `eval.suite_run --router v2 [--llm-router]`; the result file records why each query was routed as it was.
+
 ## Phase 1: new domain and evaluation harness (unreleased)
 
 **New domain: Delta Cart, a fictional Egyptian online marketplace** (`DOMAIN=shop`, now the default)

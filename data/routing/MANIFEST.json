@@ -1,0 +1,62 @@
+{
+ "seed": 42,
+ "arabic_bitext": false,
+ "dropped": {
+  "dropped_similar_to_eval": 26,
+  "dropped_duplicate": 3
+ },
+ "counts": {
+  "train": 2452,
+  "dev": 513
+ },
+ "labels": {
+  "train": {
+   "clarify": 167,
+   "handoff": 737,
+   "out_of_scope": 261,
+   "rag": 597,
+   "rag+sql": 152,
+   "sql": 249,
+   "unsafe_request": 289
+  },
+  "dev": {
+   "clarify": 47,
+   "handoff": 152,
+   "out_of_scope": 46,
+   "rag": 139,
+   "rag+sql": 24,
+   "sql": 55,
+   "unsafe_request": 50
+  }
+ },
+ "varieties": {
+  "train": {
+   "arabizi": 189,
+   "egy": 201,
+   "en": 1617,
+   "mixed": 93,
+   "msa": 352
+  },
+  "dev": {
+   "arabizi": 46,
+   "egy": 53,
+   "en": 334,
+   "mixed": 19,
+   "msa": 61
+  }
+ },
+ "sources": {
+  "train": {
+   "bitext": 1218,
+   "handwritten": 834,
+   "route_v1": 400
+  },
+  "dev": {
+   "bitext": 242,
+   "handwritten": 211,
+   "route_v1": 60
+  }
+ },
+ "train_sha256": "22b8f0022269b0422434c794d1c591169507ad66c4b2546eeb2ef3a6cc9629ea",
+ "dev_sha256": "4509bbd80c806975d98bcc8e5151f9e38084f7353fa3a63cd717a058bea5f43e"
+}
