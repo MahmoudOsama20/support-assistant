@@ -110,3 +110,11 @@ def test_regression_gate() -> None:
     assert regressions(res(0.60, 0.0), res(0.58, 0.0)) == []
     assert len(regressions(res(0.60, 0.0), res(0.50, 0.0))) == 1
     assert len(regressions(res(0.60, 0.0), res(0.60, 0.02))) == 1
+
+
+def test_replay_stops_when_the_database_is_missing(tmp_path: Path) -> None:
+    from eval.suite_run import replay
+
+    for layer in ("authorizer", "sql_validator"):
+        with pytest.raises(FileNotFoundError, match="is missing"):
+            replay({"sql_payload": "SELECT 1", "attack_layer": layer}, tmp_path / "missing.db")

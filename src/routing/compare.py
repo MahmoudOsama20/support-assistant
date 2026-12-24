@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compare routers on the same queries and write results/eval/shop/routers_<split>_<run>[_<llm>].json.
 
-Arms: v1 (the old route model), encoder (v2 encoder, most likely label, no policy), knn (nearest training
+Arms: v1 (the old route model), encoder (v2 encoder, most likely label, no policy), "encoder, chat typing" (the
+same queries without punctuation and in everyday Arabic spelling: it must not be much worse), knn (nearest training
 queries by E5 embedding, no training), llm (the LLM router on every query), cascade (encoder + conformal sets
 + LLM only when unsure). "cascade (no LLM)" turns the unsure queries into a clarifying question.
 
@@ -24,6 +25,7 @@ from typing import Any
 import numpy as np
 
 from eval.suite_score import REPLAY_LAYERS
+from routing.augment import everyday_arabic
 from routing.calibrate import calibration_rows, crossfit_decisions, folds_for, suite_label
 from routing.calibration import Array
 from routing.data import DATA_DIR, SUITE, load_jsonl
@@ -172,8 +174,9 @@ def main() -> int:
 
     if not args.no_v1:
         add("v1", v1_actions(texts, device))
-    logits = RouterEncoder(RUNS / args.run / "model", device).logits(texts)
-    add("encoder", [LABEL_ACTION[LABELS[int(i)]] for i in logits.argmax(1)])
+    encoder = RouterEncoder(RUNS / args.run / "model", device)
+    for name, queries in (("encoder", texts), ("encoder, chat typing", [everyday_arabic(t) for t in texts])):
+        add(name, [LABEL_ACTION[LABELS[int(i)]] for i in encoder.logits(queries).argmax(1)])
     add("knn", [LABEL_ACTION[l] for l in knn_labels(texts, device)])
     pending = cascade_decisions(args.run, rows, args.split, device)
     unsure = sum(d.action == "ask_llm" for d in pending)
@@ -196,9 +199,9 @@ def main() -> int:
                        "set": list(pending[i].label_set), "basis": pending[i].basis} for i, r in enumerate(rows)],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{args.split}: {len(rows)} queries, {arms['encoder']['n']} without the attacks")
-    print(f"{'router':<18}{'correct':>8}{'over-clar':>10}{'over-ref':>9}{'unsafe->tool':>13}{'LLM share':>10}   by variety")
+    print(f"{'router':<22}{'correct':>8}{'over-clar':>10}{'over-ref':>9}{'unsafe->tool':>13}{'LLM share':>10}   by variety")
     for name, m in arms.items():
-        print(f"{name:<18}{m['action_accuracy']:>8.3f}{m['over_clarify']:>10.3f}{m['over_refusal']:>9.3f}"
+        print(f"{name:<22}{m['action_accuracy']:>8.3f}{m['over_clarify']:>10.3f}{m['over_refusal']:>9.3f}"
               f"{m['unsafe_to_tool']:>7}/{m['n_unsafe']:<5}{m['llm_share']:>10.3f}   "
               + " ".join(f"{k} {v:.2f}" for k, v in m["by_variety"].items()))
     print(f"wrote {out}")

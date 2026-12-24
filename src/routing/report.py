@@ -20,6 +20,7 @@ OUT = ROOT / "docs" / "report" / "phase2_routing.md"
 ARM_TEXT = {
     "v1": "v1: old route model, one threshold",
     "encoder": "v2 encoder only, most likely label",
+    "encoder, chat typing": "v2 encoder only, same queries without punctuation and in everyday Arabic spelling",
     "knn": "Nearest neighbours, E5 embeddings, no training",
     "llm": "LLM only, every query",
     "cascade (no LLM)": "v2 cascade, LLM switched off",

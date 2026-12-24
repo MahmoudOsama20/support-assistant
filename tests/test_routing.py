@@ -12,6 +12,7 @@ from agent.core import AgentConfig, SupportAgent
 from agent.schemas import to_response
 from llm.client import LLMUnavailable
 from routing import data as rd
+from routing.augment import STYLES, everyday_arabic, no_punctuation, training_copies
 from routing.calibrate import crossfit_decisions, folds_for, suite_dev_rows
 from routing.calibration import (
     Calibrator,
@@ -51,6 +52,13 @@ def test_handwritten_file_is_balanced_and_split_by_template() -> None:
     assert not any("{" in r["text"] for r in rows)
     keys = {s: {compare_key(r["text"]) for r in rows if r["split"] == s} for s in ("train", "dev")}
     assert len(keys["train"] & keys["dev"]) <= 2  # finalize() removes any that remain
+
+
+def test_handwritten_customers_are_women_and_men() -> None:
+    words = rd.HANDWRITTEN.read_text(encoding="utf-8").split()
+    women = sum(w in ("عايزة", "وعايزة", "عارفة", "3ayza", "3arfa") for w in words)
+    men = sum(w in ("عايز", "وعايز", "عارف", "3ayez", "3aref") for w in words)
+    assert women >= 20 and men >= 20
 
 
 def test_handwritten_parser_rejects_bad_headers() -> None:
@@ -108,6 +116,36 @@ def test_built_files_have_no_evaluation_queries() -> None:
     keys = {compare_key(q) for q in rd.suite_queries()}
     for split in ("train", "dev"):
         assert not [r["id"] for r in rd.load_jsonl(rd.DATA_DIR / f"{split}.jsonl") if compare_key(r["text"]) in keys]
+
+
+@pytest.mark.parametrize("text,plain,everyday", [
+    ("الأوردر 150000 وصل فين؟", "الأوردر 150000 وصل فين", "الاوردر 150000 وصل فين"),
+    ("عايزة ألغي الأوردر بتاعي", "عايزة ألغي الأوردر بتاعي", "عايزه الغى الاوردر بتاعى"),
+    ("Is the 1,500 EGP limit per day?", "is the 1,500 egp limit per day", "is the 1,500 egp limit per day"),
+    ("yenfa3 araga3 {o}, wala la2?", "yenfa3 araga3 {o} wala la2", "yenfa3 araga3 {o} wala la2"),
+])
+def test_chat_typing(text: str, plain: str, everyday: str) -> None:
+    assert (no_punctuation(text), everyday_arabic(text)) == (plain, everyday)
+
+
+def test_training_copies_use_each_style_once() -> None:
+    rows = [{"text": "فين الأوردر؟", "label": "clarify", "source": "handwritten"},
+            {"text": "Where is it?", "label": "clarify", "source": "bitext:track_order"},
+            {"text": "Where is my parcel?", "label": "clarify", "source": "bitext:track_order"}]
+    copies = training_copies(rows, 3)
+    assert [r["text"] for r in copies] == [f(rows[0]["text"]) for f in STYLES] + ["where is it", "where is my parcel"]
+    assert {r["label"] for r in copies} == {"clarify"} and rows[0]["text"] == "فين الأوردر؟"
+
+
+def test_question_mark_does_not_give_the_label_away() -> None:
+    train = [r for r in rd.load_jsonl(rd.DATA_DIR / "train.jsonl") if r["source"] == "handwritten"]
+
+    def marked(rows: list[dict[str, str]]) -> float:
+        store = [r["text"] for r in rows if r["label"] in ("rag", "sql", "rag+sql")]
+        return sum(t.endswith(("?", "؟")) for t in store) / len(store)
+
+    assert marked(train) > 0.8              # the text as written: nearly every store question has the mark
+    assert marked(training_copies(train, 3)) < 0.4
 
 
 def test_prompt_examples_are_not_evaluation_queries() -> None:

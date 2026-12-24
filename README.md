@@ -74,6 +74,7 @@ Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arab
 ```
 uv run python -m intents.bitext
 uv run python -m intents.translate
+uv run python -m intents.fix_ar
 ```
 
 The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` rebuilds the files. Scores are case means over runs with 95% bootstrap intervals. The LLM judge is calibrated against your own labels (`eval.judge export` and `eval.judge agreement`, Cohen's kappa).

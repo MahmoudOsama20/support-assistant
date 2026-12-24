@@ -9,9 +9,9 @@ learning_rate: 1.0e-4
 weight_decay: 0.01
 warmup_ratio: 0.1
 label_smoothing: 0.05        # keeps the softmax from saturating, so calibration has something to work with
-handwritten_weight: 3        # each hand-written row is seen this many times per epoch
+handwritten_weight: 3        # copies of each hand-written row per epoch, each typed differently (routing.augment)
 freeze_embeddings: true    # 96M of the 118M parameters are word embeddings; freezing them is much faster
 epochs: 12
-patience: 3
+patience: 12                 # no early stop: dev F1 moves 2-3 points between epochs, so look at all of them
 seed: 42
 fp16: true

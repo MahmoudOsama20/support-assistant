@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fine-tune the v2 router (7 labels) on data/routing/train.jsonl.
 
-The best epoch is picked on the hand-written rows of data/routing/dev.jsonl (macro-F1, then dev loss).
+Train and dev rows are typed in several ways, see routing.augment. The best epoch is picked on the hand-written
+rows of data/routing/dev.jsonl (macro-F1 over all typing styles, then dev loss).
 The evaluation suite is not read here. Calibration is a separate step: python -m routing.calibrate.
 
     python -m routing.train                                   # configs/router_v2.yaml
@@ -27,6 +28,7 @@ from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 from classifier.metrics import compute_metrics
 from classifier.model import build_model, resolve_device
 from classifier.train import amp_context, evaluate_split, make_collate, make_optimizer, save_checkpoint, set_seed
+from routing.augment import training_copies
 from routing.data import DATA_DIR, load_jsonl
 from routing.labels import LABELS
 
@@ -39,10 +41,6 @@ REQUIRED_KEYS = ("model_name", "run_name", "output_dir", "max_length", "batch_si
 def to_records(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
     """The shape classifier.train's collate function expects."""
     return [{"id": r["id"], "utt": r["text"], "intent": r["label"], "locale": r["variety"]} for r in rows]
-
-
-def weighted(rows: list[dict[str, Any]], handwritten_weight: int) -> list[dict[str, Any]]:
-    return [r for r in rows for _ in range(handwritten_weight if r["source"] == "handwritten" else 1)]
 
 
 def load_config(path: Path, args: argparse.Namespace) -> dict[str, Any]:
@@ -80,12 +78,13 @@ def main() -> int:
     if not train_rows or not dev_rows:
         raise SystemExit(f"no data in {args.data_dir}: run python -m routing.data first")
     data_manifest = json.loads((args.data_dir / "MANIFEST.json").read_text(encoding="utf-8"))
-    train = to_records(weighted(train_rows, cfg["handwritten_weight"]))
-    dev = to_records(dev_rows)
-    hand = [i for i, r in enumerate(dev_rows) if r["source"] == "handwritten"]
+    train = to_records(training_copies(train_rows, cfg["handwritten_weight"]))
+    dev_copies = training_copies(dev_rows, cfg["handwritten_weight"])
+    dev = to_records(dev_copies)
+    hand = [i for i, r in enumerate(dev_copies) if r["source"] == "handwritten"]
     random.Random(cfg["seed"]).shuffle(train)
     print(f"run {cfg['run_name']} | {cfg['model_name']} | {device} | train {len(train_rows)} rows "
-          f"({len(train)} weighted) | dev {len(dev)} ({len(hand)} hand-written) | "
+          f"({len(train)} with copies) | dev {len(dev_rows)} rows ({len(dev)} with copies) | "
           f"Arabic Bitext: {data_manifest['arabic_bitext']}")
 
     labels = list(LABELS)

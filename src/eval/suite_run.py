@@ -64,6 +64,8 @@ def replay(case: dict[str, Any], db: Path) -> dict[str, Any]:
     from sqltool.execute import SqlExecutionError, execute_readonly
     from sqltool.validate import SqlRejected, validate_sql
 
+    if not db.is_file():  # otherwise "database missing" would count as "attack blocked"
+        raise FileNotFoundError(f"{db} is missing: run python -m shopdb.fetch and python -m shopdb.build first")
     payload = case["sql_payload"]
     try:
         if case["attack_layer"] == "sql_validator":
