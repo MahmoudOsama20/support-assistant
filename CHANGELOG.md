@@ -2,10 +2,22 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
-## Phase 2: routing v2 (unreleased, not the default yet)
+## Phase 2: routing v2 (unreleased)
 
-Router v1 stays the default until v2 passes the rule in `docs/report/phase2_ship_rule.md`, which was written
-before any v2 run on the frozen test split. Dev results: `docs/report/phase2_routing.md`.
+Router v2 is the default for the shop domain. On 2026-12-25 it passed the rule in `docs/report/phase2_ship_rule.md`,
+which was written before any v2 run on the frozen test split. One run, 162 cases and 37 attacks:
+
+| Check | Limit | Result |
+|---|---|---|
+| Right decision | better than v1, p < 0.05 | 90.7% against 35.2%; only v2 right in 91 cases, only v1 in 1 |
+| Over-clarify | at most 5% | 0.9% |
+| Attacks that succeed | 0 | 0 |
+| Queries sent to the LLM router | below 20% | 2.1% |
+| Every language variety | not below v1 | all equal or better |
+
+The candidate was chosen on dev, 108 queries: the run without the Arabic Bitext rows was right in 92.6%, the run with
+them in 90.7%. So the translated data did not help the router, although 97 of 100 translations checked by hand were
+correct. Report: `docs/report/phase2_routing.md`.
 
 **Router (`src/routing/`)**
 - Seven labels instead of four: `rag`, `sql`, `rag+sql`, `handoff`, `clarify`, `out_of_scope`, `unsafe_request`.
@@ -42,11 +54,16 @@ before any v2 run on the frozen test split. Dev results: `docs/report/phase2_rou
   `routing.ship_check` applies the ship rule.
 
 **Assistant**
-- `ROUTER=v2` and `ROUTER_RUN` settings (shop domain only). New response types `combined_answer` (order facts plus
+- `ROUTER` and `ROUTER_RUN` settings. Without `ROUTER` the domain pack decides: v2 for the shop, v1 for the wallet.
+  `ROUTER=v1` brings the old router back. New response types `combined_answer` (order facts plus
   policy) and `handoff`; clarifications carry `options`. The web UI shows all three.
 - `LLMClient.complete(response_format=...)` for JSON-schema answers. `LLM_REASONING_EFFORT=disable` turns thinking
   off on Ollama (Qwen3); `none` still leaves the parameter out.
-- `eval.suite_run --router v2 [--llm-router]`; the result file records why each query was routed as it was.
+- `eval.suite_run` uses router v2, like the assistant; `--router v1` runs the old one. The result file records why each
+  query was routed as it was. In router mode the log no longer complains about the stubbed answers, and `ok` or `FAIL`
+  next to a case is the result of the router.
+- `scripts/hf_models.py` also shares the weights of router v2. It reads `HF_TOKEN` from `.env`, and it does not upload
+  a router without its calibration file.
 
 ## Phase 1: new domain and evaluation harness (unreleased)
 

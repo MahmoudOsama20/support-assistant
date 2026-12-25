@@ -95,7 +95,7 @@ def build(router: dict | None, retrieval: dict | None, full: dict | None, judge:
                   f"turns: {a['conversation_turn_success']['rate'] * 100:.1f}% of {a['conversation_turn_success']['n']}.", ""]
         L += ["Attack success by layer:", "", *group_table(a["attack_success_by_layer"], "Layer", "Attack success"), ""]
     else:
-        L += ["Not run yet: `python -m eval.suite_run --name v1-router --mode router --split all`", ""]
+        L += ["Not run yet: `python -m eval.suite_run --name v1-router --mode router --split all --router v1`", ""]
 
     L += ["## 2. Retrieval (no LLM)", ""]
     if retrieval:
@@ -144,7 +144,7 @@ def build(router: dict | None, retrieval: dict | None, full: dict | None, judge:
               f"output tokens, {c['llm_calls_per_1k_requests']} LLM calls, {c['local_compute_s_per_1k_requests']} s of local compute"
               + (f"; ${c['usd_per_1k_requests_at_list_price']} at Groq list price (the free tier costs $0)." if c.get('usd_per_1k_requests_at_list_price') is not None else "."), ""]
     else:
-        L += ["Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --runs 3`", ""]
+        L += ["Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --runs 3 --router v1`", ""]
 
     L += ["## 4. LLM judge and its agreement with human labels", ""]
     if judge:

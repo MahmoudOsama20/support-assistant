@@ -1,6 +1,6 @@
 """Service settings, read once from the environment (and ``.env``) and validated by pydantic.
 
-Every variable is optional; the defaults reproduce the v1.0 behaviour. See ``.env.example``.
+Every variable is optional. See ``.env.example``.
 LLM variables (``LLM_*``, ``GROQ_API_KEY``) are read by ``llm.client.LLMSettings``.
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from domains import DEFAULT_DOMAIN, DOMAINS, Domain, get_domain
+from routing.router import DEFAULT_RUN
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,12 +29,12 @@ class Settings(BaseSettings):
     trace_path: Path = ROOT / "logs" / "traces.jsonl"
     trace_log_query: bool = False
     request_timeout_s: float = Field(default=60.0, gt=0)
-    warmup_query: str = "what's the weather like in Cairo"  # refused by the route model: no LLM call
+    warmup_query: str = "what's the weather like in Cairo"  # refused by both routers: no LLM call
     demo_mode: bool = False
-    # Router: v1 (route-e5small, default) or v2 (package routing, shop domain only). v2 becomes the default
-    # only when it passes docs/report/phase2_ship_rule.md.
-    router: Literal["v1", "v2"] = "v1"
-    router_run: str = "router-v2"  # folder under results/runs with the v2 weights
+    # Router: v1 (route-e5small) or v2 (package routing, shop domain only). Empty means the domain pack's own:
+    # v2 for the shop, v1 for the wallet.
+    router: Literal["v1", "v2"] | None = None
+    router_run: str = DEFAULT_RUN  # folder under results/runs with the v2 weights
     # "Today" for the SQL prompt. Each dataset has its own reference date, which is the default;
     # set REFERENCE_DATE for a live database.
     reference_date: date | None = None
@@ -60,6 +61,10 @@ class Settings(BaseSettings):
     @property
     def resolved_db_path(self) -> Path:
         return self.db_path or self.domain_pack.db_path
+
+    @property
+    def resolved_router(self) -> str:
+        return self.router or self.domain_pack.router
 
     @property
     def resolved_reference_date(self) -> date:

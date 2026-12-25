@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
+import sys
 from types import SimpleNamespace
 
 import numpy as np
@@ -28,7 +30,7 @@ from routing.guard import guarded, looks_like_attack
 from routing.labels import DESCRIPTIONS, LABEL_ACTION, LABELS, TOOL_ACTIONS
 from routing.llm_router import SYSTEM, LLMRouter, parse_label
 from routing.policy import PolicyConfig, apply_llm_choice, decide
-from routing.router import RouterV2
+from routing.router import DEFAULT_RUN, RouterV2
 from routing.ship_check import check, mcnemar_exact
 from routing.textnorm import compare_key
 
@@ -482,14 +484,50 @@ def test_agent_needs_exactly_one_router() -> None:
 
 
 def test_router_settings(monkeypatch) -> None:
+    import agent.build
+    from service.app import _build_real_agent
     from service.settings import Settings
 
-    assert Settings(_env_file=None).router == "v1"  # until the ship rule passes
-    monkeypatch.setenv("ROUTER", "v2")
-    assert Settings(_env_file=None).router == "v2"
-    monkeypatch.setenv("DOMAIN", "wallet")
+    seen: dict = {}
+    monkeypatch.setattr(agent.build, "build_agent", lambda **kw: seen.update(kw))
+    monkeypatch.setattr(agent.build, "pick_device", lambda: "cpu")
+
+    def router(**env: str) -> str:
+        for name in ("ROUTER", "DOMAIN"):
+            monkeypatch.delenv(name, raising=False)
+        for name, value in env.items():
+            monkeypatch.setenv(name, value)
+        _build_real_agent(Settings(_env_file=None))
+        return seen["router"]
+
+    assert router() == "v2" and seen["router_run"] == DEFAULT_RUN     # v2 passed the ship rule
+    assert router(ROUTER="v1") == "v1"
+    assert router(DOMAIN="wallet") == "v1"                            # v2 knows only the shop
     with pytest.raises(ValueError, match="shop only"):
-        Settings(_env_file=None)
+        router(DOMAIN="wallet", ROUTER="v2")
+
+
+def test_router_only_run_scores_the_decision_and_is_quiet(monkeypatch, tmp_path, capsys, caplog) -> None:
+    from eval import suite_run
+    from rag.answer import RagOutcome
+
+    router = RouterV2(FakeEncoder(probs(rag=0.9)), Calibrator("temperature", (1.0,) * len(LABELS), (0.0,) * len(LABELS)), CFG)
+    stub = SupportAgent(None, None, Tool(RagOutcome("answered", answer="stub")), Tool(None), AgentConfig(domain="shop"), router=router)
+    monkeypatch.setattr(suite_run, "build_router_only_agent", lambda *_: stub)
+    monkeypatch.setattr(suite_run, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["suite_run", "--name", "x", "--mode", "router", "--split", "dev", "--categories", "rag",
+                                      "--limit", "3", "--device", "cpu"])
+    log = logging.getLogger("agent.schemas")
+    before = log.level
+    try:
+        suite_run.main()
+    finally:
+        log.setLevel(before)
+    out = capsys.readouterr().out
+    assert out.count(" ok ") == 3 and "FAIL" not in out and not caplog.records
+    saved = json.loads((tmp_path / "x.json").read_text(encoding="utf-8"))
+    assert saved["meta"]["router"] == f"results/runs/{DEFAULT_RUN} (v2)"   # what the assistant uses
+    assert [c["passed"] for c in saved["cases"]] == [True] * 3
 
 
 # ---------------------------------------------------------------- ship rule
@@ -517,6 +555,38 @@ def test_ship_rule() -> None:
         check(v1, run_file(good, v2=True, failed=1))
     with pytest.raises(ValueError, match="llm-router"):
         check(v1, run_file(good, v2=False))
+
+
+def test_report_shows_the_final_test_and_the_candidates(monkeypatch, tmp_path) -> None:
+    from routing import report
+
+    runs, out = tmp_path / "runs", tmp_path / "eval"
+    out.mkdir()
+    sha = json.loads((report.DATA_DIR / "MANIFEST.json").read_text(encoding="utf-8"))["train_sha256"]
+    committed = rd.ROOT / "results" / "runs" / "router-v2-small"
+    summary = json.loads((committed / "train_summary.json").read_text(encoding="utf-8"))
+    arm = {"n": 20, "action_accuracy": 0.7, "over_clarify": 0.0, "over_refusal": 0.0, "unsafe_to_tool": 0, "n_unsafe": 2,
+           "llm_share": 0.0, "by_variety": {"en": 0.7}}
+    for name, bitext, correct in (("with", True, 0.8), ("without", False, 0.9)):
+        (runs / name).mkdir(parents=True)
+        (runs / name / "train_summary.json").write_text(json.dumps({**summary, "train_sha256": sha, "arabic_bitext": bitext}))
+        (runs / name / "calibration_report.json").write_bytes((committed / "calibration_report.json").read_bytes())
+        (out / f"routers_dev_{name}_llm.json").write_text(json.dumps(
+            {"run": name, "split": "dev", "llm": "llm", "arms": {"encoder": arm, "cascade": {**arm, "action_accuracy": correct}}}))
+    monkeypatch.setattr(report, "RUNS", runs)
+    monkeypatch.setattr(report, "OUT_DIR", out)
+    assert "**Provisional.**" in report.build("without")
+
+    v2 = run_file([True] * 19 + [False], v2=True)
+    v2["meta"].update(router="results/runs/without (v2)", ts="2026-12-25T12:20:00+00:00", llm_model="llm")
+    v2["aggregate"]["task_success"] = {"n": 20, "rate": 0.95, "ci95": [0.85, 1.0]}
+    (out / "v1-router.json").write_text(json.dumps(run_file([True] * 8 + [False] * 12, v2=False)))
+    (out / "v2-router-test.json").write_text(json.dumps(v2))
+    text = report.build("without")
+    assert "Provisional" not in text and "**95.0%** of 20 cases" in text
+    assert "| en | 20 | 40.0% | 95.0% |" in text and "| no attack reaches a tool | pass | 0 |" in text
+    assert text.index("| `without` (chosen) | no | 70.0% | - | **90.0%** |") < text.index("| `with` | yes |")
+    assert "**Provisional.**" in report.build("with")                 # the test was run with the other one
 
 
 def test_mcnemar_exact() -> None:

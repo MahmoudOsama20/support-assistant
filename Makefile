@@ -25,8 +25,8 @@ intents:  ## Bitext support intents -> data/intents/bitext_en.jsonl
 translate:  ## Arabic (MSA + Egyptian) translation of a Bitext sample with the LLM (needs GROQ_API_KEY)
 	uv run python -m intents.translate
 
-router-v2:  ## Router v2: build data, train, calibrate, compare on dev (GPU recommended)
-	uv run python -m routing.data
+router-v2:  ## Rebuild the released router v2: data, training, calibration, comparison on dev
+	uv run python -m routing.data --no-arabic
 	uv run python -m routing.train
 	uv run python -m routing.calibrate --run router-v2-small
 	uv run python -m routing.compare --run router-v2-small
@@ -38,13 +38,13 @@ suite-check:  ## CI gate: suite files, frozen test hash, gold rows, SQL attack r
 	uv run python -m eval.suite_check
 
 eval-router:  ## v1 route model on the whole suite, no LLM
-	uv run python -m eval.suite_run --name v1-router --mode router --split all --force
+	uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1 --force
 
 eval-retrieval:  ## Retrieval arms on the suite, no LLM
 	uv run python -m eval.suite_retrieval
 
 eval-full:  ## Full v1 baseline on the frozen test split, 3 runs (needs GROQ_API_KEY)
-	uv run python -m eval.suite_run --name v1-baseline --runs 3
+	uv run python -m eval.suite_run --name v1-baseline --runs 3 --router v1
 
 report:  ## docs/report/phase1_baseline.md from the result files
 	uv run python -m eval.suite_report

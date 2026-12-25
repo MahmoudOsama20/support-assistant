@@ -15,7 +15,7 @@ from routing.policy import PolicyConfig, RouterDecision, apply_llm_choice, decid
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "results" / "runs"
-DEFAULT_RUN = "router-v2"            # the released router: a run folder copied or renamed to this name
+DEFAULT_RUN = "router-v2-small"      # the released router, see docs/report/phase2_ship_decision.md
 CALIBRATION_FILE = "router_calibration.json"
 
 
@@ -65,8 +65,8 @@ class RouterV2:
 def load_router(run_dir: Path, device: Any, llm_router: Chooser | None = None) -> RouterV2:
     path = run_dir / "model" / CALIBRATION_FILE
     if not path.is_file():
-        raise FileNotFoundError(f"{path} is missing: train and calibrate the router first "
-                                "(python -m routing.train, python -m routing.calibrate)")
+        raise FileNotFoundError(f"{path} is missing: fetch the released router (python scripts/hf_models.py fetch), or "
+                                "train your own (python -m routing.train, then python -m routing.calibrate)")
     cal = json.loads(path.read_text(encoding="utf-8"))
     return RouterV2(RouterEncoder(run_dir / "model", device), Calibrator.from_dict(cal["calibrator"]),
                     PolicyConfig(**cal["policy"]), llm_router)
