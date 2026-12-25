@@ -13,6 +13,6 @@ label_smoothing: 0.05
 handwritten_weight: 3
 freeze_embeddings: true
 epochs: 8
-patience: 3
+patience: 8                  # no early stop, as in router_v2.yaml
 seed: 42
 fp16: true

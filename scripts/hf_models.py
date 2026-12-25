@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Upload / fetch the two classifiers (weights are not in git).
+"""Upload / fetch the fine-tuned classifiers (weights are not in git).
 
-python scripts/hf_models.py upload --repo-id USER/nile-wallet-classifiers [--public]   # needs $env:HF_TOKEN (write)
+python scripts/hf_models.py upload --repo-id USER/nile-wallet-classifiers [--public]   # needs HF_TOKEN (write), .env works
 python scripts/hf_models.py fetch  --repo-id USER/nile-wallet-classifiers              # into results/runs/
 """
 from __future__ import annotations
@@ -10,9 +10,12 @@ import argparse
 import os
 from pathlib import Path
 
+from llm.env import load_dotenv_file
+from routing.router import CALIBRATION_FILE, DEFAULT_RUN
+
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "results" / "runs"
-MODELS = ("e5-small-e15", "route-e5small")  # run names; weights live in <run>/model
+MODELS = ("e5-small-e15", "route-e5small", DEFAULT_RUN)  # intent, router v1, router v2; weights live in <run>/model
 
 
 def model_dir(name: str) -> Path:
@@ -27,10 +30,13 @@ def check_local(name: str) -> Path:
         raise SystemExit(f"{d} has no config.json")
     if not (any(d.glob("*.safetensors")) or any(d.glob("*.bin"))):
         raise SystemExit(f"{d} has no weights file (*.safetensors or *.bin)")
+    if name == DEFAULT_RUN and not (d / CALIBRATION_FILE).is_file():
+        raise SystemExit(f"{d} has no {CALIBRATION_FILE}: run python -m routing.calibrate --run {name}")
     return d
 
 
 def upload(repo_id: str, public: bool) -> None:
+    load_dotenv_file()
     token = os.getenv("HF_TOKEN")
     if not token:
         raise SystemExit("set HF_TOKEN to a Hugging Face write token (never commit it)")

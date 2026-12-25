@@ -7,6 +7,7 @@ from pathlib import Path
 
 from intents.actions import ACTIONS, INTENT_ACTION, SQL_IF_ORDER
 from intents.bitext import assign_split, group_key, prepare
+from intents.fix_ar import fix_rows, fix_text
 from intents.translate import check, parse_items, run, sample
 
 
@@ -79,3 +80,33 @@ def test_run_writes_good_rows_rejects_bad_ones_and_resumes(tmp_path: Path) -> No
     n = len(calls)
     stats2 = asyncio.run(run(todo, ["msa"], fake, batch_size=10, dst=dst, rejects=rej))
     assert stats2["skipped_done"] == 1 and len(calls) > n  # only the rejected one is tried again
+
+
+def ar_row(source: str, text: str, intent: str, variant: str = "egy") -> dict[str, str]:
+    return {"id": f"t-{variant}", "variant": variant, "intent": intent, "source_text": source, "text": text}
+
+
+def test_fix_ar_corrects_the_known_translation_errors() -> None:
+    cases = [
+        (ar_row("buy some articles", "شراء بعض المقالات", "place_order", "msa"), "شراء بعض المنتجات"),
+        (ar_row("where is my article", "أين مقالي؟", "delivery_period"), "فين المنتج بتاعي؟"),
+        (ar_row("track the rebate", "مساعدة في تتبع الخصم", "track_refund"), "مساعدة في تتبع الاسترداد"),
+        (ar_row("see the withdrawal fee", "أشوف رسوم السحب", "check_cancellation_fee"), "أشوف رسوم الانسحاب"),
+        (ar_row("speak to a live agent", "أكلم عميل مباشر", "contact_human_agent"), "أكلم موظف حقيقي"),
+        (ar_row("locate order 125752", "أ locate الطلب 125752", "track_order"), "أحدد مكان الطلب 125752"),
+    ]
+    for row, expected in cases:
+        text, reasons = fix_text(row)
+        assert text == expected and reasons
+        assert fix_text({**row, "text": text}) == (expected, [])  # a second run changes nothing
+
+
+def test_fix_ar_leaves_correct_rows_alone() -> None:
+    correct = [
+        ar_row("where is the order", "أين الطلب؟", "track_order", "msa"),  # أين is right in Standard Arabic
+        ar_row("how much would you charge me", "هتخصم عليا قد إيه", "check_cancellation_fee"),
+        ar_row("call customer service", "أكلم خدمة العملاء", "contact_human_agent"),
+        ar_row("remove an item", "إزالة عنصر من الطلب", "change_order", "msa"),
+    ]
+    out, log = fix_rows(correct)
+    assert out == correct and log == []

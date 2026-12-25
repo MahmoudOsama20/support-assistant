@@ -1,4 +1,4 @@
-"""The v2 router used by the agent: encoder -> calibration -> policy -> (only when unsure) LLM router."""
+"""The v2 router used by the agent: encoder -> calibration -> policy -> guard -> (only when unsure) LLM router."""
 from __future__ import annotations
 
 import asyncio
@@ -9,12 +9,13 @@ from typing import Any, Protocol
 import numpy as np
 
 from routing.calibration import Array, Calibrator
+from routing.guard import guarded
 from routing.labels import LABELS
 from routing.policy import PolicyConfig, RouterDecision, apply_llm_choice, decide
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "results" / "runs"
-DEFAULT_RUN = "router-v2"            # the released router: a run folder copied or renamed to this name
+DEFAULT_RUN = "router-v2-small"      # the released router, see docs/report/phase2_ship_decision.md
 CALIBRATION_FILE = "router_calibration.json"
 
 
@@ -51,7 +52,7 @@ class RouterV2:
 
     def classify(self, text: str) -> RouterDecision:
         probs = self.calibrator.apply(np.asarray(self.encoder.logits([text]), dtype=np.float64))[0]
-        return decide([float(p) for p in probs], self.policy)
+        return guarded(decide([float(p) for p in probs], self.policy), text)
 
     async def route(self, text: str) -> RouterDecision:
         decision = await asyncio.to_thread(self.classify, text)
@@ -64,8 +65,8 @@ class RouterV2:
 def load_router(run_dir: Path, device: Any, llm_router: Chooser | None = None) -> RouterV2:
     path = run_dir / "model" / CALIBRATION_FILE
     if not path.is_file():
-        raise FileNotFoundError(f"{path} is missing: train and calibrate the router first "
-                                "(python -m routing.train, python -m routing.calibrate)")
+        raise FileNotFoundError(f"{path} is missing: fetch the released router (python scripts/hf_models.py fetch), or "
+                                "train your own (python -m routing.train, then python -m routing.calibrate)")
     cal = json.loads(path.read_text(encoding="utf-8"))
     return RouterV2(RouterEncoder(run_dir / "model", device), Calibrator.from_dict(cal["calibrator"]),
                     PolicyConfig(**cal["policy"]), llm_router)

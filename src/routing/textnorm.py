@@ -10,11 +10,15 @@ _NON_WORD = re.compile(r"[^\w]+")
 _FOLD = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي"})
 
 
-def compare_key(text: str) -> str:
-    """Case, punctuation, Arabic spelling variants and every number removed, so templates collapse to one key."""
+def plain(text: str) -> str:
+    """Case, punctuation and Arabic spelling variants removed. Digits stay: in Arabizi they are letters."""
     t = unicodedata.normalize("NFKC", text).lower()
-    t = _DIACRITICS.sub("", t).translate(_FOLD)
-    return " ".join(_NON_WORD.sub(" ", _NUMBER.sub(" 0 ", t)).split())
+    return " ".join(_NON_WORD.sub(" ", _DIACRITICS.sub("", t).translate(_FOLD)).split())
+
+
+def compare_key(text: str) -> str:
+    """``plain`` with every number removed too, so templates collapse to one key."""
+    return " ".join(_NUMBER.sub(" 0 ", plain(text)).split())
 
 
 def char_ngrams(text: str, n: int = 3) -> frozenset[str]:

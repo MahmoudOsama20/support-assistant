@@ -69,10 +69,11 @@ class AgentBundle:
 
 def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMAIN,
                 db_path: Path | None = None, device: str | None = None, with_intent: bool = True,
-                today: date | None = None, router: str = "v1", router_run: str = DEFAULT_RUN) -> AgentBundle:
-    """Wire the real models for one domain pack. ``db_path`` and ``today`` default to the pack's own.
+                today: date | None = None, router: str | None = None, router_run: str = DEFAULT_RUN) -> AgentBundle:
+    """Wire the real models for one domain pack. ``db_path``, ``today`` and ``router`` default to the pack's own.
     ``router="v2"`` uses results/runs/<router_run> (package ``routing``), trained for the shop domain only."""
     pack = get_domain(domain)
+    router = router or pack.router
     if router not in ("v1", "v2"):
         raise ValueError(f"router must be v1 or v2, got {router!r}")
     if router == "v2" and pack.name != "shop":

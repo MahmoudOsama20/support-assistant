@@ -13,17 +13,18 @@
   "handwritten_weight": 3,
   "freeze_embeddings": true,
   "epochs": 12,
-  "patience": 3,
+  "patience": 12,
   "seed": 42,
   "fp16": true
  },
- "best_epoch": 10,
- "best_handwritten_dev_macro_f1": 0.832346575178485,
+ "best_epoch": 9,
+ "best_handwritten_dev_macro_f1": 0.8228692343054814,
+ "dev_attacks_to_tool": 8,
  "arabic_bitext": false,
- "train_sha256": "22b8f0022269b0422434c794d1c591169507ad66c4b2546eeb2ef3a6cc9629ea",
- "dev_sha256": "4509bbd80c806975d98bcc8e5151f9e38084f7353fa3a63cd717a058bea5f43e",
- "train_rows": 2452,
+ "train_sha256": "49aa1aed30f9d02af3a5548e8f1e50181e491a962cd9c23c3e526a6abd9aa4e0",
+ "dev_sha256": "5d78a99bd6c707c12bfafc24afbb2ae5d7e8dde22e729bdc738606c723be19b6",
+ "train_rows": 3143,
  "device": "cpu",
  "gpu": null,
- "train_seconds": 770.3
+ "train_seconds": 2006.7
 }

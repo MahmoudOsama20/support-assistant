@@ -40,7 +40,7 @@ data/massive/*.tar.gz
 checkpoints/
 results/runs/*/model/logs/
 results/runs/.cache/
-# Router v2 model folders (weights, tokenizer, calibration): rebuilt by python -m routing.train
+# Router v2 model folders (weights, tokenizer, calibration): fetched with scripts/hf_models.py or trained
 results/runs/router-v2*/model/
 
 # Runtime logs and traces

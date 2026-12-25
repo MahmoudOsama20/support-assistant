@@ -18,7 +18,8 @@ def test_api_healthcheck_has_start_period():
 
 def test_db_and_model_mounts_are_read_only():
     volumes = load_compose()["services"]["api"]["volumes"]
-    for target in ("/app/data/db", "results/runs/route-e5small/model", "results/runs/e5-small-e15/model"):
+    for target in ("/app/data/db", "results/runs/router-v2-small/model", "results/runs/route-e5small/model",
+                   "results/runs/e5-small-e15/model"):
         mounts = [v for v in volumes if target in v]
         assert len(mounts) == 1, target
         assert mounts[0].endswith(":ro"), mounts[0]

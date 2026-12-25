@@ -30,6 +30,7 @@ class RouterDecision:
     confidence: float
     label_set: tuple[str, ...]
     basis: str                          # single | options | empty_set | large_set | llm | llm_failed | unsafe_block
+    #                                     or attack_words (routing.guard)
     options: tuple[str, ...] = ()       # labels offered to the user when action == "clarify"
     refusal_reason: str | None = None
     unsafe_plausible: bool = False

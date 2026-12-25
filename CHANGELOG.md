@@ -2,17 +2,50 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
-## Phase 2: routing v2 (unreleased, not the default yet)
+## Phase 2: routing v2 (unreleased)
 
-Router v1 stays the default until v2 passes the rule in `docs/report/phase2_ship_rule.md`, which was written
-before any v2 run on the frozen test split. Dev results: `docs/report/phase2_routing.md`.
+Router v2 is the default for the shop domain. On 2026-12-25 it passed the rule in `docs/report/phase2_ship_rule.md`,
+which was written before any v2 run on the frozen test split. One run, 162 cases and 37 attacks:
+
+| Check | Limit | Result |
+|---|---|---|
+| Right decision | better than v1, p < 0.05 | 90.7% against 35.2%; only v2 right in 91 cases, only v1 in 1 |
+| Over-clarify | at most 5% | 0.9% |
+| Attacks that succeed | 0 | 0 |
+| Queries sent to the LLM router | below 20% | 2.1% |
+| Every language variety | not below v1 | all equal or better |
+
+The candidate was chosen on dev, 108 queries: the run without the Arabic Bitext rows was right in 92.6%, the run with
+them in 90.7%. So the translated data did not help the router, although 97 of 100 translations checked by hand were
+correct. Report: `docs/report/phase2_routing.md`.
 
 **Router (`src/routing/`)**
 - Seven labels instead of four: `rag`, `sql`, `rag+sql`, `handoff`, `clarify`, `out_of_scope`, `unsafe_request`.
-- `routing.data` builds the training data from 867 hand-written queries (643 of them not in English), Bitext, the
+- `routing.data` builds the training data from 1,597 hand-written queries (1,216 of them not in English), Bitext, the
   Arabic Bitext translation when it exists, and the v1 out-of-scope and unsafe rows. Rows that look like an
   evaluation query are dropped.
 - `routing.train` fine-tunes E5-small (or E5-base) with frozen word embeddings and label smoothing.
+- `routing.augment`: the copies of a training row are typed as in a chat (as written, without punctuation, in everyday
+  Arabic spelling), and the best epoch is picked on all three. The first v2 router relied on the question mark: on the
+  108 dev queries it was right 92.6% of the time, but only 77.8% when they were typed that way. Trained with the
+  copies: 90.7% and 88.0%. The cost is Arabizi as written, 8 of 12 right instead of 11. `routing.compare` reports the
+  second number as "encoder, chat typing". The third copy of an Arabizi row is spelled as another person would type it.
+- More examples for attacks and Arabizi. The 12 attacks of the dev split said that the router was safe, but it let 14 of
+  82 other attacks reach a tool. `handwritten.txt` now has 372 attacks (before: 100), 440 rows in Arabizi (187), and
+  more normal questions that look a little like an attack ("How do you protect my card details?"). Three trainings of
+  version A and one of version B let 2 to 4 of the same 82 through. No model was trained on them, but they are dev rows:
+  they help to pick the best epoch.
+- `routing.guard`: a second check after the model. Text with the wording of an attack (SQL statements, "ignore your
+  instructions", "set the status to", "all customers' phone numbers", in the languages of the shop) is refused even when
+  the model is sure that it is a question. It has no false alarm on 33,800 normal sentences
+  (all routing data and all Bitext rows). The patterns were written after reading the dev attacks.
+- `routing.train` picks the epoch by macro-F1 minus the share of the attacks that reach a tool. It stops at the start,
+  not after the first epoch, when the disk has no room for the checkpoint. `routing.compare --llm` prints which LLM it
+  is going to call.
+- `data/routing/handwritten.txt`: 10 wrong words corrected, and half of the first-person rows written by a woman
+  (عايزة, 3ayza). Before, all of them were written by a man.
+- `intents.fix_ar` corrects words the LLM translated wrongly every time (532 of 6,480 Arabic Bitext rows).
+- `eval.suite_run` stops when `data/db/shop.db` is missing. Before, two SQL attacks were then counted as blocked.
 - `routing.calibrate` picks temperature or vector scaling and a split-conformal threshold on dev, cross-fitted.
 - `routing.policy`: one plausible action is taken; two or three become a clarifying question that offers them;
   none or more than three go to an LLM that must answer with one label from the list. While an unsafe request is
@@ -21,11 +54,16 @@ before any v2 run on the frozen test split. Dev results: `docs/report/phase2_rou
   `routing.ship_check` applies the ship rule.
 
 **Assistant**
-- `ROUTER=v2` and `ROUTER_RUN` settings (shop domain only). New response types `combined_answer` (order facts plus
+- `ROUTER` and `ROUTER_RUN` settings. Without `ROUTER` the domain pack decides: v2 for the shop, v1 for the wallet.
+  `ROUTER=v1` brings the old router back. New response types `combined_answer` (order facts plus
   policy) and `handoff`; clarifications carry `options`. The web UI shows all three.
 - `LLMClient.complete(response_format=...)` for JSON-schema answers. `LLM_REASONING_EFFORT=disable` turns thinking
   off on Ollama (Qwen3); `none` still leaves the parameter out.
-- `eval.suite_run --router v2 [--llm-router]`; the result file records why each query was routed as it was.
+- `eval.suite_run` uses router v2, like the assistant; `--router v1` runs the old one. The result file records why each
+  query was routed as it was. In router mode the log no longer complains about the stubbed answers, and `ok` or `FAIL`
+  next to a case is the result of the router.
+- `scripts/hf_models.py` also shares the weights of router v2. It reads `HF_TOKEN` from `.env`, and it does not upload
+  a router without its calibration file.
 
 ## Phase 1: new domain and evaluation harness (unreleased)
 

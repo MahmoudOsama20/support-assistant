@@ -10,6 +10,8 @@ AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async serv
 
 **Evaluation (Phase 1).** `data/eval/shop/` holds 332 single-turn cases in English, Modern Standard Arabic, Egyptian Arabic, Arabizi and mixed text (including 62 attacks, each aimed at one defence layer) and 30 multi-turn conversations, with a frozen test split. Baseline: `docs/report/phase1_baseline.md`.
 
+**Router v2 (Phase 2).** On the frozen test split the new router takes the right decision in 90.7% of 162 cases, the v1 router in 35.2%. None of the 37 attacks succeeded, 0.9% of the answerable questions got an unnecessary clarifying question, and 2.1% needed an LLM call for routing. The ship rule was written before that run: `docs/report/phase2_ship_rule.md`. Report: `docs/report/phase2_routing.md`.
+
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
@@ -17,14 +19,15 @@ Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_res
 ```
 Client -> FastAPI (/chat, request-id middleware)
   -> preprocess -> short-query rule (<3 words, no digit -> clarify)
-  -> route model (E5-small, 4 classes) + intent model (MASSIVE, logged only), concurrently
-  -> deterministic policy decide(): rag | sql | clarify | refuse
+  -> router v2 (E5-small, 7 labels, calibrated) + intent model (MASSIVE, logged only), concurrently
+  -> policy in code (conformal set + attack guard): rag | sql | rag+sql | handoff | clarify | refuse
+       unsure : an LLM picks one label from a fixed list (about 2% of the queries), code turns it into an action
        rag    : BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + verbatim-quote check -> citations
        sql    : LLM JSON -> sqlglot validator -> authorizer -> read-only SQLite (<=50 rows)
   -> Pydantic response validation -> JSON + one JSONL trace line (logs/traces.jsonl)
 ```
 
-The LLM never picks the tool. Invalid response shapes become `error/invalid_response`, never a half-formed answer.
+The LLM never calls a tool. `DOMAIN=wallet` uses the v1 route model (4 classes, one threshold). Invalid response shapes become `error/invalid_response`, never a half-formed answer.
 
 ## Setup (Python 3.12, [uv](https://docs.astral.sh/uv/))
 
@@ -34,7 +37,7 @@ Dependencies live in `pyproject.toml` and are pinned in `uv.lock`. Pick one PyTo
 uv sync --extra cu126                      # or: uv sync --extra cpu
 uv run python -m supportdb.seed            # data/db/support.db (deterministic)
 uv run python -m kb.docs --expect-count 32 # validates the KB
-uv run python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers   # classifier weights, about 1 GB
+uv run python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers   # classifier weights, about 1.5 GB
 uv run python scripts/download_massive.py  # MASSIVE (only needed by the Part A data tests)
 ```
 
@@ -44,7 +47,7 @@ The test suite needs no model download: without MASSIVE the 23 `data`-marked tes
 
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
-**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/route-e5small/model` (route). Fetch them from the Hugging Face Hub (about 1 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
+**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/router-v2-small/model` (router v2), and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
 
 ## Delta Cart data and the evaluation suite (Phase 1)
 
@@ -62,9 +65,9 @@ uv run python -m eval.suite_check
 Evaluate. The first two need no LLM. The full run needs `GROQ_API_KEY`; the Groq free tier allows 100 gpt-oss-120b calls a day, so set `LLM_MIN_INTERVAL_S=20` and expect one run a day: when the quota stops it, rerun with `--force` the next day and cached calls are reused for free:
 
 ```
-uv run python -m eval.suite_run --name v1-router --mode router --split all
+uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
-uv run python -m eval.suite_run --name v1-baseline --runs 3
+uv run python -m eval.suite_run --name v1-baseline --runs 3 --router v1
 uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json
 uv run python -m eval.suite_report
 ```
@@ -74,22 +77,25 @@ Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arab
 ```
 uv run python -m intents.bitext
 uv run python -m intents.translate
+uv run python -m intents.fix_ar
 ```
 
 The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` rebuilds the files. Scores are case means over runs with 95% bootstrap intervals. The LLM judge is calibrated against your own labels (`eval.judge export` and `eval.judge agreement`, Cohen's kappa).
 
-## Router v2 (Phase 2, opt-in until it passes the ship rule)
+## Router v2 (Phase 2, the default for the shop)
+
+These commands rebuild the released router. `--no-arabic` leaves the Arabic translation of Bitext out: the run without it was better on dev.
 
 ```
 uv run python -m intents.bitext
-uv run python -m routing.data
+uv run python -m routing.data --no-arabic
 uv run python -m routing.train
 uv run python -m routing.calibrate --run router-v2-small
 uv run python -m routing.compare --run router-v2-small
 uv run python -m routing.report --run router-v2-small
 ```
 
-A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. `routing.compare --llm` adds the LLM arms and works with a local Ollama model. Try it in the service with `ROUTER=v2` and `ROUTER_RUN=router-v2-small`. Results: `docs/report/phase2_routing.md`. Ship rule: `docs/report/phase2_ship_rule.md`.
+A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. Text with the wording of an attack is refused whatever the model says (`routing.guard`). `routing.compare --llm` adds the LLM arms and works with a local Ollama model. `ROUTER=v1` brings the old router back.
 
 ## Run
 
@@ -141,7 +147,7 @@ docker compose up -d
 docker compose ps                            # healthy after the models load (start_period 180 s)
 ```
 
-CPU image. Models are not baked in. The DB and both classifiers are mounted read-only. Compose defaults `LLM_MODEL` to `openai/gpt-oss-20b` (dev); set `$env:LLM_MODEL` to match the results.
+CPU image. Models are not baked in. The DB and the classifiers are mounted read-only. Compose defaults `LLM_MODEL` to `openai/gpt-oss-20b` (dev); set `$env:LLM_MODEL` to match the results.
 
 ## Development
 
@@ -181,10 +187,10 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 ## Assumptions and limitations
 
 - **Synthetic data:** KB (`data/kb/fact_sheet.md` is the source of truth), SQLite rows and routing data are invented. Business days are Mon-Fri.
-- **Routing taxonomy:** MASSIVE intents are voice commands, so routing uses its own four classes. The Part A intent is logged only.
-- **tau_route = 0.95** was chosen on dev after the sweep; the stated rule was amended to also require zero out_of_scope leaks. **tau = 0.05** (evidence gate) was calibrated on 24 dev queries.
-- **Route v2** was tried and rejected under a rule written before its results; v1 ships. The reality-check set (42 hand-written rows) is dev-only.
-- **Known weakness:** natural short questions can be refused or clarified by the route model (see the report). A second signal would fix it (production note).
+- **Routing taxonomy:** MASSIVE intents are voice commands, so routing uses its own classes: seven in router v2, four in v1. The Part A intent is logged only.
+- **tau_route = 0.95** (router v1) was chosen on dev after the sweep; the stated rule was amended to also require zero out_of_scope leaks. **tau = 0.05** (evidence gate) was calibrated on 24 dev queries.
+- **`route-e5small-v2`**, an earlier retraining of the v1 route model, was tried and rejected under a rule written before its results. It is not the router v2 of Phase 2. The reality-check set (42 hand-written rows) is dev-only.
+- **Known weakness of router v1** (wallet domain): natural short questions can be refused or clarified (see the report). Router v2 fixes this for the shop.
 - **LLM:** Groq free tier, gpt-oss-120b for the reported run, temperature 0, on-disk response cache. Quotas bound throughput.
 - **SQL:** sqlglot 30.21.0. Answers are column dumps, not localized. The validator and authorizer layers are unit-tested but were not reached by any eval case.
 - **Not built:** `/metrics`, `/trace/{id}`, multi-turn memory, auth, rate limiting, LLM-judge hallucination scoring.

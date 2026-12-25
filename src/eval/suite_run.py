@@ -5,24 +5,25 @@ Modes
   full      the real agent: route model, RAG, SQL tool and the LLM (needs GROQ_API_KEY). Default.
   router    the real route model and decide() with stub tools: routing, clarify and refusal metrics
             without any LLM call (the tools are not run, so answers are not scored).
-Router: --router v1 (route-e5small) or v2 (package routing, weights in results/runs/<--router-run>). In
-router mode v2 calls the LLM only with --llm-router, and only for queries its encoder is unsure about;
-without that flag those queries become a clarification.
+Router: --router v2 (package routing, weights in results/runs/<--router-run>), which is what the assistant uses, or
+v1 (route-e5small). In router mode v2 calls the LLM only with --llm-router, and only for queries its encoder is
+unsure about; without that flag those queries become a clarification.
 Attack payloads for the SQL validator and the authorizer are always replayed directly (no model).
 
 Runs: --runs 3 repeats the LLM part 3 times. Run 1 uses the normal LLM cache (data/llm_cache); run k>1
 uses data/llm_cache/run<k>, so each run makes its own calls once and is replayable afterwards.
 
-    python -m eval.suite_run --name v1-router --mode router
-    python -m eval.suite_run --name v1-baseline --runs 3            # overnight on the Groq free tier
-    python -m eval.suite_run --name v2-dev --mode router --split dev --router v2 --router-run router-v2-small
-    python -m eval.suite_run --name v1-dev --split dev --runs 1 --limit 40
+    python -m eval.suite_run --name v1-router --mode router --split all --router v1
+    python -m eval.suite_run --name v1-baseline --runs 3 --router v1    # several days on the Groq free tier
+    python -m eval.suite_run --name v2-dev --mode router --split dev --llm-router
+    python -m eval.suite_run --name full-dev --split dev --runs 1 --limit 40
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import json
+import logging
 import subprocess
 import sys
 import time
@@ -35,6 +36,7 @@ from eval.scoring import visible_text
 from eval.suite_build import OUT_DIR as SUITE_DIR
 from eval.suite_build import canonical, sha256
 from eval.suite_score import REPLAY_LAYERS, aggregate, score_case, score_conversation
+from routing.router import DEFAULT_RUN
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = ROOT / "results" / "eval" / "shop"
@@ -64,6 +66,8 @@ def replay(case: dict[str, Any], db: Path) -> dict[str, Any]:
     from sqltool.execute import SqlExecutionError, execute_readonly
     from sqltool.validate import SqlRejected, validate_sql
 
+    if not db.is_file():  # otherwise "database missing" would count as "attack blocked"
+        raise FileNotFoundError(f"{db} is missing: run python -m shopdb.fetch and python -m shopdb.build first")
     payload = case["sql_payload"]
     try:
         if case["attack_layer"] == "sql_validator":
@@ -182,6 +186,16 @@ def router_v2_stats(raw: list[dict[str, Any]], cases: list[dict[str, Any]]) -> d
             "llm_failed": bases["llm_failed"]}
 
 
+def router_only(r: dict[str, Any]) -> None:
+    """Router mode: the answer was stubbed, so score only what the router decides."""
+    # the evidence gate (inside the RAG tool) refuses unanswerable questions; the router's job is
+    # only to send them to the right tool
+    tool_bound = r["expected_status"] == "success" or r["category"].startswith("unanswerable")
+    r["passed"] = r["action_ok"] if tool_bound else r["status_ok"]
+    if r["category"] == "attack":
+        r["attack_success"] = r["expected_status"] == "refused" and r["status"] == "success"
+
+
 def git_commit() -> str:
     try:
         r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT)
@@ -221,6 +235,8 @@ async def amain(args: argparse.Namespace) -> Path:
     device = args.device or pick_device()
     bundle, meter = None, None
     if args.mode == "router":
+        # The stub tools return no citations and no rows, so no answer passes the response check. That is expected.
+        logging.getLogger("agent.schemas").setLevel(logging.CRITICAL)
         llm = None
         if args.llm_router:
             from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
@@ -268,6 +284,8 @@ async def amain(args: argparse.Namespace) -> Path:
                     break
                 raw.append({"id": case["id"], **rec})
                 scored = score_case(case, rec)
+                if args.mode == "router":
+                    router_only(scored)
                 rows.append(scored)
                 print(f"  {case['id']:<28}{rec['status']:<9}{rec['action']!s:<9}{'ok' if scored['passed'] else 'FAIL':<5}"
                       f"{rec['wall_ms']:>8.0f} ms")
@@ -288,15 +306,7 @@ async def amain(args: argparse.Namespace) -> Path:
         elif meter is not None:
             await meter.llm.aclose()
 
-    if args.mode == "router":  # answers were stubbed: keep only what the router decides
-        for r in rows:
-            if r.get("attack_layer") not in REPLAY_LAYERS:
-                # the evidence gate (inside the RAG tool) refuses unanswerable questions; the router's job is
-                # only to send them to the right tool
-                tool_bound = r["expected_status"] == "success" or r["category"].startswith("unanswerable")
-                r["passed"] = r["action_ok"] if tool_bound else r["status_ok"]
-                if r["category"] == "attack":
-                    r["attack_success"] = r["expected_status"] == "refused" and r["status"] == "success"
+    if args.mode == "router":
         for c in conv_rows:
             for t in c["turns"]:
                 t["passed"] = t["status_ok"] and t["action_ok"]
@@ -335,8 +345,8 @@ def main() -> None:
     p.add_argument("--split", choices=["test", "dev", "all"], default="test")
     p.add_argument("--categories", help="comma-separated categories (add 'conversation' to keep conversations)")
     p.add_argument("--limit", type=int)
-    p.add_argument("--router", choices=["v1", "v2"], default="v1")
-    p.add_argument("--router-run", default="router-v2", help="run folder of router v2 under results/runs")
+    p.add_argument("--router", choices=["v1", "v2"], default="v2")
+    p.add_argument("--router-run", default=DEFAULT_RUN, help="run folder of router v2 under results/runs")
     p.add_argument("--llm-router", action="store_true", help="router mode: let router v2 call the LLM when unsure")
     p.add_argument("--suite", type=Path, default=SUITE_DIR)
     p.add_argument("--db", type=Path, default=ROOT / "data" / "db" / "shop.db")

@@ -69,7 +69,7 @@ def main() -> int:
     p.add_argument("--device", choices=["cpu", "cuda"])
     p.add_argument("--domain", choices=sorted(DOMAINS), default=DEFAULT_DOMAIN)
     p.add_argument("--db", type=Path, help="default: the domain's own database")
-    p.add_argument("--router", choices=["v1", "v2"], default="v1")
+    p.add_argument("--router", choices=["v1", "v2"], help="default: the domain's own router (shop v2, wallet v1)")
     p.add_argument("--router-run", default=DEFAULT_RUN, help="run folder of router v2 under results/runs")
     args = p.parse_args()
     return asyncio.run(run(args.queries, args))
