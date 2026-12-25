@@ -99,6 +99,5 @@ No model, data or evaluation result changed in this phase. Test count: 347 passe
 
 **Repository layout**
 - One `docs/` tree: `docs/report/` holds the results reports (the newer versions that were at the
-  repo root), plus the production note, walkthrough and cheat sheet.
-- Generated PDFs and runtime traces are no longer committed; the PDFs are attached to the
-  `v1.0-assessment` release.
+  repo root), plus the production note.
+- Generated PDFs and runtime traces are no longer committed.

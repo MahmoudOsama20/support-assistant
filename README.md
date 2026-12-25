@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml)
 
-> The original 4-day take-home is preserved at tag [`v1.0-assessment`](https://github.com/MahmoudOsama20/support-assistant/tree/v1.0-assessment). `main` is being upgraded in phases; see `CHANGELOG.md`.
+> `main` is being upgraded in phases; see `CHANGELOG.md`.
 
 AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal.
 
@@ -176,7 +176,7 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports, production note and walkthrough (PDF versions are attached to the `v1.0-assessment` release).
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
 
 ## Assumptions and limitations
 
