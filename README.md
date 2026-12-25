@@ -62,13 +62,15 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first two need no LLM. The full run needs `GROQ_API_KEY`; the Groq free tier allows 100 gpt-oss-120b calls a day, so set `LLM_MIN_INTERVAL_S=20` and expect one run a day: when the quota stops it, rerun with `--force` the next day and cached calls are reused for free:
+Evaluate. The first two need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
-uv run python -m eval.suite_run --name v1-baseline --runs 3 --router v1
-uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json
+uv run python -m eval.suite_run --name v1-baseline --router v1
+uv run python -m eval.suite_run --name v2-full
+uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
+uv run python -m eval.judge run --results results/eval/shop/v2-full.json --model qwen/qwen3.8-27b
 uv run python -m eval.suite_report
 ```
 

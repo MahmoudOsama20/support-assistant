@@ -40,6 +40,9 @@ data/massive/*.tar.gz
 checkpoints/
 results/runs/*/model/logs/
 results/runs/.cache/
+# Stopped evaluation runs and trials
+results/eval/shop/*.partial.jsonl
+results/eval/shop/try-*
 # Router v2 model folders (weights, tokenizer, calibration): fetched with scripts/hf_models.py or trained
 results/runs/router-v2*/model/
 

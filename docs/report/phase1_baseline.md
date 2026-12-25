@@ -122,11 +122,11 @@ Reranker vs plain hybrid, per query: better 32, tie 122, worse 14.
 
 ## 3. End to end with the LLM
 
-Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --runs 3 --router v1`
+Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --router v1`
 
 ## 4. LLM judge and its agreement with human labels
 
-Not run yet: `python -m eval.judge run --results results/eval/shop/v1-baseline.json`
+Not run yet: `python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b`
 
 Human labels not collected yet: `python -m eval.judge export --results results/eval/shop/v1-baseline.json --n 100`, fill the CSV, then `python -m eval.judge agreement ...`.
 

@@ -25,6 +25,10 @@ class LLMUnavailable(LLMError):
     """Rate-limited, overloaded or unreachable: the caller should degrade."""
 
 
+class LLMRejected(LLMError):
+    """The provider refuses the request and will do so again: wrong key, unknown model, bad request."""
+
+
 class LLMTruncated(LLMError):
     """The completion was empty because the token budget ran out (reasoning tokens count)."""
 
@@ -160,7 +164,7 @@ class LLMClient:
                 return self._parse(resp, latency_ms, retries=attempt)
             if resp is not None:
                 if resp.status_code not in RETRYABLE:
-                    raise LLMError(f"HTTP {resp.status_code}: {resp.text[:300]}")
+                    raise LLMRejected(f"HTTP {resp.status_code}: {resp.text[:300]}")
                 last = f"HTTP {resp.status_code}: {resp.text[:200]}"
             wait = _retry_after(resp) if resp is not None else None
             if wait is None:

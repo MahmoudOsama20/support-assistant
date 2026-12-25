@@ -65,6 +65,16 @@ correct. Report: `docs/report/phase2_routing.md`.
 - `scripts/hf_models.py` also shares the weights of router v2. It reads `HF_TOKEN` from `.env`, and it does not upload
   a router without its calibration file.
 
+**Full test with real answers**
+- `eval.suite_run` stops when the LLM stops answering, for example at a daily limit, and keeps the finished questions.
+  The same command goes on from there, and it does nothing when the run is complete. Before, the RAG tool copied a
+  passage from the documents for every question after the limit, and the run still ended as complete. An answer that
+  was written without the LLM because of a limit is never scored now.
+- The runner waits between the questions to respect the limit per minute, so the waiting is not in the measured time.
+  A reply from the cache counts with the time of its first call.
+- `--limit` takes cases from every category, and `--runs` is 1 unless you ask for more.
+- `eval.judge run --model` lets another model judge the answers than the one that wrote them.
+
 ## Phase 1: new domain and evaluation harness (unreleased)
 
 **New domain: Delta Cart, a fictional Egyptian online marketplace** (`DOMAIN=shop`, now the default)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """LLM judge for answer correctness and faithfulness, calibrated against your own labels.
 
-1. judge   python -m eval.judge run --results results/eval/shop/v1-baseline.json
+1. judge   python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
            -> <results>.judge.json: for every answered rag / rag+sql case, {"correct": 0|1, "faithful": 0|1}
+           --model: another model than the one that wrote the answers, at the same provider (default: LLM_MODEL)
 2. label   python -m eval.judge export --results ... --n 100
            -> <results>.labels.csv (UTF-8 with BOM, opens in Excel). Fill human_correct and
               human_faithful with 1 or 0. The judge's labels are NOT in the file (blind labelling).
@@ -11,7 +12,8 @@
               below about 0.6 the judge should not be used without changing its prompt.
 
 The judge sees the question, the reference facts (the case's must_include values and the gold document
-text) and the answer with its cited snippets. Calls go through llm.client, so they are cached.
+text) and the answer with its cited snippets. Calls go through llm.client, so they are cached: when a daily limit
+stops the judge, the same command goes on from there the next day.
 """
 from __future__ import annotations
 
@@ -22,6 +24,7 @@ import json
 import random
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -90,6 +93,7 @@ def judge_prompt(case: dict[str, Any], record: dict[str, Any]) -> str:
 
 
 def parse_judgement(text: str) -> dict[str, Any] | None:
+    text = text.rsplit("</think>", 1)[-1]  # some models put their reasoning before the answer
     s, e = text.find("{"), text.rfind("}")
     if s == -1 or e <= s:
         return None
@@ -102,25 +106,38 @@ def parse_judgement(text: str) -> dict[str, Any] | None:
     return {"correct": int(obj["correct"]), "faithful": int(obj["faithful"]), "reason": str(obj.get("reason", ""))[:200]}
 
 
-async def run_judge(results_path: Path) -> Path:
-    from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
+async def run_judge(results_path: Path, model: str | None = None) -> Path:
+    from eval.suite_run import call_interval, without_org
+    from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMError, LLMRejected, LLMSettings, LLMUnavailable
     from llm.env import load_dotenv_file
 
     results = json.loads(results_path.read_text(encoding="utf-8"))
     defs = load_case_defs()
     items = judgeable(results)
     load_dotenv_file()
-    llm = LLMClient(LLMSettings.from_env(), cache_dir=DEFAULT_CACHE_DIR)
+    settings = LLMSettings.from_env()
+    settings = replace(settings, model=model or settings.model, min_interval_s=call_interval(settings))
+    llm = LLMClient(settings, cache_dir=DEFAULT_CACHE_DIR)
+    print(f"judge: {settings.model} at {settings.base_url}, {len(items)} answers")
     out: dict[str, Any] = {}
     try:
         for it in items:
-            reply = await llm.complete(JUDGE_SYSTEM, judge_prompt(defs[it["id"]], it["record"]))
-            out[it["id"]] = parse_judgement(reply.text) or {"error": "invalid judge output", "raw": reply.text[:300]}
+            try:
+                reply = await llm.complete(JUDGE_SYSTEM, judge_prompt(defs[it["id"]], it["record"]))
+                out[it["id"]] = parse_judgement(reply.text) or {"error": "invalid judge output", "raw": reply.text[:300]}
+            except (LLMUnavailable, LLMRejected):
+                raise
+            except LLMError as exc:  # an empty reply, for example when all tokens went into thinking
+                out[it["id"]] = {"error": str(exc)}
             print(f"  {it['id']:<28}{out[it['id']]}")
+    except (LLMUnavailable, LLMRejected) as exc:
+        raise SystemExit(f"NOT FINISHED: {len(out)} of {len(items)} answers are judged and saved. Last LLM error: "
+                         f"{without_org(exc)}\nIf this is a daily limit, run the same command again tomorrow. "
+                         "It goes on from here.") from None
     finally:
         await llm.aclose()
     ok = [v for v in out.values() if "error" not in v]
-    summary = {"n": len(out), "valid": len(ok),
+    summary = {"model": settings.model, "answers_by": results["meta"]["llm_model"], "n": len(out), "valid": len(ok),
                "correct_rate": round(sum(v["correct"] for v in ok) / len(ok), 4) if ok else None,
                "faithful_rate": round(sum(v["faithful"] for v in ok) / len(ok), 4) if ok else None}
     target = results_path.with_suffix(".judge.json")
@@ -171,6 +188,7 @@ def main() -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--results", type=Path, required=True)
+    r.add_argument("--model", help="judge model (default: LLM_MODEL)")
     e = sub.add_parser("export")
     e.add_argument("--results", type=Path, required=True)
     e.add_argument("--n", type=int, default=100)
@@ -181,7 +199,7 @@ def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if args.cmd == "run":
-        asyncio.run(run_judge(args.results))
+        asyncio.run(run_judge(args.results, args.model))
     elif args.cmd == "export":
         export_labels(args.results, args.n)
     else:

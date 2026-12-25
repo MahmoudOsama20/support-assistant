@@ -118,7 +118,7 @@ def build(router: dict | None, retrieval: dict | None, full: dict | None, judge:
     L += ["## 3. End to end with the LLM", ""]
     if full:
         a, m = full["aggregate"], full["meta"]
-        L += [f"Source: `results/eval/shop/{m['name']}.json` ({m['runs']} runs, split `{m['split']}`, LLM `{m['llm_model']}`, "
+        L += [f"Source: `results/eval/shop/{m['name']}.json` ({m['runs']} run{'s' * (m['runs'] != 1)}, split `{m['split']}`, LLM `{m['llm_model']}`, "
               f"commit `{m['commit']}`). Rates are case means over runs; CIs resample cases.", ""]
         L += metric_table(a, [("task_success", "Task success"), ("routing_action_accuracy", "Action accuracy"),
                               ("over_clarify", "Over-clarify"), ("over_refusal", "Over-refusal"),
@@ -144,14 +144,14 @@ def build(router: dict | None, retrieval: dict | None, full: dict | None, judge:
               f"output tokens, {c['llm_calls_per_1k_requests']} LLM calls, {c['local_compute_s_per_1k_requests']} s of local compute"
               + (f"; ${c['usd_per_1k_requests_at_list_price']} at Groq list price (the free tier costs $0)." if c.get('usd_per_1k_requests_at_list_price') is not None else "."), ""]
     else:
-        L += ["Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --runs 3 --router v1`", ""]
+        L += ["Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --router v1`", ""]
 
     L += ["## 4. LLM judge and its agreement with human labels", ""]
     if judge:
         s = judge["summary"]
-        L += [f"Judge (`eval.judge run`): {s['valid']} of {s['n']} answers judged; correct {s['correct_rate']}, faithful {s['faithful_rate']}.", ""]
+        L += [f"Judge (`eval.judge run`, `{s['model']}`): {s['valid']} of {s['n']} answers judged; correct {s['correct_rate']}, faithful {s['faithful_rate']}.", ""]
     else:
-        L += ["Not run yet: `python -m eval.judge run --results results/eval/shop/v1-baseline.json`", ""]
+        L += ["Not run yet: `python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b`", ""]
     if agree:
         L += ["| Label | n | Cohen kappa | Raw agreement | Human rate | Judge rate |", "|---|---|---|---|---|---|"]
         for k in ("correct", "faithful"):

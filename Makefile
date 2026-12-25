@@ -43,8 +43,9 @@ eval-router:  ## v1 route model on the whole suite, no LLM
 eval-retrieval:  ## Retrieval arms on the suite, no LLM
 	uv run python -m eval.suite_retrieval
 
-eval-full:  ## Full v1 baseline on the frozen test split, 3 runs (needs GROQ_API_KEY)
-	uv run python -m eval.suite_run --name v1-baseline --runs 3 --router v1
+eval-full:  ## Real answers on the frozen test split, router v1 and v2 (needs GROQ_API_KEY; repeat it daily until it is done)
+	uv run python -m eval.suite_run --name v1-baseline --router v1
+	uv run python -m eval.suite_run --name v2-full
 
 report:  ## docs/report/phase1_baseline.md from the result files
 	uv run python -m eval.suite_report
