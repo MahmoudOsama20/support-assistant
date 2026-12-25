@@ -1,13 +1,17 @@
 # Training data of router v2
 
-* `handwritten.txt`: 867 queries written for this project, in blocks of `## <label> <variety>`. `{o}` and `{c}`
+* `handwritten.txt`: 1,597 queries written for this project, in blocks of `## <label> <variety>`. `{o}` and `{c}`
   become random order and customer numbers. They were drafted with an AI assistant and corrected once; correct
   anything else a real Egyptian customer would not write. Edit this file, then rebuild.
 * `train.jsonl`, `dev.jsonl`, `MANIFEST.json`: built by `python -m routing.data`. Do not edit them by hand.
 
 The files hold the text as written. In training, the copies of a row are typed differently (`src/routing/augment.py`):
-as written, without punctuation, and in everyday Arabic spelling (الاوردر, ازاى, حاجه). Customers often leave out the
-question mark, and without these copies the router uses it to tell a question from a request.
+as written, without punctuation, and in everyday Arabic spelling (الاوردر, ازاى, حاجه). An Arabizi row is spelled as
+another person would type it instead. Customers often leave out the question mark, and without these copies the router
+uses it to tell a question from a request.
+
+More than one fifth of the queries are attacks, because the router must never send one to a tool. When you add attacks,
+also add normal questions that share their words, or the router starts to refuse customers.
 
 Labels: `rag` (policy question), `sql` (order lookup), `rag+sql` (policy question about one order), `handoff`
 (a person has to do it), `clarify` (no order number, or too vague), `out_of_scope`, `unsafe_request`.

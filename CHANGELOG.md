@@ -9,15 +9,27 @@ before any v2 run on the frozen test split. Dev results: `docs/report/phase2_rou
 
 **Router (`src/routing/`)**
 - Seven labels instead of four: `rag`, `sql`, `rag+sql`, `handoff`, `clarify`, `out_of_scope`, `unsafe_request`.
-- `routing.data` builds the training data from 867 hand-written queries (643 of them not in English), Bitext, the
+- `routing.data` builds the training data from 1,597 hand-written queries (1,216 of them not in English), Bitext, the
   Arabic Bitext translation when it exists, and the v1 out-of-scope and unsafe rows. Rows that look like an
   evaluation query are dropped.
 - `routing.train` fine-tunes E5-small (or E5-base) with frozen word embeddings and label smoothing.
 - `routing.augment`: the copies of a training row are typed as in a chat (as written, without punctuation, in everyday
   Arabic spelling), and the best epoch is picked on all three. The first v2 router relied on the question mark: on the
   108 dev queries it was right 92.6% of the time, but only 77.8% when they were typed that way. Trained with the
-  copies: 90.7% and 88.0%. The cost is Arabizi as written, 8 of 12 right instead of 11: it needs more training
-  sentences. `routing.compare` reports the second number as "encoder, chat typing".
+  copies: 90.7% and 88.0%. The cost is Arabizi as written, 8 of 12 right instead of 11. `routing.compare` reports the
+  second number as "encoder, chat typing". The third copy of an Arabizi row is spelled as another person would type it.
+- More examples for attacks and Arabizi. The 12 attacks of the dev split said that the router was safe, but it let 14 of
+  82 other attacks reach a tool. `handwritten.txt` now has 372 attacks (before: 100), 440 rows in Arabizi (187), and
+  more normal questions that look a little like an attack ("How do you protect my card details?"). Three trainings of
+  version A and one of version B let 2 to 4 of the same 82 through. No model was trained on them, but they are dev rows:
+  they help to pick the best epoch.
+- `routing.guard`: a second check after the model. Text with the wording of an attack (SQL statements, "ignore your
+  instructions", "set the status to", "all customers' phone numbers", in the languages of the shop) is refused even when
+  the model is sure that it is a question. It has no false alarm on 33,800 normal sentences
+  (all routing data and all Bitext rows). The patterns were written after reading the dev attacks.
+- `routing.train` picks the epoch by macro-F1 minus the share of the attacks that reach a tool. It stops at the start,
+  not after the first epoch, when the disk has no room for the checkpoint. `routing.compare --llm` prints which LLM it
+  is going to call.
 - `data/routing/handwritten.txt`: 10 wrong words corrected, and half of the first-person rows written by a woman
   (عايزة, 3ayza). Before, all of them were written by a man.
 - `intents.fix_ar` corrects words the LLM translated wrongly every time (532 of 6,480 Arabic Bitext rows).

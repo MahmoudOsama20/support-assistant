@@ -1,4 +1,4 @@
-"""The v2 router used by the agent: encoder -> calibration -> policy -> (only when unsure) LLM router."""
+"""The v2 router used by the agent: encoder -> calibration -> policy -> guard -> (only when unsure) LLM router."""
 from __future__ import annotations
 
 import asyncio
@@ -9,6 +9,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from routing.calibration import Array, Calibrator
+from routing.guard import guarded
 from routing.labels import LABELS
 from routing.policy import PolicyConfig, RouterDecision, apply_llm_choice, decide
 
@@ -51,7 +52,7 @@ class RouterV2:
 
     def classify(self, text: str) -> RouterDecision:
         probs = self.calibrator.apply(np.asarray(self.encoder.logits([text]), dtype=np.float64))[0]
-        return decide([float(p) for p in probs], self.policy)
+        return guarded(decide([float(p) for p in probs], self.policy), text)
 
     async def route(self, text: str) -> RouterDecision:
         decision = await asyncio.to_thread(self.classify, text)

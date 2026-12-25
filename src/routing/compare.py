@@ -3,8 +3,8 @@
 
 Arms: v1 (the old route model), encoder (v2 encoder, most likely label, no policy), "encoder, chat typing" (the
 same queries without punctuation and in everyday Arabic spelling: it must not be much worse), knn (nearest training
-queries by E5 embedding, no training), llm (the LLM router on every query), cascade (encoder + conformal sets
-+ LLM only when unsure). "cascade (no LLM)" turns the unsure queries into a clarifying question.
+queries by E5 embedding, no training), llm (the LLM router on every query), cascade (what the assistant does: encoder
++ conformal sets + guard + LLM only when unsure). "cascade (no LLM)" turns the unsure queries into a clarifying question.
 
 On dev the calibration is cross-fitted, because the dev queries are also calibration rows. The test split is
 for the final comparison only, after the ship decision (docs/report/phase2_ship_rule.md): it needs --final.
@@ -29,6 +29,7 @@ from routing.augment import everyday_arabic
 from routing.calibrate import calibration_rows, crossfit_decisions, folds_for, suite_label
 from routing.calibration import Array
 from routing.data import DATA_DIR, SUITE, load_jsonl
+from routing.guard import guarded
 from routing.labels import LABEL_ACTION, LABELS, TOOL_ACTIONS
 from routing.policy import RouterDecision, apply_llm_choice, decide
 from routing.router import CALIBRATION_FILE, RUNS, RouterEncoder, load_router
@@ -103,6 +104,7 @@ async def llm_labels(texts: list[str]) -> tuple[list[str | None], str]:
 
     load_dotenv_file()
     settings = LLMSettings.from_env()
+    print(f"LLM: {settings.model} at {settings.base_url}, {len(texts)} queries", flush=True)
     llm = LLMClient(settings, cache_dir=DEFAULT_CACHE_DIR)
     out: list[str | None] = []
     failed_in_a_row = 0
@@ -111,8 +113,9 @@ async def llm_labels(texts: list[str]) -> tuple[list[str | None], str]:
             out.append(await LLMRouter(llm).choose(t))
             failed_in_a_row = failed_in_a_row + 1 if out[-1] is None else 0
             if failed_in_a_row >= 3:
-                raise SystemExit("3 LLM failures in a row (daily quota, or the server is down?). Finished calls are "
-                                 "cached: run the same command again later.")
+                raise SystemExit(f"3 LLM failures in a row from {settings.base_url}. A local address: is Ollama running "
+                                 "(ollama list)? Groq: the daily limit is probably used up. Finished calls are cached, "
+                                 "so run the same command again.")
             if i % 20 == 0:
                 print(f"  llm {i}/{len(texts)}", flush=True)
     finally:
@@ -139,10 +142,10 @@ def cascade_decisions(run: str, rows: list[dict[str, Any]], split: str, device: 
         logits = RouterEncoder(RUNS / run / "model", device).logits([r["text"] for r in cal])
         done = crossfit_decisions(logits, y, report["chosen_calibrator"], report["chosen_alpha"], folds_for(y))
         by_id = {r["id"]: d for r, d in zip(cal, done)}
-        return [by_id[r["id"]] for r in rows]
+        return [guarded(by_id[r["id"]], r["text"]) for r in rows]
     router = load_router(RUNS / run, device)
     probs = router.calibrator.apply(router.encoder.logits([r["text"] for r in rows]))
-    return [decide([float(x) for x in p], router.policy) for p in probs]
+    return [guarded(decide([float(x) for x in p], router.policy), r["text"]) for p, r in zip(probs, rows)]
 
 
 def main() -> int:

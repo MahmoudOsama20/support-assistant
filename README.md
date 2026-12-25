@@ -90,7 +90,7 @@ uv run python -m routing.compare --run router-v2-small
 uv run python -m routing.report --run router-v2-small
 ```
 
-A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. `routing.compare --llm` adds the LLM arms and works with a local Ollama model. Try it in the service with `ROUTER=v2` and `ROUTER_RUN=router-v2-small`. Results: `docs/report/phase2_routing.md`. Ship rule: `docs/report/phase2_ship_rule.md`.
+A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. Text with the wording of an attack is refused whatever the model says (`routing.guard`). `routing.compare --llm` adds the LLM arms and works with a local Ollama model. Try it in the service with `ROUTER=v2` and `ROUTER_RUN=router-v2-small`. Results: `docs/report/phase2_routing.md`. Ship rule: `docs/report/phase2_ship_rule.md`.
 
 ## Run
 
