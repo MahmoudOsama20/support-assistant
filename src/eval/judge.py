@@ -129,7 +129,9 @@ async def run_judge(results_path: Path, model: str | None = None) -> Path:
     items = judgeable(results)
     load_dotenv_file()
     settings = LLMSettings.from_env()
-    settings = replace(settings, model=model or settings.model, min_interval_s=call_interval(settings))
+    # a judge model can have a low limit of tokens a minute, and Groq then asks to wait longer than the client allows
+    settings = replace(settings, model=model or settings.model, min_interval_s=call_interval(settings),
+                       max_wait_s=max(settings.max_wait_s, 120.0))
     llm = LLMClient(settings, cache_dir=DEFAULT_CACHE_DIR)
     print(f"judge: {settings.model} at {settings.base_url}, {len(items)} answers")
     out: dict[str, Any] = {}

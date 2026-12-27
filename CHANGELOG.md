@@ -8,6 +8,13 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
   no LLM call. On dev the search finds the document for 16 of 16 Egyptian and Arabizi questions (before: 7), and for
   54 of 54 questions in all varieties (before: 42). One of 8 questions without an answer newly passes the evidence gate.
 - `eval.rewrite_check` measures this without an LLM. `data/eval/shop_search_practice.jsonl` has 175 practice questions.
+- `rag.verify`: the check of the LLM's quotes was too strict. On dev it dropped 5 of 38 claims, and all 5 were correct. Now it keeps
+  them, and it still drops all 1,974 changed claims of the tests. A number cut in two ("50" for 500) no longer passes.
+- `reply_language`: Arabizi questions, and Arabic questions with English words in them, get an Arabic answer.
+- `rag.dates`: "last year" in a question becomes "last year (2025)", so the search finds the rules of that year. An order number with
+  the digits 2025 in it no longer brings the old rules.
+- `eval.phase3_report` compares the test run with the one before Phase 3 and applies `docs/report/phase3_test_rule.md`.
+- `eval.suite_run` stores the claims with their quotes. `eval.judge run` waits up to 120 s when the provider asks for it.
 - Report: `docs/report/phase3_retrieval.md`.
 
 ## Phase 2: routing v2 (unreleased)

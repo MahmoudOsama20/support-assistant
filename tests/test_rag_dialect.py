@@ -10,7 +10,7 @@ from eval.rewrite_check import PRACTICE, check, dev_items, summary
 from rag.bm25 import Hit
 from rag.chunking import load_chunks
 from rag.context import ContextDecision
-from rag.dialect import to_search_query
+from rag.dialect import reply_language, to_search_query
 from rag.retriever import HybridRetriever
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,12 +55,38 @@ def test_order_number_is_removed_but_not_other_numbers() -> None:
     assert to_search_query("call 01012345678") == "call 01012345678"
 
 
-def test_english_router_rows_are_never_rewritten() -> None:
+def _router_rows(variety: str) -> list[str]:
     rows = [json.loads(line) for name in ("train", "dev")
             for line in (ROOT / "data" / "routing" / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()]
-    english = [r["text"] for r in rows if r["variety"] == "en"]
+    return [r["text"] for r in rows if r["variety"] == variety]
+
+
+def test_english_router_rows_are_never_rewritten() -> None:
+    english = _router_rows("en")
     assert len(english) > 2000
     assert not [t for t in english if any("\u0600" <= ch <= "\u06ff" for ch in to_search_query(t))]
+
+
+@pytest.mark.parametrize(("text", "language"), [
+    ("momken araga3 el order?", "ar"),
+    ("fe delivery yom el gom3a?", "ar"),
+    ("هل فيه installments من غير interest؟", "ar"),
+    ("كم مدة الإرجاع؟", "ar"),
+    ("What's the return fee لو غيرت رأيي؟", "en"),
+    ("Does the seller متجر النور ship to El Gouna?", "en"),
+    ("How do I return an item?", "en"),
+    ("123456", "en"),
+    ("", "en"),
+])
+def test_reply_language(text: str, language: str) -> None:
+    assert reply_language(text) == language
+
+
+def test_reply_language_of_the_router_rows() -> None:
+    assert {reply_language(t) for t in _router_rows("en")} == {"en"}
+    assert {reply_language(t) for t in _router_rows("egy")} == {"ar"}
+    arabizi = [reply_language(t) for t in _router_rows("arabizi")]
+    assert len(arabizi) > 500 and arabizi.count("ar") / len(arabizi) > 0.95
 
 
 def _hits() -> list[Hit]:

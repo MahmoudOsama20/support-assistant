@@ -233,7 +233,8 @@ class SupportAgent:
     def _map_rag(self, o: Any, make: Callable[..., AgentResult], lang: str) -> AgentResult:
         detail = {"gate_prob": o.gate_prob, "context_ids": o.context_ids,
                   "dropped_claims": o.dropped_claims,
-                  "kept_claims": getattr(o, "kept_claims", 0), "degraded_reason": o.degraded_reason, "llm": o.llm}
+                  "kept_claims": getattr(o, "kept_claims", 0), "claims": getattr(o, "claims", []),
+                  "degraded_reason": o.degraded_reason, "llm": o.llm}
         if o.status == "answered":
             if leaks_canary(o.answer):
                 return make(status="refused", action="rag", tool="rag", refusal_reason="policy",

@@ -1,4 +1,4 @@
-"""Query preprocessing for the agent: clean text, cap length, detect language.
+"""Query preprocessing for the agent: clean text, cap length, pick the language of the reply.
 
 The route model was trained on raw route rows, so we do NOT apply the Arabic
 retrieval normalisation here (that is for BM25 only).
@@ -11,7 +11,7 @@ import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
-from rag.normalize import detect_language
+from rag.dialect import reply_language
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -44,4 +44,4 @@ def preprocess(raw: str, max_chars: int = MAX_QUERY_CHARS) -> Preprocessed:
     truncated = len(text) > max_chars
     if truncated:
         text = text[:max_chars].rstrip()
-    return Preprocessed(original=raw, text=text, language=detect_language(text), truncated=truncated)
+    return Preprocessed(original=raw, text=text, language=reply_language(text), truncated=truncated)

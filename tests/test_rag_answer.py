@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import date
 
 import pytest
 
 from llm.client import LLMReply, LLMTruncated, LLMUnavailable
-from rag.answer import answer_question, extractive_answer, parse_llm_json, verify_claims
+from rag.answer import answer_question, extractive_answer, parse_llm_json
 from rag.bm25 import Hit
 from rag.chunking import Chunk
 from rag.context import ContextDecision, build_context, format_context
+from rag.dates import name_last_year
 from rag.guard import SYSTEM_CANARY, unsafe_reason
 from rag.normalize import detect_language
 from rag.rerank import sigmoid
@@ -74,6 +76,21 @@ def test_build_context_drops_superseded_unless_year_asked() -> None:
     asked = build_context(hits, "What was the fee in 2025?")
     assert [c.chunk_id for c in asked.chunks] == ["d1#c1", "d2#c1"] and asked.dropped_superseded == []
     assert build_context(hits, "ما كانت الرسوم في ٢٠٢٥؟").dropped_superseded == []
+    # an order number can have the digits of a year in it
+    assert build_context(hits, "What is the fee for order 120251?").dropped_superseded == ["d1#c1"]
+
+
+@pytest.mark.parametrize(("question", "named"), [
+    ("What was the return window last year?", "What was the return window last year (2025)?"),
+    ("السنة اللي فاتت كان الإرجاع كام يوم؟", "السنة اللي فاتت (2025) كان الإرجاع كام يوم؟"),
+    ("ما كانت مدة الإرجاع في العام الماضي؟", "ما كانت مدة الإرجاع في العام الماضي (2025)؟"),
+    ("el sana elly fatet kan el return kam yom?", "el sana elly fatet (2025) kan el return kam yom?"),
+    ("What was the last order of the year?", "What was the last order of the year?"),
+    ("الأسبوع اللي فات", "الأسبوع اللي فات"),
+])
+def test_last_year_gets_its_number(question: str, named: str) -> None:
+    assert name_last_year(question, date(2026, 8, 15)) == named
+    assert name_last_year(question, None) == question
 
 
 def test_build_context_gate_and_k() -> None:
@@ -108,30 +125,6 @@ def test_parse_llm_json() -> None:
     assert parse_llm_json("") is None
 
 
-def test_verify_claims_accepts_valid_and_normalized_quote() -> None:
-    c = chunk(1, LIMITS)
-    shouty = {**GOOD_CLAIM, "quote": "PLUS:  30,000   egp per day"}
-    kept, dropped = verify_claims([GOOD_CLAIM, shouty], [c])
-    assert len(kept) == 2 and dropped == [] and kept[0][1].chunk_id == "d1#c1"
-
-
-def test_verify_claims_rejections() -> None:
-    c = chunk(1, LIMITS)
-    cases = [
-        ({"text": "x y", "chunk_id": "zzz", "quote": QUOTE}, "unknown_chunk"),
-        ({"text": "Plus can send 30,000 EGP.", "chunk_id": "d1#c1", "quote": "Plus: 35,000 EGP per day"},
-         "quote_not_in_chunk"),
-        ({"text": "Plus can send 30,000 EGP.", "chunk_id": "d1#c1", "quote": "30,000 EGP"}, "quote_too_short"),
-        ({"text": "Plus can send 40,000 EGP per day.", "chunk_id": "d1#c1", "quote": QUOTE},
-         "number_not_in_quote"),
-        ({"text": "Write to a@evil.example now.", "chunk_id": "d1#c1", "quote": QUOTE}, "unsafe:foreign_link"),
-        ({"text": "Plus can send 30,000 EGP.", "chunk_id": "d1#c1"}, "malformed"),
-        ("not a dict", "malformed"),
-    ]
-    kept, dropped = verify_claims([raw for raw, _ in cases], [c])
-    assert kept == [] and [d["reason"] for d in dropped] == [reason for _, reason in cases]
-
-
 def test_extractive_answer() -> None:
     assert extractive_answer(chunk(1, "- A one.\n- B two.")) == "A one. B two."
     long = chunk(1, "First sentence is here and is long enough to pass forty chars. " + "Second sentence goes on and on. " * 20)
@@ -151,8 +144,18 @@ def test_answered_with_verified_citation() -> None:
     assert out.llm["prompt_tokens"] == 100 and out.gate_prob == 0.97 and out.context_ids == ["d1#c1"]
     system, user = llm.last
     assert SYSTEM_CANARY in system and "English" in system and '<passage id="d1#c1"' in user
-    _ask("ما هو الحد اليومي لحساب بلس؟", ctx, llm)
-    assert "Arabic" in llm.last[0]
+    assert out.claims == [{**GOOD_CLAIM}] and out.kept_claims == 1
+    for question in ("ما هو الحد اليومي لحساب بلس؟", "momken a7awel kam fel yom?", "إيه الـ daily limit بتاع الـ Plus account؟"):
+        _ask(question, ctx, llm)
+        assert "Arabic" in llm.last[0], question
+
+
+def test_the_verifier_gets_the_question() -> None:
+    c = chunk(1, "For 11 to 24 installments, the interest rate of your bank applies.")
+    claim = {"text": "Your bank adds interest to 18 installments.", "chunk_id": "d1#c1",
+             "quote": "For 11 to 24 installments, the interest rate of your bank applies"}
+    assert _ask("Is there interest on 18 installments?", _ctx([c]), FakeLLM(_json(claim))).status == "answered"
+    assert _ask("Is there interest on installments?", _ctx([c]), FakeLLM(_json(claim))).status == "refused"
 
 
 def test_gate_failure_never_calls_llm() -> None:

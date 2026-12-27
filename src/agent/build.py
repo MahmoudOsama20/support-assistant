@@ -13,6 +13,7 @@ from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
 from llm.env import load_dotenv_file
 from rag.answer import DEFAULT_ROLE, RagOutcome, answer_question
 from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
+from rag.dates import name_last_year
 from routing.llm_router import LLMRouter
 from routing.router import DEFAULT_RUN, RUNS, load_router
 from sqltool.execute import fetch_sample_rows
@@ -35,11 +36,12 @@ def pick_device() -> str:
 
 
 def build_rag_tool(retriever: HybridRetriever, llm: LLMClient, *, tau: float = DEFAULT_TAU,
-                   assistant_role: str = DEFAULT_ROLE) -> Tool:
+                   assistant_role: str = DEFAULT_ROLE, today: date | None = None) -> Tool:
     """retrieve (blocking, one at a time) -> evidence gate -> grounded answer."""
     gate = asyncio.Semaphore(1)  # shared encoder/reranker thread-safety is UNVERIFIED: serialize retrieval
 
     async def rag_tool(query: str, language: str) -> RagOutcome:
+        query = name_last_year(query, today)
         async with gate:
             res = await asyncio.to_thread(retriever.retrieve, query, CONTEXT_FETCH)
         ctx = build_context(res.final, query, tau=tau)
@@ -120,7 +122,7 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
         v2.llm_router = LLMRouter(llm)
     agent = SupportAgent(
         route, intent,
-        build_rag_tool(retriever, llm, assistant_role=pack.assistant_role),
+        build_rag_tool(retriever, llm, assistant_role=pack.assistant_role, today=today),
         build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema),
         config,
         router=v2,
