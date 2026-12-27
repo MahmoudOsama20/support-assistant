@@ -33,7 +33,7 @@ Client -> FastAPI (/chat, request-id middleware)
   -> router v2 (E5-small, 7 labels, calibrated) + intent model (MASSIVE, logged only), concurrently
   -> policy in code (conformal set + attack guard): rag | sql | rag+sql | handoff | clarify | refuse
        unsure : an LLM picks one label from a fixed list (about 2% of the queries), code turns it into an action
-       rag    : BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + verbatim-quote check -> citations
+       rag    : Egyptian and Arabizi words -> Standard Arabic (shop) -> BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + verbatim-quote check -> citations
        sql    : LLM JSON -> sqlglot validator -> authorizer -> read-only SQLite (<=50 rows)
   -> Pydantic response validation -> JSON + one JSONL trace line (logs/traces.jsonl)
 ```
@@ -73,11 +73,12 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first two need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
+Evaluate. The first three need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
+uv run python -m eval.rewrite_check
 uv run python -m eval.suite_run --name v1-baseline --router v1
 uv run python -m eval.suite_run --name v2-full
 uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b

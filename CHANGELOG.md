@@ -2,6 +2,14 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 3: retrieval v2 (unreleased)
+
+- `rag.dialect`: Egyptian and Arabizi words become Standard Arabic before the search. It is a word list, with no model and
+  no LLM call. On dev the search finds the document for 16 of 16 Egyptian and Arabizi questions (before: 7), and for
+  54 of 54 questions in all varieties (before: 42). One of 8 questions without an answer newly passes the evidence gate.
+- `eval.rewrite_check` measures this without an LLM. `data/eval/shop_search_practice.jsonl` has 175 practice questions.
+- Report: `docs/report/phase3_retrieval.md`.
+
 ## Phase 2: routing v2 (unreleased)
 
 Router v2 is the default for the shop domain. On 2026-12-25 it passed the rule in `docs/report/phase2_ship_rule.md`,

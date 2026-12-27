@@ -97,6 +97,7 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
     from rag.bm25 import BM25Index
     from rag.chunking import load_chunks
     from rag.dense import BgeM3Encoder, DenseIndex
+    from rag.dialect import to_search_query
     from rag.rerank import CrossEncoderReranker
     from rag.retriever import HybridRetriever
 
@@ -105,7 +106,7 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
         BM25Index(chunks),
         DenseIndex(chunks, BgeM3Encoder(device=dev), cache_path=pack.dense_cache),
         CrossEncoderReranker(device=dev),
-        fetch_k=20, rerank_top=20,
+        fetch_k=20, rerank_top=20, rewrite=to_search_query if pack.rewrite_queries else None,
     )
     route = RouteClassifier(ROUTE_DIR, dev) if router == "v1" else None
     intent = IntentClassifier(INTENT_DIR, dev) if with_intent else None
