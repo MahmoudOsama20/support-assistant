@@ -72,3 +72,7 @@ Each question is counted once, at the first step that goes wrong.
 ## The check of the quotes
 
 Before, it dropped 2 of 41 claims of the LLM. Now it drops 1 of 58.
+
+## LLM judge
+
+`qwen/qwen3.8-27b` read 51 policy answers. It marks 49 of 51 as correct and 49 of 51 as faithful to the documents. Of the answers that the automatic score counts as right, it marks 49 of 50 as correct.
