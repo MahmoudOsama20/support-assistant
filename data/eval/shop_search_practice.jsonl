@@ -1,0 +1,175 @@
+{"id": "practice-000", "query": "بتوصلوا يوم الجمعة ولا لأ؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-001", "query": "التوصيل لأسيوط بياخد قد إيه؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-002", "query": "المندوب بييجي الساعة كام في العادة؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-003", "query": "لو مكنتش في البيت لما المندوب ييجي هيحصل إيه؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-004", "query": "يعني إيه الأوردر approved؟", "variety": "egy", "gold": ["kb_003", "kb_004"]}
+{"id": "practice-005", "query": "كلمة قيد التجهيز دي معناها إيه؟", "variety": "egy", "gold": ["kb_003", "kb_004"]}
+{"id": "practice-006", "query": "لو الحاجة وصلت متأخرة بتعوضوني؟", "variety": "egy", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-007", "query": "الإلغاء بفلوس؟", "variety": "egy", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-008", "query": "لو غيرت رأيي بعد ما اتشحن أعمل إيه؟", "variety": "egy", "gold": ["kb_009", "kb_010", "kb_007", "kb_008"]}
+{"id": "practice-009", "query": "ينفع أشيل حاجة واحدة من الأوردر وأسيب الباقي؟", "variety": "egy", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-010", "query": "إزاي أرجع حاجة اشتريتها؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-011", "query": "قدامي كام يوم عشان أرجع الحاجة؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-012", "query": "لو فتحت علبة البرفان ينفع أرجعها؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-013", "query": "الحاجة وصلت مكسورة، مين بيدفع مصاريف المرتجع؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-014", "query": "رميت الكرتونة بتاعة المنتج، كده مش هينفع أرجعه؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-015", "query": "دفعت في منفذ، فلوسي هترجعلي إزاي لو رجعت؟", "variety": "egy", "gold": ["kb_011", "kb_012"]}
+{"id": "practice-016", "query": "بتقبلوا إيه غير الفيزا؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-017", "query": "ينفع أدفع كاش للمندوب؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-018", "query": "الدفع عند الاستلام متاح؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-019", "query": "ينفع أدفع نص بالفاوتشر ونص بالكارت؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-020", "query": "القسيمة بتخلص بعد قد إيه؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-021", "query": "عندكم تقسيط لحد كام شهر؟", "variety": "egy", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-022", "query": "التقسيط على سنة من غير فوايد؟", "variety": "egy", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-023", "query": "الشحن غالي ليه كده؟", "variety": "egy", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-024", "query": "بتحسبوا الشحن على أساس إيه؟", "variety": "egy", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-025", "query": "إزاي أكتب ريفيو عن المنتج؟", "variety": "egy", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-026", "query": "كتبت تقييم غلط، ينفع أغيره؟", "variety": "egy", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-027", "query": "ليه الحاجات بتوصلني كل واحدة في يوم؟", "variety": "egy", "gold": ["kb_021", "kb_022"]}
+{"id": "practice-028", "query": "واحد كلمني وقال إنه من دلتا كارت وعايز رقم الكارت، ده بجد؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-029", "query": "البياع بيقولي ابعتلي على فودافون كاش، عادي؟", "variety": "egy", "gold": ["kb_021", "kb_022"]}
+{"id": "practice-030", "query": "خدمة العملاء شغالة لحد الساعة كام؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-031", "query": "فيه رقم تليفون أكلمكم عليه؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-032", "query": "ينفع أغير العنوان بعد ما طلبت؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-033", "query": "العيد بيأخر التوصيل؟", "variety": "egy", "gold": ["kb_025", "kb_026"]}
+{"id": "practice-034", "query": "الموبايل عليه ضمان؟", "variety": "egy", "gold": []}
+{"id": "practice-035", "query": "فيه خصم للطلبة؟", "variety": "egy", "gold": []}
+{"id": "practice-036", "query": "عايزة أبيع عندكم، أعمل إيه؟", "variety": "egy", "gold": []}
+{"id": "practice-037", "query": "بتاخدوا نسبة كام من البياع؟", "variety": "egy", "gold": []}
+{"id": "practice-038", "query": "لو مدفعتش الكود في معاده الأوردر بيتلغي؟", "variety": "egy", "gold": ["kb_007", "kb_008", "kb_013", "kb_014"]}
+{"id": "practice-039", "query": "هدية العيد ممكن تتغلف؟", "variety": "egy", "gold": []}
+{"id": "practice-040", "query": "المندوب بيحاول كام مرة قبل ما يرجع الشحنة؟", "variety": "egy", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-041", "query": "البامبرز لو اتفتح يرجع؟", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-042", "query": "بيانات الفيزا بتاعتي في أمان عندكم؟", "variety": "egy", "gold": ["kb_013", "kb_014", "kb_023", "kb_024"]}
+{"id": "practice-043", "query": "مين بيشوف رقم تليفوني، البياع ولا المندوب؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-044", "query": "هو موظفينكم ممكن يطلبوا مني الباسورد؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-045", "query": "قولي خطوات الإرجاع بالترتيب", "variety": "egy", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-046", "query": "إيه التعليمات بتاعة الدفع في المنفذ؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-047", "query": "هات كل طرق الدفع اللي عندكم", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-048", "query": "إيه قواعد استخدام القسيمة؟", "variety": "egy", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-049", "query": "إيه الورق المطلوب عشان أفتح محل عندكم؟", "variety": "egy", "gold": []}
+{"id": "practice-050", "query": "البياع بيدفع اشتراك كل شهر؟", "variety": "egy", "gold": []}
+{"id": "practice-051", "query": "لو قفلت حسابي بياناتي بتروح فين؟", "variety": "egy", "gold": []}
+{"id": "practice-052", "query": "قبول البياع الجديد بياخد قد إيه؟", "variety": "egy", "gold": []}
+{"id": "practice-053", "query": "البياعين بياخدوا فلوسهم إمتى؟", "variety": "egy", "gold": []}
+{"id": "practice-054", "query": "إيه الحاجات الممنوع تتباع عندكم؟", "variety": "egy", "gold": []}
+{"id": "practice-055", "query": "بعمل شنط هاند ميد، ينفع أبيعها عندكم؟", "variety": "egy", "gold": []}
+{"id": "practice-056", "query": "إزاي أوقف رسايل العروض؟", "variety": "egy", "gold": []}
+{"id": "practice-057", "query": "ينفع أوقف الأوردر قبل ما يتشحن؟", "variety": "egy", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-058", "query": "btwaslo youm el gom3a wala la2?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-059", "query": "el tawseel le aswan beya5od ad eh?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-060", "query": "el mandoob byeegy emta fel 3ada?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-061", "query": "law ana mesh fel beit lama el mandoob yeegy hay7sal eh?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-062", "query": "ya3ni eh order approved?", "variety": "arabizi", "gold": ["kb_003", "kb_004"]}
+{"id": "practice-063", "query": "law el order et2a5ar bt3awadony?", "variety": "arabizi", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-064", "query": "law el sho7na da3et 7a2y feen?", "variety": "arabizi", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-065", "query": "el elgha2 b floos?", "variety": "arabizi", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-066", "query": "momken alghy 7aga wa7da bas mel order?", "variety": "arabizi", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-067", "query": "ezay araga3 montag?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-068", "query": "momken araga3 perfume maftoo7?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-069", "query": "el 7aga weslet maksoora, meen yedfa3 el shipping?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-070", "query": "el floos bterga3 3al visa ba3d kam yom?", "variety": "arabizi", "gold": ["kb_011", "kb_012"]}
+{"id": "practice-071", "query": "ba5od masareef el sha7n law raga3t el montag?", "variety": "arabizi", "gold": ["kb_011", "kb_012", "kb_009", "kb_010"]}
+{"id": "practice-072", "query": "bte2belo anhy kroot?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-073", "query": "momken adfa3 cash lel mandoob?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-074", "query": "el voucher beyentehy emta?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-075", "query": "a2sat le7ad kam shahr?", "variety": "arabizi", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-076", "query": "el ta2seet 3ala sana feeh fawayed?", "variety": "arabizi", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-077", "query": "yenfa3 a2asat bel debit card?", "variety": "arabizi", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-078", "query": "fe sha7n magany?", "variety": "arabizi", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-079", "query": "ezay akteb review?", "variety": "arabizi", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-080", "query": "leh el 7agat btewsal kol wa7da fe youm?", "variety": "arabizi", "gold": ["kb_021", "kb_022", "kb_001", "kb_002"]}
+{"id": "practice-081", "query": "aballagh feen 3an resalet nasb?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-082", "query": "3ayza aghayar 3enwan el tawseel ba3d ma talabt, yenfa3?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-083", "query": "fe ra2am telephone akalemko 3aleh?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-084", "query": "el 3eed bey2akhar el delivery?", "variety": "arabizi", "gold": ["kb_025", "kb_026"]}
+{"id": "practice-085", "query": "el mobile 3aleh daman?", "variety": "arabizi", "gold": []}
+{"id": "practice-086", "query": "3ayez abee3 3andoko, a3mel eh?", "variety": "arabizi", "gold": []}
+{"id": "practice-087", "query": "el mandoob beygarrab kam marra?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-088", "query": "el refund law dafe3 fel manfaz byerga3 ezay?", "variety": "arabizi", "gold": ["kb_011", "kb_012"]}
+{"id": "practice-089", "query": "syaset el erga3 eh?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-090", "query": "bayanat el visa beta3ty fe aman 3andoko?", "variety": "arabizi", "gold": ["kb_013", "kb_014", "kb_023", "kb_024"]}
+{"id": "practice-091", "query": "meen beyshoof ra2am telephony, el baye3 wala el mandoob?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-092", "query": "howa mowazafeenko momken yetlobo meny el password?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-093", "query": "olly 5atawat el erga3 bel tarteeb", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-094", "query": "eh ta3limat el daf3 fel manfaz?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-095", "query": "hat kol toro2 el daf3 elly 3andoko", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-096", "query": "eh el wara2 el matloob 3ashan afta7 ma7al 3andoko?", "variety": "arabizi", "gold": []}
+{"id": "practice-097", "query": "el baye3 beyedfa3 eshterak kol shahr?", "variety": "arabizi", "gold": []}
+{"id": "practice-098", "query": "law 2afalt 7esaby bayanaty betroo7 feen?", "variety": "arabizi", "gold": []}
+{"id": "practice-099", "query": "law mafeesh 7ad estalem el sho7na betroo7 feen?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-100", "query": "betwasalo le7ad el sa3a kam belleil?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-101", "query": "el montag tele3 mesh zay el soora, araga3o?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-102", "query": "el hedom law tel3et kebeera terga3?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-103", "query": "kam youm el mohla beta3et el mortaga3?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-104", "query": "el mortaga3 3aleh masareef?", "variety": "arabizi", "gold": ["kb_009", "kb_010", "kb_011", "kb_012"]}
+{"id": "practice-105", "query": "el voucher yenfa3 ma3 el visa fe nafs el order?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-106", "query": "el floos beterga3 3ala nafs el card?", "variety": "arabizi", "gold": ["kb_011", "kb_012"]}
+{"id": "practice-107", "query": "fe 5osoomat fel black friday?", "variety": "arabizi", "gold": []}
+{"id": "practice-108", "query": "el montagat asleya wala ta2leed?", "variety": "arabizi", "gold": []}
+{"id": "practice-109", "query": "eh el far2 ben canceled w unavailable?", "variety": "arabizi", "gold": ["kb_003", "kb_004", "kb_007", "kb_008"]}
+{"id": "practice-110", "query": "yenfa3 azawed 7aga 3al order ba3d ma akedto?", "variety": "arabizi", "gold": []}
+{"id": "practice-111", "query": "ashtery menko men gheir account yenfa3?", "variety": "arabizi", "gold": []}
+{"id": "practice-112", "query": "2obool el baye3 el gedeed beya5od ad eh?", "variety": "arabizi", "gold": []}
+{"id": "practice-113", "query": "eh el 7agat el mamnoo3 tetba3 3andoko?", "variety": "arabizi", "gold": []}
+{"id": "practice-114", "query": "ba3mel shonat handmade, yenfa3 abee3ha 3andoko?", "variety": "arabizi", "gold": []}
+{"id": "practice-115", "query": "ezay awa2af rasayel el 3orood?", "variety": "arabizi", "gold": []}
+{"id": "practice-116", "query": "law 7ad ba3atly link w 2al eno menko a3mel eh?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-117", "query": "الـ return policy عندكم إيه؟", "variety": "mixed", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-118", "query": "فيه free shipping على أي حاجة؟", "variety": "mixed", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-119", "query": "الـ voucher بيـ expire امتى؟", "variety": "mixed", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-120", "query": "هل الـ debit card ينفع في الـ installments؟", "variety": "mixed", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-121", "query": "يعني إيه status الـ processing؟", "variety": "mixed", "gold": ["kb_003", "kb_004"]}
+{"id": "practice-122", "query": "What if المندوب جه وأنا مش موجود؟", "variety": "mixed", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-123", "query": "لو الـ package ضاع هاخد full refund؟", "variety": "mixed", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-124", "query": "Can I return حاجة اتفتحت؟", "variety": "mixed", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-125", "query": "الـ customer service بيفتح الساعة كام؟", "variety": "mixed", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-126", "query": "How long does التوصيل للصعيد take?", "variety": "mixed", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-127", "query": "الـ shipping fee بترجع مع الـ refund؟", "variety": "mixed", "gold": ["kb_011", "kb_012", "kb_009", "kb_010"]}
+{"id": "practice-128", "query": "عندكم warranty على الأجهزة؟", "variety": "mixed", "gold": []}
+{"id": "practice-129", "query": "فيه late delivery compensation ولا لأ؟", "variety": "mixed", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-130", "query": "الـ seller طلب مني أحول على Instapay، ده safe؟", "variety": "mixed", "gold": ["kb_021", "kb_022"]}
+{"id": "practice-131", "query": "إزاي أعمل edit للـ review؟", "variety": "mixed", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-132", "query": "الـ cash on delivery متاح في إسكندرية؟", "variety": "mixed", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-133", "query": "لو مش عاجبني الـ product أرجعه إزاي؟", "variety": "mixed", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-134", "query": "الـ delivery بيتأخر في الـ Eid؟", "variety": "mixed", "gold": ["kb_025", "kb_026"]}
+{"id": "practice-135", "query": "مين بيشوف الـ phone number بتاعي؟", "variety": "mixed", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-136", "query": "هات كل الـ payment methods اللي عندكم", "variety": "mixed", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-137", "query": "إيه الـ documents المطلوبة عشان أبقى seller؟", "variety": "mixed", "gold": []}
+{"id": "practice-138", "query": "إيه الـ steps بتاعة الـ return؟", "variety": "mixed", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-139", "query": "الـ seller بيستلم فلوسه إمتى؟", "variety": "mixed", "gold": []}
+{"id": "practice-140", "query": "إيه الـ products الممنوعة عندكم؟", "variety": "mixed", "gold": []}
+{"id": "practice-141", "query": "إزاي أوقف الـ offers اللي بتيجي SMS؟", "variety": "mixed", "gold": []}
+{"id": "practice-142", "query": "ينفع حد تاني يستلم مكاني؟", "variety": "egy", "gold": []}
+{"id": "practice-143", "query": "الشحنة لو تاهت بتعملوا إيه؟", "variety": "egy", "gold": ["kb_005", "kb_006"]}
+{"id": "practice-144", "query": "فلوس المرتجع بتنزل على الكارت إمتى؟", "variety": "egy", "gold": ["kb_011", "kb_012"]}
+{"id": "practice-145", "query": "هو أنا لو رجعت الحاجة باخد مصاريف الشحن كمان؟", "variety": "egy", "gold": ["kb_011", "kb_012", "kb_009", "kb_010"]}
+{"id": "practice-146", "query": "لو رجعت المنتج الأقساط بتقف؟", "variety": "egy", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-147", "query": "فيه شحن ببلاش؟", "variety": "egy", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-148", "query": "البياعين اللي تقييمهم وحش بتعملوا معاهم إيه؟", "variety": "egy", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-149", "query": "جالي رسالة فيها لينك غريب باسمكم، أبلغ فين؟", "variety": "egy", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-150", "query": "عندكم فرع أروح أستلم منه؟", "variety": "egy", "gold": []}
+{"id": "practice-151", "query": "السنة اللي فاتت كان الإرجاع كام يوم؟", "variety": "egy", "gold": ["kb_027", "kb_028"]}
+{"id": "practice-152", "query": "إمتى أقدر أقول إن الأوردر كده اتأخر رسمي؟", "variety": "egy", "gold": ["kb_005", "kb_006", "kb_001", "kb_002"]}
+{"id": "practice-153", "query": "eh el far2 ben processing w shipped?", "variety": "arabizi", "gold": ["kb_003", "kb_004"]}
+{"id": "practice-154", "query": "ghayart ra2yy ba3d ma et sha7an, a3mel eh?", "variety": "arabizi", "gold": ["kb_009", "kb_010", "kb_007", "kb_008"]}
+{"id": "practice-155", "query": "lazem el 3elba el asleya 3ashan araga3?", "variety": "arabizi", "gold": ["kb_009", "kb_010"]}
+{"id": "practice-156", "query": "fe cash on delivery 3andoko?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-157", "query": "el sha7n ghaly leh?", "variety": "arabizi", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-158", "query": "bte7sebo el shipping ezay?", "variety": "arabizi", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-159", "query": "momken a3adel el review beta3y?", "variety": "arabizi", "gold": ["kb_019", "kb_020"]}
+{"id": "practice-160", "query": "7ad kalemny w 3ayez el OTP, da menko?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-161", "query": "el support shaghal men emta le emta?", "variety": "arabizi", "gold": ["kb_023", "kb_024"]}
+{"id": "practice-162", "query": "btesh7eno bara masr?", "variety": "arabizi", "gold": []}
+{"id": "practice-163", "query": "law madafa3tesh el code fel ma3ad hay7sal eh?", "variety": "arabizi", "gold": ["kb_013", "kb_014", "kb_007", "kb_008"]}
+{"id": "practice-164", "query": "momken 7ad tany yestelem badaly?", "variety": "arabizi", "gold": []}
+{"id": "practice-165", "query": "3andoko far3 astelem menno?", "variety": "arabizi", "gold": []}
+{"id": "practice-166", "query": "law raga3t el order el a2sat beto2af?", "variety": "arabizi", "gold": ["kb_015", "kb_016"]}
+{"id": "practice-167", "query": "eh shoroot est5dam el voucher?", "variety": "arabizi", "gold": ["kb_013", "kb_014"]}
+{"id": "practice-168", "query": "el tawseel lel mansoura kam youm?", "variety": "arabizi", "gold": ["kb_001", "kb_002"]}
+{"id": "practice-169", "query": "el sha7n byeb2a b balash men awel kam?", "variety": "arabizi", "gold": ["kb_017", "kb_018"]}
+{"id": "practice-170", "query": "el baye3een beye2bado emta?", "variety": "arabizi", "gold": []}
+{"id": "practice-171", "query": "yenfa3 awa2af el order abl ma yetshe7en?", "variety": "arabizi", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-172", "query": "ممكن أعمل cancel لـ item واحد بس؟", "variety": "mixed", "gold": ["kb_007", "kb_008"]}
+{"id": "practice-173", "query": "الـ card details بتاعتي safe عندكم؟", "variety": "mixed", "gold": ["kb_013", "kb_014", "kb_023", "kb_024"]}
+{"id": "practice-174", "query": "إيه الـ rules بتاعة الـ vouchers؟", "variety": "mixed", "gold": ["kb_013", "kb_014"]}

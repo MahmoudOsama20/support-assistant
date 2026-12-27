@@ -1,4 +1,4 @@
-"""Hybrid retrieval: BM25 + dense -> Reciprocal Rank Fusion -> optional cross-encoder rerank."""
+"""Hybrid retrieval: optional query rewrite -> BM25 + dense -> Reciprocal Rank Fusion -> optional cross-encoder rerank."""
 from __future__ import annotations
 
 import time
@@ -44,13 +44,16 @@ class RetrievalResult:
     reranked: list[Hit] | None  # None when no reranker (ablation arm)
     final: list[Hit]            # what the answer step sees
     timings_ms: dict[str, float]
+    search_query: str = ""      # what was searched for: the query after the rewrite step
 
 
 class HybridRetriever:
     def __init__(self, bm25: Searcher, dense: Searcher, reranker: Reranker | None = None, *,
-                 fetch_k: int = 20, rerank_top: int = 20) -> None:
+                 fetch_k: int = 20, rerank_top: int = 20,
+                 rewrite: Callable[[str], str] | None = None) -> None:
         self.bm25, self.dense, self.reranker = bm25, dense, reranker
         self.fetch_k, self.rerank_top = fetch_k, rerank_top
+        self.rewrite = rewrite
 
     def retrieve(self, query: str, final_k: int = 4) -> RetrievalResult:
         timings: dict[str, float] = {}
@@ -61,12 +64,14 @@ class HybridRetriever:
             timings[stage] = (time.perf_counter() - start) * 1000
             return out
 
-        bm25_hits = run("bm25", lambda: self.bm25.search(query, self.fetch_k))
-        dense_hits = run("dense", lambda: self.dense.search(query, self.fetch_k))
+        rewrite = self.rewrite
+        searched = query if rewrite is None else run("rewrite", lambda: rewrite(query))
+        bm25_hits = run("bm25", lambda: self.bm25.search(searched, self.fetch_k))
+        dense_hits = run("dense", lambda: self.dense.search(searched, self.fetch_k))
         fused = run("fuse", lambda: rrf_fuse([bm25_hits, dense_hits], top=self.fetch_k))
         reranked = None
         reranker = self.reranker
         if reranker is not None:
-            reranked = run("rerank", lambda: reranker.rerank(query, fused[:self.rerank_top], final_k))
+            reranked = run("rerank", lambda: reranker.rerank(searched, fused[:self.rerank_top], final_k))
         final = reranked if reranked is not None else fused[:final_k]
-        return RetrievalResult(query, bm25_hits, dense_hits, fused, reranked, final, timings)
+        return RetrievalResult(query, bm25_hits, dense_hits, fused, reranked, final, timings, searched)

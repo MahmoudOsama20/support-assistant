@@ -34,6 +34,7 @@ class Domain:
     sql_schema: SqlSchema
     reference_date: date
     kb_doc_count: int
+    rewrite_queries: bool = False  # Egyptian and Arabizi -> Standard Arabic before the search (rag.dialect)
     router: str = "v1"        # default router; v2 (package routing) knows only the shop
     warmup_query: str = "what's the weather like in Cairo"  # refused by both routers: no LLM call
 
@@ -51,6 +52,7 @@ DOMAINS: dict[str, Domain] = {
         sql_schema=SHOP_SCHEMA,
         reference_date=SHOP_REFERENCE_DATE,
         kb_doc_count=28,
+        rewrite_queries=True,
         router="v2",          # since it passed docs/report/phase2_ship_rule.md
     ),
     "wallet": Domain(

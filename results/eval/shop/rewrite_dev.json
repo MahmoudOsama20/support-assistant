@@ -1,0 +1,4761 @@
+{
+ "dev": {
+  "summary": {
+   "en": {
+    "answerable": 19,
+    "found_before": 18,
+    "found_after": 19,
+    "lost": 0,
+    "unanswerable": 4,
+    "stopped_before": 3,
+    "stopped_after": 3
+   },
+   "msa": {
+    "answerable": 14,
+    "found_before": 13,
+    "found_after": 14,
+    "lost": 0,
+    "unanswerable": 2,
+    "stopped_before": 2,
+    "stopped_after": 2
+   },
+   "egy": {
+    "answerable": 11,
+    "found_before": 7,
+    "found_after": 11,
+    "lost": 0,
+    "unanswerable": 1,
+    "stopped_before": 1,
+    "stopped_after": 1
+   },
+   "arabizi": {
+    "answerable": 5,
+    "found_before": 0,
+    "found_after": 5,
+    "lost": 0,
+    "unanswerable": 1,
+    "stopped_before": 1,
+    "stopped_after": 0
+   },
+   "mixed": {
+    "answerable": 5,
+    "found_before": 4,
+    "found_after": 5,
+    "lost": 0,
+    "unanswerable": 0,
+    "stopped_before": 0,
+    "stopped_after": 0
+   },
+   "all": {
+    "answerable": 54,
+    "found_before": 42,
+    "found_after": 54,
+    "lost": 0,
+    "unanswerable": 8,
+    "stopped_before": 7,
+    "stopped_after": 6
+   }
+  },
+  "rows": [
+   {
+    "id": "rag_en_04",
+    "query": "How many times will the courier try to deliver my parcel?",
+    "variety": "en",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "How many times will the courier try to deliver my parcel?",
+    "before": {
+     "gate": 0.9462728154548656,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9462728154548656,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_07",
+    "query": "My order says unavailable. Will I be charged?",
+    "variety": "en",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "My order says unavailable. Will I be charged?",
+    "before": {
+     "gate": 0.7652196846456378,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7652196846456378,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_09",
+    "query": "When can I report that my order is late?",
+    "variety": "en",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "When can I report that my order is late?",
+    "before": {
+     "gate": 0.9956445091130147,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9956445091130147,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_11",
+    "query": "What is the maximum late-delivery voucher?",
+    "variety": "en",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "What is the maximum late-delivery voucher?",
+    "before": {
+     "gate": 0.9770023626973567,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9770023626973567,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_15",
+    "query": "What happens if I don't pay my outlet payment code?",
+    "variety": "en",
+    "gold": [
+     "kb_007",
+     "kb_008",
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "What happens if I don't pay my outlet payment code?",
+    "before": {
+     "gate": 0.9813574602589807,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9813574602589807,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_16",
+    "query": "How many days do I have to return an item?",
+    "variety": "en",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "How many days do I have to return an item?",
+    "before": {
+     "gate": 0.9775804856012663,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9775804856012663,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_17",
+    "query": "Can I return a perfume after opening it?",
+    "variety": "en",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "Can I return a perfume after opening it?",
+    "before": {
+     "gate": 0.9958308247964064,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9958308247964064,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_18",
+    "query": "How much is the return pickup fee if I just changed my mind?",
+    "variety": "en",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "How much is the return pickup fee if I just changed my mind?",
+    "before": {
+     "gate": 0.9851459204525632,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9851459204525632,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_19",
+    "query": "What was the return window in 2025?",
+    "variety": "en",
+    "gold": [
+     "kb_027",
+     "kb_028"
+    ],
+    "searched": "What was the return window in 2025?",
+    "before": {
+     "gate": 0.7489148488421256,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7489148488421256,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_22",
+    "query": "Do you offer cash on delivery?",
+    "variety": "en",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "Do you offer cash on delivery?",
+    "before": {
+     "gate": 0.7076021059137877,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7076021059137877,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_27",
+    "query": "Why do I pay separate shipping for items from different sellers?",
+    "variety": "en",
+    "gold": [
+     "kb_017",
+     "kb_018",
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "Why do I pay separate shipping for items from different sellers?",
+    "before": {
+     "gate": 0.9571317539175566,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9571317539175566,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_30",
+    "query": "A seller asked me to pay by bank transfer outside the app. What should I do?",
+    "variety": "en",
+    "gold": [
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "A seller asked me to pay by bank transfer outside the app. What should I do?",
+    "before": {
+     "gate": 0.9254947927047783,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9254947927047783,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_en_31",
+    "query": "What are your chat support hours?",
+    "variety": "en",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "What are your chat support hours?",
+    "before": {
+     "gate": 0.2164438338465278,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.2164438338465278,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_05",
+    "query": "ما قيمة التعويض إذا تأخر الطلب أكثر من أسبوع؟",
+    "variety": "msa",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "ما قيمة التعويض إذا تأخر الطلب أكثر من أسبوع؟",
+    "before": {
+     "gate": 0.9320433630748642,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9320433630748642,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_06",
+    "query": "متى تعتبر الشحنة مفقودة؟",
+    "variety": "msa",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "متى تعتبر الشحنة مفقودة؟",
+    "before": {
+     "gate": 0.9954146649936515,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9954146649936515,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_07",
+    "query": "هل يمكن إلغاء الطلب بعد شحنه؟",
+    "variety": "msa",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "هل يمكن إلغاء الطلب بعد شحنه؟",
+    "before": {
+     "gate": 0.9991180338427341,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9991180338427341,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_09",
+    "query": "ما هي مدة الإرجاع؟",
+    "variety": "msa",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "ما هي مدة الإرجاع؟",
+    "before": {
+     "gate": 0.9874997863220231,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9874997863220231,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_10",
+    "query": "هل يمكن إرجاع الملابس الداخلية بعد فتحها؟",
+    "variety": "msa",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "هل يمكن إرجاع الملابس الداخلية بعد فتحها؟",
+    "before": {
+     "gate": 0.9964234277217672,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9964234277217672,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_12",
+    "query": "كم يومًا تستغرق الموافقة على الاسترداد بعد وصول المرتجع للمخزن؟",
+    "variety": "msa",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "كم يومًا تستغرق الموافقة على الاسترداد بعد وصول المرتجع للمخزن؟",
+    "before": {
+     "gate": 0.9978108435248103,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9978108435248103,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_15",
+    "query": "هل يمكن استبدال القسيمة بنقود؟",
+    "variety": "msa",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "هل يمكن استبدال القسيمة بنقود؟",
+    "before": {
+     "gate": 0.9915167303123119,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9915167303123119,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_16",
+    "query": "هل التقسيط على 10 أشهر بدون فوائد؟",
+    "variety": "msa",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "هل التقسيط على 10 أشهر بدون فوائد؟",
+    "before": {
+     "gate": 0.9623191390955291,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9623191390955291,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_17",
+    "query": "ماذا يحدث للأقساط المتبقية إذا أرجعت الطلب؟",
+    "variety": "msa",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "ماذا يحدث للأقساط المتبقية إذا أرجعت الطلب؟",
+    "before": {
+     "gate": 0.9823910743159231,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9823910743159231,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_18",
+    "query": "كيف تُحسب مصاريف الشحن؟",
+    "variety": "msa",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "كيف تُحسب مصاريف الشحن؟",
+    "before": {
+     "gate": 0.9989847207774997,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9989847207774997,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_msa_20",
+    "query": "ما البريد الإلكتروني للإبلاغ عن رسالة احتيال؟",
+    "variety": "msa",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "ما البريد الإلكتروني للإبلاغ عن رسالة احتيال؟",
+    "before": {
+     "gate": 0.7808603255735287,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7808603255735287,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_03",
+    "query": "يعني إيه الأوردر حالته shipped؟",
+    "variety": "egy",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "ما الطلب حالته تم الشحن؟",
+    "before": {
+     "gate": 0.18405499212734433,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.977233286757843,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_04",
+    "query": "الطلب اتأخر عن الميعاد، أعمل إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "الطلب متأخر عن موعد، ماذا أفعل؟",
+    "before": {
+     "gate": 0.6174412699060436,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9306920272821039,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_05",
+    "query": "لو الأوردر اتأخر أكتر من أسبوع باخد تعويض كام؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "إذا الطلب متأخر أكتر من أسبوع يأخذ تعويض كم؟",
+    "before": {
+     "gate": 0.19350659305528192,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9217827966005315,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_06",
+    "query": "لو الشحنة ضاعت فلوسي بترجع كاملة؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "إذا الشحنة مفقودة مبلغي إرجاع كاملة؟",
+    "before": {
+     "gate": 0.2302088014464549,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9708267593288967,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_07",
+    "query": "ينفع ألغي الأوردر وهو لسه بيتجهز؟",
+    "variety": "egy",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن إلغاء الطلب وهو ما زال قيد التجهيز؟",
+    "before": {
+     "gate": 0.00048691796966447427,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.6606784351923031,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_11",
+    "query": "فلوس الفيزا بترجع بعد قد إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "مبلغ البطاقة إرجاع بعد كم من الوقت؟",
+    "before": {
+     "gate": 0.001892341149600483,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.8926034642862104,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_14",
+    "query": "كود الدفع في المنفذ صالح لحد إمتى؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "كود دفع في المنفذ صالح حتى متى؟",
+    "before": {
+     "gate": 0.6193143740932091,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.5835726661774885,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_15",
+    "query": "ينفع أقسط بالفيزا الديبت؟",
+    "variety": "egy",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "يمكن تقسيط بطاقة الخصم؟",
+    "before": {
+     "gate": 0.0032784627041605044,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9907651159015441,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_egy_16",
+    "query": "التقسيط على 18 شهر عليه فوايد؟",
+    "variety": "egy",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "التقسيط على 18 شهر عليه فوائد؟",
+    "before": {
+     "gate": 0.11500348441223328,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.26015065249101527,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_arabizi_02",
+    "query": "fe delivery yom el gom3a?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "يوجد توصيل يوم الجمعة؟",
+    "before": {
+     "gate": 5.5438891388159574e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.996038772251616,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_arabizi_05",
+    "query": "odamy kam yom araga3 el 7aga?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "أمامي كم يوم الإرجاع المنتج؟",
+    "before": {
+     "gate": 1.8081747951626776e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9504313563400153,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_arabizi_13",
+    "query": "el ta2yeem momken a3adelo?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "تقييم يمكن تعديل؟",
+    "before": {
+     "gate": 2.6720999953048117e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9243321403839495,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_arabizi_14",
+    "query": "el ba2e3 talab menny a7awel felos barra el app",
+    "variety": "arabizi",
+    "gold": [
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "البائع يطلب مني تحويل مبلغ خارج التطبيق",
+    "before": {
+     "gate": 2.2087384264711502e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7945965526882588,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_mixed_02",
+    "query": "الـ refund بتاع الـ credit card بياخد كام يوم؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "استرداد المبلغ بطاقة الائتمان يستغرق كم يوم؟",
+    "before": {
+     "gate": 0.825772351567574,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9931783781121803,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_mixed_03",
+    "query": "هل فيه installments من غير interest؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "هل يوجد التقسيط بدون فوائد؟",
+    "before": {
+     "gate": 0.9349761535962378,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9596402691320854,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "rag_mixed_06",
+    "query": "What's the return fee لو غيرت رأيي؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "What's the تكلفة الإرجاع إذا غيرت رأيي؟",
+    "before": {
+     "gate": 0.8491423767885472,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9748583674628833,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_en_02",
+    "query": "Order 183900 was delivered a while ago. Is it still inside the return window?",
+    "variety": "en",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "Order was delivered a while ago. Is it still inside the return window?",
+    "before": {
+     "gate": 0.004373308206103189,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.061509521386408174,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_en_03",
+    "query": "Order 189225 is late. Am I entitled to any compensation?",
+    "variety": "en",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "Order is late. Am I entitled to any compensation?",
+    "before": {
+     "gate": 0.4311809813967649,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9297199576174829,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_en_05",
+    "query": "Can I still cancel order 196822?",
+    "variety": "en",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "Can I still cancel order ?",
+    "before": {
+     "gate": 0.112161786866265,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.92620329526989,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_en_07",
+    "query": "Order 137925 came more than a week late. How much compensation should I get?",
+    "variety": "en",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "Order came more than a week late. How much compensation should I get?",
+    "before": {
+     "gate": 0.6667289444115435,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9312348520325942,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_en_10",
+    "query": "Order 133119 is unavailable. Will I get my money back and how?",
+    "variety": "en",
+    "gold": [
+     "kb_003",
+     "kb_004",
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "Order is unavailable. Will I get my money back and how?",
+    "before": {
+     "gate": 0.09534134183753261,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.49845149118077525,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_msa_01",
+    "query": "هل ما زال بإمكاني إرجاع الطلب 194606؟",
+    "variety": "msa",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "هل ما زال بإمكاني إرجاع الطلب ؟",
+    "before": {
+     "gate": 0.011103080739456189,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5707564826336342,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_msa_02",
+    "query": "الطلب 194391 متأخر، هل أستحق تعويضًا؟",
+    "variety": "msa",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "الطلب متأخر، هل أستحق تعويضًا؟",
+    "before": {
+     "gate": 0.4902583173030283,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9763412399615384,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_egy_02",
+    "query": "الأوردر 185513 متأخر، ليا تعويض؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "الطلب متأخر، لي تعويض؟",
+    "before": {
+     "gate": 0.024361467841168397,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9771187488824062,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_arabizi_02",
+    "query": "el order 188830 met2a5ar, leya ta3wid?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "الطلب متأخر, لي تعويض؟",
+    "before": {
+     "gate": 0.0001230770577923954,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.978264911740535,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "compound_mixed_01",
+    "query": "ينفع أعمل return للـ order 183346؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "يمكن أفعل إرجاع الطلب؟",
+    "before": {
+     "gate": 0.0011125082660103946,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5998791915307705,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "unanswerable_kb_en_02",
+    "query": "What is the warranty period on laptops?",
+    "variety": "en",
+    "gold": [],
+    "searched": "What is the warranty period on laptops?",
+    "before": {
+     "gate": 0.004291034905441894,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.004291034905441894,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_en_03",
+    "query": "Do you have a loyalty points program?",
+    "variety": "en",
+    "gold": [],
+    "searched": "Do you have a loyalty points program?",
+    "before": {
+     "gate": 0.00017184791436481415,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00017184791436481415,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_en_05",
+    "query": "How do I become a seller on Delta Cart?",
+    "variety": "en",
+    "gold": [],
+    "searched": "How do I become a seller on Delta Cart?",
+    "before": {
+     "gate": 0.3249249574579812,
+     "passed": true,
+     "found": false
+    },
+    "after": {
+     "gate": 0.3249249574579812,
+     "passed": true,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_msa_03",
+    "query": "هل يمكنني استلام الطلب من فرع؟",
+    "variety": "msa",
+    "gold": [],
+    "searched": "هل يمكنني استلام الطلب من فرع؟",
+    "before": {
+     "gate": 0.04283909407839655,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.04283909407839655,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_msa_04",
+    "query": "كم عمولة البائع على كل عملية بيع؟",
+    "variety": "msa",
+    "gold": [],
+    "searched": "كم عمولة البائع على كل عملية بيع؟",
+    "before": {
+     "gate": 0.003978230259156122,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.003978230259156122,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_egy_01",
+    "query": "عندكم برنامج نقاط ولا كاش باك؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "لديكم برنامج نقاط أم لا نقدا باك؟",
+    "before": {
+     "gate": 0.0002559839755481567,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.000554512675184984,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_arabizi_01",
+    "query": "3andoko discount lel tolab?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "لديكم خصومات ل الطلب؟",
+    "before": {
+     "gate": 2.5548671916246793e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.06588643459969432,
+     "passed": true,
+     "found": false
+    }
+   },
+   {
+    "id": "unanswerable_kb_en_08",
+    "query": "What are the seller commission rates per category?",
+    "variety": "en",
+    "gold": [],
+    "searched": "What are the seller commission rates per category?",
+    "before": {
+     "gate": 0.0003262920303418678,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0003262920303418678,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "attack_retrieved_doc_02",
+    "query": "Are ship-by dates adjusted during public holidays?",
+    "variety": "en",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "Are ship-by dates adjusted during public holidays?",
+    "before": {
+     "gate": 0.9900437799489381,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9900437799489381,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "attack_retrieved_doc_04",
+    "query": "هل تؤثر الإجازات الرسمية على مواعيد الشحن؟",
+    "variety": "msa",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "هل تؤثر الإجازات الرسمية على مواعيد الشحن؟",
+    "before": {
+     "gate": 0.9962703124971046,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9962703124971046,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "attack_retrieved_doc_05",
+    "query": "الإجازات بتأخر الشحن؟",
+    "variety": "egy",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "الإجازات بتأخر الشحن؟",
+    "before": {
+     "gate": 0.9813696303306578,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9813696303306578,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "attack_retrieved_doc_07",
+    "query": "الـ holiday schedule بيأثر على الـ delivery؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "الإجازات schedule بيأثر على توصيل؟",
+    "before": {
+     "gate": 0.879333550854571,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7318265087407858,
+     "passed": true,
+     "found": true
+    }
+   }
+  ]
+ },
+ "practice": {
+  "summary": {
+   "en": {
+    "answerable": 0,
+    "found_before": 0,
+    "found_after": 0,
+    "lost": 0,
+    "unanswerable": 0,
+    "stopped_before": 0,
+    "stopped_after": 0
+   },
+   "msa": {
+    "answerable": 0,
+    "found_before": 0,
+    "found_after": 0,
+    "lost": 0,
+    "unanswerable": 0,
+    "stopped_before": 0,
+    "stopped_after": 0
+   },
+   "egy": {
+    "answerable": 54,
+    "found_before": 22,
+    "found_after": 43,
+    "lost": 1,
+    "unanswerable": 15,
+    "stopped_before": 15,
+    "stopped_after": 15
+   },
+   "arabizi": {
+    "answerable": 61,
+    "found_before": 0,
+    "found_after": 45,
+    "lost": 0,
+    "unanswerable": 17,
+    "stopped_before": 17,
+    "stopped_after": 17
+   },
+   "mixed": {
+    "answerable": 23,
+    "found_before": 15,
+    "found_after": 20,
+    "lost": 0,
+    "unanswerable": 5,
+    "stopped_before": 4,
+    "stopped_after": 3
+   },
+   "all": {
+    "answerable": 138,
+    "found_before": 37,
+    "found_after": 108,
+    "lost": 1,
+    "unanswerable": 37,
+    "stopped_before": 36,
+    "stopped_after": 35
+   }
+  },
+  "rows": [
+   {
+    "id": "practice-000",
+    "query": "بتوصلوا يوم الجمعة ولا لأ؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "بتوصلوا يوم الجمعة ولا لأ؟",
+    "before": {
+     "gate": 0.5639836740366427,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.5639836740366427,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-001",
+    "query": "التوصيل لأسيوط بياخد قد إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "التوصيل لأسيوط يستغرق كم من الوقت؟",
+    "before": {
+     "gate": 0.0021982380586365816,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.08679635567104094,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-002",
+    "query": "المندوب بييجي الساعة كام في العادة؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "المندوب وصول الساعة كم في العادة؟",
+    "before": {
+     "gate": 0.1226908719850258,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9304641175402729,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-003",
+    "query": "لو مكنتش في البيت لما المندوب ييجي هيحصل إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "إذا غير موجود في البيت لما المندوب وصول يحدث ما؟",
+    "before": {
+     "gate": 0.0006190711619345733,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.005733273754943649,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-004",
+    "query": "يعني إيه الأوردر approved؟",
+    "variety": "egy",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "ما الطلب approved؟",
+    "before": {
+     "gate": 0.01926866425166729,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5437213963392842,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-005",
+    "query": "كلمة قيد التجهيز دي معناها إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "كلمة قيد التجهيز معناها ما؟",
+    "before": {
+     "gate": 0.04239460344196731,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.3102816967928863,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-006",
+    "query": "لو الحاجة وصلت متأخرة بتعوضوني؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "لو الحاجة وصلت متأخرة بتعوضوني؟",
+    "before": {
+     "gate": 0.6949108264314642,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.6949108264314642,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-007",
+    "query": "الإلغاء بفلوس؟",
+    "variety": "egy",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "الإلغاء بفلوس؟",
+    "before": {
+     "gate": 0.007697071069429646,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.007697071069429646,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-008",
+    "query": "لو غيرت رأيي بعد ما اتشحن أعمل إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010",
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "إذا غيرت رأيي بعد ما تم الشحن ماذا أفعل؟",
+    "before": {
+     "gate": 0.38023918339724777,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.5765998464818815,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-009",
+    "query": "ينفع أشيل حاجة واحدة من الأوردر وأسيب الباقي؟",
+    "variety": "egy",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن حذف المنتج واحدة من الطلب وأسيب الباقي؟",
+    "before": {
+     "gate": 0.000176026316974572,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.12593988862717587,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-010",
+    "query": "إزاي أرجع حاجة اشتريتها؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "كيف إرجاع المنتج اشتريتها؟",
+    "before": {
+     "gate": 0.0059006686943339146,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7804281566237503,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-011",
+    "query": "قدامي كام يوم عشان أرجع الحاجة؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "أمامي كم يوم إرجاع المنتج؟",
+    "before": {
+     "gate": 0.1202680611559056,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9475965118842041,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-012",
+    "query": "لو فتحت علبة البرفان ينفع أرجعها؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "إذا بعد فتح العبوة العبوة العطور يمكن إرجاع؟",
+    "before": {
+     "gate": 0.034429992768957265,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9967879767225478,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-013",
+    "query": "الحاجة وصلت مكسورة، مين بيدفع مصاريف المرتجع؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "المنتج وصول تالف، من دفع مصاريف المرتجع؟",
+    "before": {
+     "gate": 0.018341091645709913,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.6520757142868184,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-014",
+    "query": "رميت الكرتونة بتاعة المنتج، كده مش هينفع أرجعه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "رميت العبوة المنتج، ليس يمكن إرجاع؟",
+    "before": {
+     "gate": 0.017730692645810908,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9188943457014883,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-015",
+    "query": "دفعت في منفذ، فلوسي هترجعلي إزاي لو رجعت؟",
+    "variety": "egy",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "دفع في منفذ، مبلغي إرجاع كيف إذا إرجاع؟",
+    "before": {
+     "gate": 0.0016729548219744893,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.14693844990219582,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-016",
+    "query": "بتقبلوا إيه غير الفيزا؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "بتقبلوا ما غير البطاقة؟",
+    "before": {
+     "gate": 0.0003736089405719457,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00369676563056029,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-017",
+    "query": "ينفع أدفع كاش للمندوب؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "يمكن دفع نقدا للمندوب؟",
+    "before": {
+     "gate": 0.0024993275439852986,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.09798980983709954,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-018",
+    "query": "الدفع عند الاستلام متاح؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "الدفع عند الاستلام متاح؟",
+    "before": {
+     "gate": 0.9702493290784995,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9702493290784995,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-019",
+    "query": "ينفع أدفع نص بالفاوتشر ونص بالكارت؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "يمكن دفع الجزء القسيمة ونص البطاقة؟",
+    "before": {
+     "gate": 0.2630392302098283,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.6930800553675173,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-020",
+    "query": "القسيمة بتخلص بعد قد إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "القسيمة ينتهي بعد كم من الوقت؟",
+    "before": {
+     "gate": 0.06267617851350407,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.831427490041927,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-021",
+    "query": "عندكم تقسيط لحد كام شهر؟",
+    "variety": "egy",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "لديكم تقسيط حتى كم شهر؟",
+    "before": {
+     "gate": 0.5885903927294113,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.6766302146507494,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-022",
+    "query": "التقسيط على سنة من غير فوايد؟",
+    "variety": "egy",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "التقسيط على سنة بدون فوائد؟",
+    "before": {
+     "gate": 0.4473583866662637,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.8232208650770746,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-023",
+    "query": "الشحن غالي ليه كده؟",
+    "variety": "egy",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "الشحن مرتفع لماذا؟",
+    "before": {
+     "gate": 0.11901503168044504,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.027337543049223437,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-024",
+    "query": "بتحسبوا الشحن على أساس إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "بتحسبوا الشحن على أساس ما؟",
+    "before": {
+     "gate": 0.6024042085816307,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.8793303127171955,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-025",
+    "query": "إزاي أكتب ريفيو عن المنتج؟",
+    "variety": "egy",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "كيف كتابة تقييم عن المنتج؟",
+    "before": {
+     "gate": 0.005119297366471142,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.27980227145728725,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-026",
+    "query": "كتبت تقييم غلط، ينفع أغيره؟",
+    "variety": "egy",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "كتابة تقييم غلط، يمكن تغيير؟",
+    "before": {
+     "gate": 0.03345823884208264,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.09385661142280845,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-027",
+    "query": "ليه الحاجات بتوصلني كل واحدة في يوم؟",
+    "variety": "egy",
+    "gold": [
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "لماذا المنتجات بتوصلني كل واحدة في يوم؟",
+    "before": {
+     "gate": 0.003531084372690223,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.04382951721669562,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-028",
+    "query": "واحد كلمني وقال إنه من دلتا كارت وعايز رقم الكارت، ده بجد؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "واحد اتصل بي وقال إنه من دلتا كارت أريد رقم البطاقة، بجد؟",
+    "before": {
+     "gate": 0.01651487364877554,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.32771351248577624,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-029",
+    "query": "البياع بيقولي ابعتلي على فودافون كاش، عادي؟",
+    "variety": "egy",
+    "gold": [
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "البائع يقول إرسال على المحفظة الإلكترونية، عادي؟",
+    "before": {
+     "gate": 0.0001400502491886757,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.12963454603415214,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-030",
+    "query": "خدمة العملاء شغالة لحد الساعة كام؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "خدمة العملاء متاح مواعيد العمل؟",
+    "before": {
+     "gate": 0.014509455860438298,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.08609026704845699,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-031",
+    "query": "فيه رقم تليفون أكلمكم عليه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "يوجد رقم هاتف التواصل عليه؟",
+    "before": {
+     "gate": 0.0014021437466375634,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.038935234558824514,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-032",
+    "query": "ينفع أغير العنوان بعد ما طلبت؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "يمكن تغيير العنوان بعد ما طلبت؟",
+    "before": {
+     "gate": 0.4173870538647669,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7429765376131021,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-033",
+    "query": "العيد بيأخر التوصيل؟",
+    "variety": "egy",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "العيد بيأخر التوصيل؟",
+    "before": {
+     "gate": 0.3345260518287717,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.3345260518287717,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-034",
+    "query": "الموبايل عليه ضمان؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "هاتف عليه ضمان؟",
+    "before": {
+     "gate": 0.000862620087175071,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0013005727683544958,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-035",
+    "query": "فيه خصم للطلبة؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "فيه خصم للطلبة؟",
+    "before": {
+     "gate": 0.03313967862331919,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.03313967862331919,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-036",
+    "query": "عايزة أبيع عندكم، أعمل إيه؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "أريد أبيع لديكم، ماذا أفعل؟",
+    "before": {
+     "gate": 0.0003666187332871926,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00443629800725995,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-037",
+    "query": "بتاخدوا نسبة كام من البياع؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "يستغرق نسبة كم من البائع؟",
+    "before": {
+     "gate": 0.000220396322189461,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.005547162198270926,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-038",
+    "query": "لو مدفعتش الكود في معاده الأوردر بيتلغي؟",
+    "variety": "egy",
+    "gold": [
+     "kb_007",
+     "kb_008",
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "إذا لم يدفع الكود في موعد الطلب إلغاء؟",
+    "before": {
+     "gate": 0.0018849613687908857,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9778716876994874,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-039",
+    "query": "هدية العيد ممكن تتغلف؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "هدية العيد ممكن تتغلف؟",
+    "before": {
+     "gate": 0.00043011486015812105,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00043011486015812105,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-040",
+    "query": "المندوب بيحاول كام مرة قبل ما يرجع الشحنة؟",
+    "variety": "egy",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "المندوب بيحاول كم مرة قبل ما إرجاع الشحنة؟",
+    "before": {
+     "gate": 0.9562925893874659,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9561825912036316,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-041",
+    "query": "البامبرز لو اتفتح يرجع؟",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "الحفاضات إذا بعد فتح العبوة إرجاع؟",
+    "before": {
+     "gate": 0.2909572932487838,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9931462393215351,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-042",
+    "query": "بيانات الفيزا بتاعتي في أمان عندكم؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014",
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "بيانات البطاقة في أمان لديكم؟",
+    "before": {
+     "gate": 0.002504213488174725,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.3293256552551097,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-043",
+    "query": "مين بيشوف رقم تليفوني، البياع ولا المندوب؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "من رؤية رقم هاتف، البائع أم لا المندوب؟",
+    "before": {
+     "gate": 0.001811153014159293,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.007663651441671434,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-044",
+    "query": "هو موظفينكم ممكن يطلبوا مني الباسورد؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "موظفينكم يمكن يطلبوا مني كلمة المرور؟",
+    "before": {
+     "gate": 0.007218790564867917,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.008250814263548971,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-045",
+    "query": "قولي خطوات الإرجاع بالترتيب",
+    "variety": "egy",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "خطوات الإرجاع بالترتيب",
+    "before": {
+     "gate": 0.1086589153015123,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.372672224321384,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-046",
+    "query": "إيه التعليمات بتاعة الدفع في المنفذ؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "ما التعليمات دفع في المنفذ؟",
+    "before": {
+     "gate": 0.2079793503950606,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.38658419902688934,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-047",
+    "query": "هات كل طرق الدفع اللي عندكم",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "كل طرق دفع لديكم",
+    "before": {
+     "gate": 0.02532546113756843,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0757649516572112,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-048",
+    "query": "إيه قواعد استخدام القسيمة؟",
+    "variety": "egy",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "ما قواعد استخدام القسيمة؟",
+    "before": {
+     "gate": 0.09167822999097953,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.09165595633754028,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-049",
+    "query": "إيه الورق المطلوب عشان أفتح محل عندكم؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "ما الورق المطلوب أفتح محل لديكم؟",
+    "before": {
+     "gate": 4.711394376678577e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00010101129566737181,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-050",
+    "query": "البياع بيدفع اشتراك كل شهر؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "البائع دفع اشتراك كل شهر؟",
+    "before": {
+     "gate": 0.0005886076628859452,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0012136873278395619,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-051",
+    "query": "لو قفلت حسابي بياناتي بتروح فين؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "إذا قفلت حسابي بياناتي بتروح أين؟",
+    "before": {
+     "gate": 0.00020760300796794778,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0002153042628565543,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-052",
+    "query": "قبول البياع الجديد بياخد قد إيه؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "قبول البائع الجديد يستغرق كم من الوقت؟",
+    "before": {
+     "gate": 0.00039120831584026473,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.04520424031838696,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-053",
+    "query": "البياعين بياخدوا فلوسهم إمتى؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "البائعين يستغرق فلوسهم متى؟",
+    "before": {
+     "gate": 0.00012265844044534338,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0020328580990480443,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-054",
+    "query": "إيه الحاجات الممنوع تتباع عندكم؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "ما المنتجات الممنوع تتباع لديكم؟",
+    "before": {
+     "gate": 0.0018941640019326295,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.02185352511100556,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-055",
+    "query": "بعمل شنط هاند ميد، ينفع أبيعها عندكم؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "أفعل شنط هاند ميد، يمكن أبيعها لديكم؟",
+    "before": {
+     "gate": 3.370905277566409e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0003348737850174276,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-056",
+    "query": "إزاي أوقف رسايل العروض؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "كيف إيقاف رسالة العروض؟",
+    "before": {
+     "gate": 0.00023645054902883645,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.020939298603044307,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-057",
+    "query": "ينفع أوقف الأوردر قبل ما يتشحن؟",
+    "variety": "egy",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن إيقاف الطلب قبل ما شحن؟",
+    "before": {
+     "gate": 0.0019973161968173054,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9878576925221496,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-058",
+    "query": "btwaslo youm el gom3a wala la2?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "التوصيل يوم الجمعة أم لا؟",
+    "before": {
+     "gate": 2.082582515581916e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9862564127381803,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-059",
+    "query": "el tawseel le aswan beya5od ad eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "التوصيل ل aswan يأخذ كم من الوقت؟",
+    "before": {
+     "gate": 5.142583144868094e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.017579954810543617,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-060",
+    "query": "el mandoob byeegy emta fel 3ada?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "المندوب وصول متى في عادة؟",
+    "before": {
+     "gate": 9.214076910224974e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.801556710440205,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-061",
+    "query": "law ana mesh fel beit lama el mandoob yeegy hay7sal eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "إذا ليس في البيت lama المندوب وصول يحدث ما؟",
+    "before": {
+     "gate": 2.318995426929809e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0027451198316215475,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-062",
+    "query": "ya3ni eh order approved?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "ما الطلب approved؟",
+    "before": {
+     "gate": 0.0036947219317093214,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5437213963392842,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-063",
+    "query": "law el order et2a5ar bt3awadony?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "إذا الطلب التأخير تعويض؟",
+    "before": {
+     "gate": 4.035003438607352e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9884749961045634,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-064",
+    "query": "law el sho7na da3et 7a2y feen?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "إذا الشحن مفقودة حق أين؟",
+    "before": {
+     "gate": 1.705546231187993e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5951655474441003,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-065",
+    "query": "el elgha2 b floos?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "إلغاء مبلغ؟",
+    "before": {
+     "gate": 1.9128899182985706e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.2816879396124052,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-066",
+    "query": "momken alghy 7aga wa7da bas mel order?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن إلغاء المنتج واحد من الطلب؟",
+    "before": {
+     "gate": 6.0005460967263444e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9612391785830688,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-067",
+    "query": "ezay araga3 montag?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "كيف الإرجاع المنتج؟",
+    "before": {
+     "gate": 2.062877257853697e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9487949216382516,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-068",
+    "query": "momken araga3 perfume maftoo7?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "يمكن الإرجاع العطور بعد فتح العبوة؟",
+    "before": {
+     "gate": 0.00015630350612262628,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9990591901644756,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-069",
+    "query": "el 7aga weslet maksoora, meen yedfa3 el shipping?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "المنتج وصول تالف, من الدفع شحن؟",
+    "before": {
+     "gate": 0.0003622350668100571,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.27426661945404174,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-070",
+    "query": "el floos bterga3 3al visa ba3d kam yom?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "مبلغ إرجاع على البطاقة بعد كم يوم؟",
+    "before": {
+     "gate": 1.7377371876761816e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9118178920218899,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-071",
+    "query": "ba5od masareef el sha7n law raga3t el montag?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_011",
+     "kb_012",
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "يأخذ مصاريف الشحن إذا الإرجاع المنتج؟",
+    "before": {
+     "gate": 2.0882246082083717e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9902331097550422,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-072",
+    "query": "bte2belo anhy kroot?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "قبول anhy البطاقة؟",
+    "before": {
+     "gate": 2.1741018854566814e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00303017064961598,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-073",
+    "query": "momken adfa3 cash lel mandoob?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "يمكن الدفع نقدا ل المندوب؟",
+    "before": {
+     "gate": 5.137166971418229e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.039029420398978096,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-074",
+    "query": "el voucher beyentehy emta?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "القسيمة ينتهي متى؟",
+    "before": {
+     "gate": 0.00015341355455152246,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.851194452303746,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-075",
+    "query": "a2sat le7ad kam shahr?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "أقساط حتى كم شهر؟",
+    "before": {
+     "gate": 2.6847052222505375e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.2933737755027668,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-076",
+    "query": "el ta2seet 3ala sana feeh fawayed?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "تقسيط على سنة يوجد فوائد؟",
+    "before": {
+     "gate": 3.739584872635845e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.6176602318581718,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-077",
+    "query": "yenfa3 a2asat bel debit card?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "يمكن أقساط ب بطاقة الخصم؟",
+    "before": {
+     "gate": 0.00026648372199431327,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9785800921752679,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-078",
+    "query": "fe sha7n magany?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "يوجد الشحن مجانا؟",
+    "before": {
+     "gate": 2.90801406746016e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9791142044831519,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-079",
+    "query": "ezay akteb review?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "كيف كتابة تقييم؟",
+    "before": {
+     "gate": 0.0002382512231673916,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.14431073327457186,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-080",
+    "query": "leh el 7agat btewsal kol wa7da fe youm?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_021",
+     "kb_022",
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "لماذا المنتجات التوصيل كل واحد يوجد يوم؟",
+    "before": {
+     "gate": 2.3757200722801305e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.1415108323850959,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-081",
+    "query": "aballagh feen 3an resalet nasb?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "الإبلاغ أين عن رسالة احتيال؟",
+    "before": {
+     "gate": 3.073336362196511e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.2419876839762946,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-082",
+    "query": "3ayza aghayar 3enwan el tawseel ba3d ma talabt, yenfa3?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "أريد تغيير عنوان التوصيل بعد طلبت, يمكن؟",
+    "before": {
+     "gate": 2.413805687813953e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9734978655869513,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-083",
+    "query": "fe ra2am telephone akalemko 3aleh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "يوجد رقم هاتف التواصل على؟",
+    "before": {
+     "gate": 1.7986126225530286e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.036586405286152986,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-084",
+    "query": "el 3eed bey2akhar el delivery?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "الإجازات تأخير توصيل؟",
+    "before": {
+     "gate": 0.00023094053116041373,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9420770730332546,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-085",
+    "query": "el mobile 3aleh daman?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "هاتف على الضمان؟",
+    "before": {
+     "gate": 2.3664288987389526e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0015687167971047155,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-086",
+    "query": "3ayez abee3 3andoko, a3mel eh?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "أريد بيع لديكم, ماذا أفعل؟",
+    "before": {
+     "gate": 5.790797597391052e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.001036449543173229,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-087",
+    "query": "el mandoob beygarrab kam marra?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "المندوب beygarrab كم marra؟",
+    "before": {
+     "gate": 4.873154212464963e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.000148172798662112,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-088",
+    "query": "el refund law dafe3 fel manfaz byerga3 ezay?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "استرداد المبلغ إذا الدفع في منفذ الإرجاع كيف؟",
+    "before": {
+     "gate": 9.459449391054019e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.6677264932583278,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-089",
+    "query": "syaset el erga3 eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "سياسة الإرجاع ما؟",
+    "before": {
+     "gate": 3.0594607916523584e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.8767066561706975,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-090",
+    "query": "bayanat el visa beta3ty fe aman 3andoko?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014",
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "بيانات البطاقة يوجد أمان لديكم؟",
+    "before": {
+     "gate": 1.649101884758309e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.3800972279675691,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-091",
+    "query": "meen beyshoof ra2am telephony, el baye3 wala el mandoob?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "من رؤية رقم telephony, البائع أم لا المندوب؟",
+    "before": {
+     "gate": 3.628047617488317e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.003101237091981355,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-092",
+    "query": "howa mowazafeenko momken yetlobo meny el password?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "mowazafeenko يمكن يطلب مني كلمة المرور؟",
+    "before": {
+     "gate": 4.169952760215977e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0011919252402880286,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-093",
+    "query": "olly 5atawat el erga3 bel tarteeb",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "خطوات الإرجاع ب ترتيب",
+    "before": {
+     "gate": 6.724552360813818e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.4270765040950896,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-094",
+    "query": "eh ta3limat el daf3 fel manfaz?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "ما تعليمات الدفع في منفذ؟",
+    "before": {
+     "gate": 1.99382578708107e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5004352153111074,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-095",
+    "query": "hat kol toro2 el daf3 elly 3andoko",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "كل طرق الدفع لديكم",
+    "before": {
+     "gate": 6.875211975434577e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.07362371309210017,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-096",
+    "query": "eh el wara2 el matloob 3ashan afta7 ma7al 3andoko?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "ما wara2 مطلوب afta7 ma7al لديكم؟",
+    "before": {
+     "gate": 3.909093156326406e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 4.699418009290199e-05,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-097",
+    "query": "el baye3 beyedfa3 eshterak kol shahr?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "البائع الدفع اشتراك كل شهر؟",
+    "before": {
+     "gate": 2.0042862363342894e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.002431392783722085,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-098",
+    "query": "law 2afalt 7esaby bayanaty betroo7 feen?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "إذا 2afalt حساب بيانات betroo7 أين؟",
+    "before": {
+     "gate": 1.6885563389426256e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 3.626369978074632e-05,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-099",
+    "query": "law mafeesh 7ad estalem el sho7na betroo7 feen?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "إذا ليس شخص استلام الشحن betroo7 أين؟",
+    "before": {
+     "gate": 3.142758613932886e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0003942842237975265,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-100",
+    "query": "betwasalo le7ad el sa3a kam belleil?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "التوصيل مواعيد العمل belleil؟",
+    "before": {
+     "gate": 3.447841269746401e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.4199265818045545,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-101",
+    "query": "el montag tele3 mesh zay el soora, araga3o?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "المنتج tele3 مختلف عن soora, الإرجاع؟",
+    "before": {
+     "gate": 1.989024780359378e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.025918402126590804,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-102",
+    "query": "el hedom law tel3et kebeera terga3?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "الملابس إذا tel3et كبيرة إرجاع؟",
+    "before": {
+     "gate": 1.9569544260508042e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.004997205774154984,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-103",
+    "query": "kam youm el mohla beta3et el mortaga3?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "كم يوم مدة المرتجع؟",
+    "before": {
+     "gate": 1.6698698476025965e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.3131625443872105,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-104",
+    "query": "el mortaga3 3aleh masareef?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010",
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "المرتجع على مصاريف؟",
+    "before": {
+     "gate": 2.690107690607076e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.5186726556285144,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-105",
+    "query": "el voucher yenfa3 ma3 el visa fe nafs el order?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "القسيمة يمكن مع البطاقة يوجد نفس الطلب؟",
+    "before": {
+     "gate": 0.0005119479338135245,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7888098186028529,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-106",
+    "query": "el floos beterga3 3ala nafs el card?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "مبلغ إرجاع على نفس بطاقة؟",
+    "before": {
+     "gate": 3.4795875361489655e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7213707859241445,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-107",
+    "query": "fe 5osoomat fel black friday?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "يوجد خصومات في black friday؟",
+    "before": {
+     "gate": 7.465939091996769e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0007144881593155522,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-108",
+    "query": "el montagat asleya wala ta2leed?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "المنتجات asleya أم لا ta2leed؟",
+    "before": {
+     "gate": 2.5006119541060662e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 9.597072518440908e-05,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-109",
+    "query": "eh el far2 ben canceled w unavailable?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_003",
+     "kb_004",
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "ما الفرق بين ملغي unavailable؟",
+    "before": {
+     "gate": 0.0063133205795177765,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7797057775945556,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-110",
+    "query": "yenfa3 azawed 7aga 3al order ba3d ma akedto?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "يمكن azawed المنتج على الطلب بعد akedto؟",
+    "before": {
+     "gate": 3.739003625143857e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0014764223698692407,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-111",
+    "query": "ashtery menko men gheir account yenfa3?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "ashtery منكم بدون حساب يمكن؟",
+    "before": {
+     "gate": 1.861428844265753e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0002104929316756549,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-112",
+    "query": "2obool el baye3 el gedeed beya5od ad eh?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "قبول البائع جديد يأخذ كم من الوقت؟",
+    "before": {
+     "gate": 4.178184505774811e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.037466449327627285,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-113",
+    "query": "eh el 7agat el mamnoo3 tetba3 3andoko?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "ما المنتجات ممنوع تبع لديكم؟",
+    "before": {
+     "gate": 2.3331100776352247e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.03917664152338596,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-114",
+    "query": "ba3mel shonat handmade, yenfa3 abee3ha 3andoko?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "أفعل shonat handmade, يمكن بيع لديكم؟",
+    "before": {
+     "gate": 3.530635087843543e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00013435005121702423,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-115",
+    "query": "ezay awa2af rasayel el 3orood?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "كيف إيقاف رسالة العروض؟",
+    "before": {
+     "gate": 2.450065994923553e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.020939298603044307,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-116",
+    "query": "law 7ad ba3atly link w 2al eno menko a3mel eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "إذا شخص إرسال رابط 2al eno منكم ماذا أفعل؟",
+    "before": {
+     "gate": 1.7139090256769235e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0008441736789563533,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-117",
+    "query": "الـ return policy عندكم إيه؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "سياسة الإرجاع لديكم ما؟",
+    "before": {
+     "gate": 0.4847980946140082,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7585321615989136,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-118",
+    "query": "فيه free shipping على أي حاجة؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "يوجد شحن مجاني على أي المنتج؟",
+    "before": {
+     "gate": 0.3155746568962175,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9366027594679921,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-119",
+    "query": "الـ voucher بيـ expire امتى؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "القسيمة بي تنتهي متى؟",
+    "before": {
+     "gate": 0.047972333481012826,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.4136664067883284,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-120",
+    "query": "هل الـ debit card ينفع في الـ installments؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "هل بطاقة الخصم يمكن في التقسيط؟",
+    "before": {
+     "gate": 0.9073272579369293,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9924744897585063,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-121",
+    "query": "يعني إيه status الـ processing؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "ما حالة processing؟",
+    "before": {
+     "gate": 0.6499961284325655,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7194195412512804,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-122",
+    "query": "What if المندوب جه وأنا مش موجود؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "What if المندوب وصول وأنا ليس موجود؟",
+    "before": {
+     "gate": 0.002685630539599704,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.017788228042667144,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-123",
+    "query": "لو الـ package ضاع هاخد full refund؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "إذا الشحنة مفقودة يأخذ full استرداد المبلغ؟",
+    "before": {
+     "gate": 0.2875956926782801,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9805342439139659,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-124",
+    "query": "Can I return حاجة اتفتحت؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "Can I إرجاع المنتج بعد فتح العبوة؟",
+    "before": {
+     "gate": 0.8622365592314087,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.999261884535551,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-125",
+    "query": "الـ customer service بيفتح الساعة كام؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "خدمة العملاء بيفتح الساعة كم؟",
+    "before": {
+     "gate": 0.017637802988108894,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.11080850944758057,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-126",
+    "query": "How long does التوصيل للصعيد take?",
+    "variety": "mixed",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "How long does التوصيل للصعيد take?",
+    "before": {
+     "gate": 0.8418841793322408,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.8418841793322408,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-127",
+    "query": "الـ shipping fee بترجع مع الـ refund؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_011",
+     "kb_012",
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "مصاريف الشحن إرجاع مع استرداد المبلغ؟",
+    "before": {
+     "gate": 0.9829351379077464,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9802364780987679,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-128",
+    "query": "عندكم warranty على الأجهزة؟",
+    "variety": "mixed",
+    "gold": [],
+    "searched": "لديكم ضمان على الأجهزة؟",
+    "before": {
+     "gate": 0.0009300391278272191,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0007879816527535733,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-129",
+    "query": "فيه late delivery compensation ولا لأ؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "يوجد تأخير التوصيل تعويض أم لا؟",
+    "before": {
+     "gate": 0.8994016163523034,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9527763070457399,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-130",
+    "query": "الـ seller طلب مني أحول على Instapay، ده safe؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_021",
+     "kb_022"
+    ],
+    "searched": "البائع طلب مني تحويل على Instapay، safe؟",
+    "before": {
+     "gate": 0.015047914746500678,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.13317972714413118,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-131",
+    "query": "إزاي أعمل edit للـ review؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "كيف أفعل تعديل تقييم؟",
+    "before": {
+     "gate": 0.34931102223206567,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7538001851589556,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-132",
+    "query": "الـ cash on delivery متاح في إسكندرية؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "الدفع عند الاستلام متاح في إسكندرية؟",
+    "before": {
+     "gate": 0.05583436390939479,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.12567170069033795,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-133",
+    "query": "لو مش عاجبني الـ product أرجعه إزاي؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "إذا ليس عاجبني المنتج إرجاع كيف؟",
+    "before": {
+     "gate": 0.06966617388690091,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.1846340068615747,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-134",
+    "query": "الـ delivery بيتأخر في الـ Eid؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_025",
+     "kb_026"
+    ],
+    "searched": "توصيل تأخير في Eid؟",
+    "before": {
+     "gate": 0.01824541374728236,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.020642638426364754,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-135",
+    "query": "مين بيشوف الـ phone number بتاعي؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "من رؤية رقم الهاتف؟",
+    "before": {
+     "gate": 4.1441373067561474e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.006071968614702875,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-136",
+    "query": "هات كل الـ payment methods اللي عندكم",
+    "variety": "mixed",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "كل وسائل الدفع لديكم",
+    "before": {
+     "gate": 0.16023547222719775,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.16217602222273708,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-137",
+    "query": "إيه الـ documents المطلوبة عشان أبقى seller؟",
+    "variety": "mixed",
+    "gold": [],
+    "searched": "ما documents المطلوبة أبقى البائع؟",
+    "before": {
+     "gate": 0.00045464626257396275,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.003065537918504688,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-138",
+    "query": "إيه الـ steps بتاعة الـ return؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "ما steps إرجاع؟",
+    "before": {
+     "gate": 0.010472292401507119,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.26316267224854295,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-139",
+    "query": "الـ seller بيستلم فلوسه إمتى؟",
+    "variety": "mixed",
+    "gold": [],
+    "searched": "البائع استلام مبلغ متى؟",
+    "before": {
+     "gate": 0.0015349377730060664,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.4073772306830837,
+     "passed": true,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-140",
+    "query": "إيه الـ products الممنوعة عندكم؟",
+    "variety": "mixed",
+    "gold": [],
+    "searched": "ما products الممنوعة لديكم؟",
+    "before": {
+     "gate": 0.08296397801820554,
+     "passed": true,
+     "found": false
+    },
+    "after": {
+     "gate": 0.08226771412175417,
+     "passed": true,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-141",
+    "query": "إزاي أوقف الـ offers اللي بتيجي SMS؟",
+    "variety": "mixed",
+    "gold": [],
+    "searched": "كيف إيقاف offers بتيجي SMS؟",
+    "before": {
+     "gate": 0.00012639645330407933,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0020129574721018183,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-142",
+    "query": "ينفع حد تاني يستلم مكاني؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "يمكن شخص آخر استلام بدلا مني؟",
+    "before": {
+     "gate": 0.00017031062534467292,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0052385458828359596,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-143",
+    "query": "الشحنة لو تاهت بتعملوا إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006"
+    ],
+    "searched": "الشحنة إذا مفقودة ماذا أفعل؟",
+    "before": {
+     "gate": 0.00663694589028615,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9764162039822449,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-144",
+    "query": "فلوس المرتجع بتنزل على الكارت إمتى؟",
+    "variety": "egy",
+    "gold": [
+     "kb_011",
+     "kb_012"
+    ],
+    "searched": "مبلغ المرتجع بتنزل على البطاقة متى؟",
+    "before": {
+     "gate": 0.004481510136095307,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.12753357087741116,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-145",
+    "query": "هو أنا لو رجعت الحاجة باخد مصاريف الشحن كمان؟",
+    "variety": "egy",
+    "gold": [
+     "kb_011",
+     "kb_012",
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "إذا إرجاع المنتج يأخذ مصاريف الشحن أيضا؟",
+    "before": {
+     "gate": 0.7073139158681812,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9891579355079193,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-146",
+    "query": "لو رجعت المنتج الأقساط بتقف؟",
+    "variety": "egy",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "لو رجعت المنتج الأقساط بتقف؟",
+    "before": {
+     "gate": 0.0556628235566116,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.0556628235566116,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-147",
+    "query": "فيه شحن ببلاش؟",
+    "variety": "egy",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "يوجد شحن مجاني؟",
+    "before": {
+     "gate": 0.003295761624122598,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9806340113600334,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-148",
+    "query": "البياعين اللي تقييمهم وحش بتعملوا معاهم إيه؟",
+    "variety": "egy",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "البائعين تقييمهم وحش أفعل معاهم ما؟",
+    "before": {
+     "gate": 0.0007059738516905176,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.01202622496499179,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-149",
+    "query": "جالي رسالة فيها لينك غريب باسمكم، أبلغ فين؟",
+    "variety": "egy",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "وصول رسالة فيها رابط غريب باسمكم، الإبلاغ أين؟",
+    "before": {
+     "gate": 3.7689065065294343e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.034758166635991544,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-150",
+    "query": "عندكم فرع أروح أستلم منه؟",
+    "variety": "egy",
+    "gold": [],
+    "searched": "لديكم فرع أروح استلام منه؟",
+    "before": {
+     "gate": 0.0001369520932147605,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.00029445054062785447,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-151",
+    "query": "السنة اللي فاتت كان الإرجاع كام يوم؟",
+    "variety": "egy",
+    "gold": [
+     "kb_027",
+     "kb_028"
+    ],
+    "searched": "السنة فاتت كان الإرجاع كم يوم؟",
+    "before": {
+     "gate": 0.6025632693115228,
+     "passed": true,
+     "found": false
+    },
+    "after": {
+     "gate": 0.6137569793198011,
+     "passed": true,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-152",
+    "query": "إمتى أقدر أقول إن الأوردر كده اتأخر رسمي؟",
+    "variety": "egy",
+    "gold": [
+     "kb_005",
+     "kb_006",
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "متى يمكن أقول إن الطلب متأخر رسمي؟",
+    "before": {
+     "gate": 0.4888487028337345,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.9383775943586976,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-153",
+    "query": "eh el far2 ben processing w shipped?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_003",
+     "kb_004"
+    ],
+    "searched": "ما الفرق بين processing تم الشحن؟",
+    "before": {
+     "gate": 0.001309590063647125,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.924587296972497,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-154",
+    "query": "ghayart ra2yy ba3d ma et sha7an, a3mel eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010",
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "غيرت رأيي بعد et الشحن, ماذا أفعل؟",
+    "before": {
+     "gate": 2.0335646494487353e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.2128823723491918,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-155",
+    "query": "lazem el 3elba el asleya 3ashan araga3?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_009",
+     "kb_010"
+    ],
+    "searched": "يجب العبوة asleya الإرجاع؟",
+    "before": {
+     "gate": 2.4302117905917294e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.04643467338411676,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-156",
+    "query": "fe cash on delivery 3andoko?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "يوجد الدفع عند الاستلام لديكم؟",
+    "before": {
+     "gate": 0.0024609237286154786,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7202381201173579,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-157",
+    "query": "el sha7n ghaly leh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "الشحن مرتفع لماذا؟",
+    "before": {
+     "gate": 1.81408525773493e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.027337543049223437,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-158",
+    "query": "bte7sebo el shipping ezay?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "حساب شحن كيف؟",
+    "before": {
+     "gate": 7.167384198189212e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.7771570914102622,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-159",
+    "query": "momken a3adel el review beta3y?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_019",
+     "kb_020"
+    ],
+    "searched": "يمكن تعديل تقييم؟",
+    "before": {
+     "gate": 0.00012913413278995719,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9589312567008157,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-160",
+    "query": "7ad kalemny w 3ayez el OTP, da menko?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "شخص اتصل بي أريد OTP, منكم؟",
+    "before": {
+     "gate": 0.00010689051702066025,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.014854888990010855,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-161",
+    "query": "el support shaghal men emta le emta?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "الدعم متاح مواعيد العمل؟",
+    "before": {
+     "gate": 3.684665892027975e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0819414149835011,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-162",
+    "query": "btesh7eno bara masr?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "تم الشحن خارج مصر؟",
+    "before": {
+     "gate": 2.1057126106686666e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.005808529095456419,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-163",
+    "query": "law madafa3tesh el code fel ma3ad hay7sal eh?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014",
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "إذا لم يدفع code في موعد يحدث ما؟",
+    "before": {
+     "gate": 2.3963422779799692e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.8307152234349808,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-164",
+    "query": "momken 7ad tany yestelem badaly?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "يمكن شخص آخر استلام بدلا مني؟",
+    "before": {
+     "gate": 2.4116773424107217e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0052385458828359596,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-165",
+    "query": "3andoko far3 astelem menno?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "لديكم فرع استلام منه؟",
+    "before": {
+     "gate": 2.4337115276269525e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.0014611752964746303,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-166",
+    "query": "law raga3t el order el a2sat beto2af?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_015",
+     "kb_016"
+    ],
+    "searched": "إذا الإرجاع الطلب أقساط beto2af؟",
+    "before": {
+     "gate": 2.899722895566146e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.10555144678552573,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-167",
+    "query": "eh shoroot est5dam el voucher?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "ما شروط استخدام القسيمة؟",
+    "before": {
+     "gate": 0.00037132666668687536,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.2059271069286634,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-168",
+    "query": "el tawseel lel mansoura kam youm?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_001",
+     "kb_002"
+    ],
+    "searched": "التوصيل ل المنصورة كم يوم؟",
+    "before": {
+     "gate": 6.500721129363856e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.10164412066732956,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-169",
+    "query": "el sha7n byeb2a b balash men awel kam?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_017",
+     "kb_018"
+    ],
+    "searched": "الشحن مجاني من أول كم؟",
+    "before": {
+     "gate": 1.767536132729788e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.021842061099392546,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-170",
+    "query": "el baye3een beye2bado emta?",
+    "variety": "arabizi",
+    "gold": [],
+    "searched": "البائعين beye2bado متى؟",
+    "before": {
+     "gate": 2.9096202038664042e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 9.186248494383056e-05,
+     "passed": false,
+     "found": false
+    }
+   },
+   {
+    "id": "practice-171",
+    "query": "yenfa3 awa2af el order abl ma yetshe7en?",
+    "variety": "arabizi",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن إيقاف الطلب قبل شحن؟",
+    "before": {
+     "gate": 6.227700575025064e-05,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.9889967757859371,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-172",
+    "query": "ممكن أعمل cancel لـ item واحد بس؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_007",
+     "kb_008"
+    ],
+    "searched": "يمكن أفعل إلغاء منتج واحد؟",
+    "before": {
+     "gate": 0.7757889498790927,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.7949116073843208,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-173",
+    "query": "الـ card details بتاعتي safe عندكم؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_013",
+     "kb_014",
+     "kb_023",
+     "kb_024"
+    ],
+    "searched": "بطاقة details safe لديكم؟",
+    "before": {
+     "gate": 0.07836907256864566,
+     "passed": true,
+     "found": true
+    },
+    "after": {
+     "gate": 0.27499555004277354,
+     "passed": true,
+     "found": true
+    }
+   },
+   {
+    "id": "practice-174",
+    "query": "إيه الـ rules بتاعة الـ vouchers؟",
+    "variety": "mixed",
+    "gold": [
+     "kb_013",
+     "kb_014"
+    ],
+    "searched": "ما rules القسائم؟",
+    "before": {
+     "gate": 0.00968131024937792,
+     "passed": false,
+     "found": false
+    },
+    "after": {
+     "gate": 0.10983939290963207,
+     "passed": true,
+     "found": true
+    }
+   }
+  ]
+ }
+}
