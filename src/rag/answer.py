@@ -1,20 +1,18 @@
-"""RAG answer step: prompt the LLM, then verify every claim in code before anything is returned."""
+"""RAG answer step: prompt the LLM, then verify every claim in code (rag.verify) before anything is returned."""
 from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
 from llm.client import LLMError, LLMReply, LLMUnavailable
 from rag.chunking import Chunk
 from rag.context import ContextDecision, format_context
+from rag.dialect import reply_language
 from rag.guard import SYSTEM_CANARY, leaks_canary, unsafe_reason
-from rag.normalize import detect_language, normalize_text
+from rag.verify import verify_claims
 
-MIN_QUOTE_WORDS = 3
-IGNORED_NUMBERS = {"1", "2"}  # Arabic writes these as words (يوم واحد, يومان)
-_NUM = re.compile(r"\d+(?:\.\d+)?")
 _BULLET = re.compile(r"(?m)^\s*[-*]\s+")
 
 DEFAULT_ROLE = "You are the customer-support assistant of Nile Wallet, a digital wallet in Egypt."
@@ -39,13 +37,6 @@ class LLMLike(Protocol):
     async def complete(self, system: str, user: str) -> LLMReply: ...
 
 
-@dataclass(frozen=True)
-class Claim:
-    text: str
-    chunk_id: str
-    quote: str
-
-
 @dataclass
 class RagOutcome:
     status: str                         # "answered" | "refused"
@@ -58,15 +49,8 @@ class RagOutcome:
     context_ids: list[str] = field(default_factory=list[Any])
     dropped_claims: list[dict[str, Any]] = field(default_factory=list[Any])
     kept_claims: int = 0                # claims that passed verification (grounded-claim rate)
+    claims: list[dict[str, str]] = field(default_factory=list[Any])  # the same claims, with their quotes
     llm: dict[str, Any] | None = None
-
-
-def _plain(text: str) -> str:
-    return normalize_text(_BULLET.sub("", text))
-
-
-def _numbers(text: str) -> set[str]:
-    return set(_NUM.findall(normalize_text(text))) - IGNORED_NUMBERS
 
 
 def parse_llm_json(text: str) -> dict[str, Any] | None:
@@ -79,40 +63,6 @@ def parse_llm_json(text: str) -> dict[str, Any] | None:
     except json.JSONDecodeError:
         return None
     return obj if isinstance(obj, dict) else None
-
-
-def _check(raw: object, by_id: dict[str, Chunk]) -> tuple[tuple[Claim, Chunk] | None, str | None]:
-    keys = ("text", "chunk_id", "quote")
-    if not isinstance(raw, dict) or not all(isinstance(raw.get(k), str) and raw[k].strip() for k in keys):
-        return None, "malformed"
-    chunk = by_id.get(raw["chunk_id"].strip())
-    if chunk is None:
-        return None, "unknown_chunk"
-    quote = _plain(raw["quote"])
-    if len(quote.split()) < MIN_QUOTE_WORDS:
-        return None, "quote_too_short"
-    if quote not in _plain(f"{chunk.heading}\n{chunk.text}"):
-        return None, "quote_not_in_chunk"
-    for part in (raw["text"], raw["quote"]):
-        reason = unsafe_reason(part)
-        if reason:
-            return None, f"unsafe:{reason}"
-    if _numbers(raw["text"]) - _numbers(raw["quote"]):
-        return None, "number_not_in_quote"
-    return (Claim(raw["text"].strip(), chunk.chunk_id, raw["quote"].strip()), chunk), None
-
-
-def verify_claims(raw_claims: list[Any], chunks: list[Chunk]) -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
-    by_id = {c.chunk_id: c for c in chunks}
-    kept: list[tuple[Claim, Chunk]] = []
-    dropped: list[dict[str, Any]] = []
-    for raw in raw_claims:
-        ok, reason = _check(raw, by_id)
-        if ok:
-            kept.append(ok)
-        else:
-            dropped.append({"reason": reason, "claim": raw})
-    return kept, dropped
 
 
 def extractive_answer(chunk: Chunk, max_chars: int = 400) -> str:
@@ -145,7 +95,7 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
         return RagOutcome("refused", refusal_reason="no_evidence", **base)
 
     system = SYSTEM_TEMPLATE.format(
-        assistant_role=assistant_role, canary=SYSTEM_CANARY, answer_language="Arabic" if detect_language(query) == "ar" else "English")
+        assistant_role=assistant_role, canary=SYSTEM_CANARY, answer_language="Arabic" if reply_language(query) == "ar" else "English")
     user = f"Question: {query}\n\n{format_context(ctx.chunks)}"
     try:
         reply = await llm.complete(system, user)
@@ -161,7 +111,7 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
     if obj is None or not isinstance(obj.get("claims"), list):
         return _degraded(ctx, "llm_invalid_output", info, base)
 
-    kept, dropped = verify_claims(obj["claims"], ctx.chunks)
+    kept, dropped = verify_claims(obj["claims"], ctx.chunks, query)
     if not kept:
         return RagOutcome("refused", refusal_reason="no_evidence", dropped_claims=dropped, llm=info, **base)
     citations: list[dict[str, Any]] = []
@@ -169,7 +119,8 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
         if chunk.chunk_id not in {c["chunk_id"] for c in citations}:
             citations.append(citation(chunk))
     return RagOutcome("answered", answer=" ".join(claim.text for claim, _ in kept), citations=citations,
-                      dropped_claims=dropped, kept_claims=len(kept), llm=info, **base)
+                      dropped_claims=dropped, kept_claims=len(kept), claims=[asdict(claim) for claim, _ in kept],
+                      llm=info, **base)
 
 
 def _degraded(ctx: ContextDecision, reason: str, info: dict[str, Any] | None, base: dict[str, Any]) -> RagOutcome:

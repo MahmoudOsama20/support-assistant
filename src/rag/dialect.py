@@ -449,3 +449,15 @@ def to_search_query(text: str) -> str:
     for pattern, new_text in _PHRASES:
         result = pattern.sub(new_text, result)
     return result.replace("?", "؟") if changed and re.search(r"\w", result) else query
+
+
+def reply_language(text: str) -> str:
+    """The language to answer in: 'ar' when at least half of the words are Arabic or the text is Arabizi, else 'en'.
+
+    It counts words, not letters like ``detect_language``: "هل فيه installments من غير interest؟" is an Arabic question,
+    but most of its letters are English."""
+    words = [w.lower() for w in re.findall(r"\w+", text) if re.search(r"[^\W\d_]", w)]
+    arabic = sum(bool(_ARABIC.search(w)) for w in words)
+    if arabic:
+        return "ar" if 2 * arabic >= len(words) else "en"
+    return "ar" if _is_arabizi(words) else "en"

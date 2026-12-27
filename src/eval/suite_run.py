@@ -150,6 +150,7 @@ def record_from_result(result: Any, payload: dict[str, Any], wall_ms: float, run
         "rows": None if result is None else result.rows,
         "kept_claims": detail.get("kept_claims"),
         "dropped_claims": detail.get("dropped_claims"),
+        "claims": detail.get("claims"),
         "error_code": payload.get("code") if result is None else result.error_code,
         "llm_failure": meter.failure if meter else None,
         "degraded_reason": detail.get("degraded_reason"),

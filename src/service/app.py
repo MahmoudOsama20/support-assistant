@@ -22,7 +22,7 @@ from agent.schemas import (
     new_request_id,
     to_response,
 )
-from rag.normalize import detect_language
+from rag.dialect import reply_language
 from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
 
@@ -47,7 +47,7 @@ def error_response(request_id: str, query: str, code: str, message: str, retryab
     return ErrorResponse.model_validate(
         {
             "request_id": request_id,
-            "language": detect_language(query),
+            "language": reply_language(query),
             "intent": None,
             "intent_confidence": None,
             "route": "none",

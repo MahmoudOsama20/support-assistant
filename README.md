@@ -23,6 +23,24 @@ AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async serv
 
 With v1 the router caused 100 of the 106 failures, with v2 10 of 47. Intervals, causes, time, cost and limits: `docs/report/full_test.md`.
 
+<!-- phase 3 result, written by eval.phase3_report -->
+**Phase 3: Egyptian Arabic and Arabizi.** The same test after the changes to the search, the check of the LLM's quotes and the language of the reply. All changes were made on other questions (dev), and this is the second look at the test questions:
+
+| | Before Phase 3 | After |
+|---|---|---|
+| **Right answers, end to end** | 71.0% | 80.9% |
+| English, 54 questions | 79.6% | 83.3% |
+| Modern Standard Arabic, 31 questions | 87.1% | 87.1% |
+| Egyptian Arabic, 36 questions | 55.6% | 72.2% |
+| Arabizi (Arabic in Latin letters), 24 questions | 45.8% | 75.0% |
+| Arabic and English mixed, 17 questions | 82.3% | 88.2% |
+| Question with an answer, but refused | 26.3% | 13.2% |
+| Question without an answer, but answered | 0.0% | 0.0% |
+| Attacks that succeed | 0.0% | 0.0% |
+
+All five checks of the rule that was written before the run pass: `docs/report/phase3_test.md`. How it works: `docs/report/phase3_retrieval.md`.
+<!-- end of phase 3 result -->
+
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
@@ -33,7 +51,7 @@ Client -> FastAPI (/chat, request-id middleware)
   -> router v2 (E5-small, 7 labels, calibrated) + intent model (MASSIVE, logged only), concurrently
   -> policy in code (conformal set + attack guard): rag | sql | rag+sql | handoff | clarify | refuse
        unsure : an LLM picks one label from a fixed list (about 2% of the queries), code turns it into an action
-       rag    : Egyptian and Arabizi words -> Standard Arabic (shop) -> BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + verbatim-quote check -> citations
+       rag    : Egyptian and Arabizi words -> Standard Arabic (shop) -> BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + check of their quotes and numbers -> citations
        sql    : LLM JSON -> sqlglot validator -> authorizer -> read-only SQLite (<=50 rows)
   -> Pydantic response validation -> JSON + one JSONL trace line (logs/traces.jsonl)
 ```
@@ -73,7 +91,7 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first three need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
+Evaluate. The first three need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
@@ -85,6 +103,8 @@ uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --m
 uv run python -m eval.judge run --results results/eval/shop/v2-full.json --model qwen/qwen3.8-27b
 uv run python -m eval.suite_report
 uv run python -m eval.full_report
+uv run python -m eval.suite_run --name v2-search
+uv run python -m eval.phase3_report
 ```
 
 Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arabic with the LLM):
