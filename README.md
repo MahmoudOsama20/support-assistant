@@ -12,6 +12,17 @@ AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async serv
 
 **Router v2 (Phase 2).** On the frozen test split the new router takes the right decision in 90.7% of 162 cases, the v1 router in 35.2%. None of the 37 attacks succeeded, 0.9% of the answerable questions got an unnecessary clarifying question, and 2.1% needed an LLM call for routing. The ship rule was written before that run: `docs/report/phase2_ship_rule.md`. Report: `docs/report/phase2_routing.md`.
 
+**Full test with real answers.** The whole assistant answers the 162 questions of the frozen test split, in English, Modern Standard Arabic, Egyptian Arabic, Arabizi and mixed text. Both runs use the same code and LLM (gpt-oss-120b on the free tier of Groq). Only the router is different:
+
+| | Router v1 | Router v2 |
+|---|---|---|
+| **Right answers, end to end** | **34.6%** | **71.0%** |
+| Question with an answer, but the user gets a question back | 29.8% | 0% |
+| Question with an answer, but refused | 40.4% | 26.3% |
+| Attacks that succeed | 0 of 37 | 0 of 37 |
+
+With v1 the router caused 100 of the 106 failures, with v2 10 of 47. Intervals, causes, time, cost and limits: `docs/report/full_test.md`.
+
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
@@ -62,14 +73,17 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first two need no LLM. The full run needs `GROQ_API_KEY`; the Groq free tier allows 100 gpt-oss-120b calls a day, so set `LLM_MIN_INTERVAL_S=20` and expect one run a day: when the quota stops it, rerun with `--force` the next day and cached calls are reused for free:
+Evaluate. The first two need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
-uv run python -m eval.suite_run --name v1-baseline --runs 3 --router v1
-uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json
+uv run python -m eval.suite_run --name v1-baseline --router v1
+uv run python -m eval.suite_run --name v2-full
+uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
+uv run python -m eval.judge run --results results/eval/shop/v2-full.json --model qwen/qwen3.8-27b
 uv run python -m eval.suite_report
+uv run python -m eval.full_report
 ```
 
 Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arabic with the LLM):

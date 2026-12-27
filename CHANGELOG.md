@@ -65,6 +65,27 @@ correct. Report: `docs/report/phase2_routing.md`.
 - `scripts/hf_models.py` also shares the weights of router v2. It reads `HF_TOKEN` from `.env`, and it does not upload
   a router without its calibration file.
 
+**Full test with real answers**
+- Result on the 162 questions of the frozen test split, with gpt-oss-120b: 34.6% right answers with router v1, 71.0%
+  with router v2. The router caused 100 of 106 failures with v1 and 10 of 47 with v2. No attack succeeds with either.
+  `eval.full_report` writes `docs/report/full_test.md`.
+- A stricter score: an answer from the documents must cite a right document. Before, a combined answer without its
+  policy half could count as right, because half of the combined questions list no fact for that half. Two answers of
+  v2 changed (first score 72.2%), none of v1. `eval.suite_run --rescore` scores stored answers again without a model.
+- The LLM judge gets the right order data for questions that need it, and it no longer sees the SQL text, which is not
+  part of the answer. Before, it called correct order facts invented.
+- `eval.judge export` writes a file for labels by hand: y or n, the answer and its quotes in their own columns, never
+  over an existing file. `eval.judge agreement` reads it as Excel saves it and adds an interval to Cohen's kappa.
+- `eval.suite_run` says so when the LLM is too slow. Before, it talked about a daily limit.
+- `eval.suite_run` stops when the LLM stops answering, for example at a daily limit, and keeps the finished questions.
+  The same command goes on from there, and it does nothing when the run is complete. Before, the RAG tool copied a
+  passage from the documents for every question after the limit, and the run still ended as complete. An answer that
+  was written without the LLM because of a limit is never scored now.
+- The runner waits between the questions to respect the limit per minute, so the waiting is not in the measured time.
+  A reply from the cache counts with the time of its first call.
+- `--limit` takes cases from every category, and `--runs` is 1 unless you ask for more.
+- `eval.judge run --model` lets another model judge the answers than the one that wrote them.
+
 ## Phase 1: new domain and evaluation harness (unreleased)
 
 **New domain: Delta Cart, a fictional Egyptian online marketplace** (`DOMAIN=shop`, now the default)

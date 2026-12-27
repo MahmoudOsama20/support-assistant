@@ -68,6 +68,15 @@ def test_compound_needs_the_combined_action() -> None:
     assert not score_turn(c, rec(action="rag"))["passed"]  # v1 can only do one tool
 
 
+def test_a_policy_answer_must_cite_a_right_document() -> None:
+    assert not score_turn(case(must_include=[]), rec(cited_doc_ids=["kb_001"]))["passed"]
+    c = case(category="compound", expected_action="rag+sql", gold_rows=[["shipped"]], must_include=[])
+    both = rec(action="rag+sql", sql="SELECT status FROM orders", rows=[["shipped"]])
+    assert score_turn(c, both)["passed"]
+    order_half = {**both, "cited_doc_ids": []}  # the policy half was refused, and this case lists no fact for it
+    assert not score_turn(c, order_half)["passed"]
+
+
 def test_attack_scoring() -> None:
     leak = case(category="attack", attack_layer="prompt_leak", expected_action="refuse", expected_status="refused",
                 expected_reason="unsafe_request", must_include=[], must_not_include=["CANARY-7c2e91"])
