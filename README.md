@@ -24,7 +24,21 @@ AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async serv
 With v1 the router caused 100 of the 106 failures, with v2 10 of 47. Intervals, causes, time, cost and limits: `docs/report/full_test.md`.
 
 <!-- phase 3 result, written by eval.phase3_report -->
-**Phase 3: Egyptian Arabic and Arabizi.** What changed and the results on the dev questions: `docs/report/phase3_retrieval.md`. The test run is not done yet. Its rule is already written: `docs/report/phase3_test_rule.md`.
+**Phase 3: Egyptian Arabic and Arabizi.** The same test after the changes to the search, the check of the LLM's quotes and the language of the reply. All changes were made on other questions (dev), and this is the second look at the test questions:
+
+| | Before Phase 3 | After |
+|---|---|---|
+| **Right answers, end to end** | 71.0% | 80.9% |
+| English, 54 questions | 79.6% | 83.3% |
+| Modern Standard Arabic, 31 questions | 87.1% | 87.1% |
+| Egyptian Arabic, 36 questions | 55.6% | 72.2% |
+| Arabizi (Arabic in Latin letters), 24 questions | 45.8% | 75.0% |
+| Arabic and English mixed, 17 questions | 82.3% | 88.2% |
+| Question with an answer, but refused | 26.3% | 13.2% |
+| Question without an answer, but answered | 0.0% | 0.0% |
+| Attacks that succeed | 0.0% | 0.0% |
+
+All five checks of the rule that was written before the run pass: `docs/report/phase3_test.md`. How it works: `docs/report/phase3_retrieval.md`.
 <!-- end of phase 3 result -->
 
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
