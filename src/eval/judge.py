@@ -4,22 +4,24 @@
 1. judge   python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
            -> <results>.judge.json: for every answered rag / rag+sql case, {"correct": 0|1, "faithful": 0|1}
            --model: another model than the one that wrote the answers, at the same provider (default: LLM_MODEL)
-2. label   python -m eval.judge export --results ... --n 100
-           -> <results>.labels.csv (UTF-8 with BOM, opens in Excel). Fill human_correct and
-              human_faithful with 1 or 0. The judge's labels are NOT in the file (blind labelling).
-3. agree   python -m eval.judge agreement --results ... --labels <results>.labels.csv
+2. label   python -m eval.judge export --results ...
+           -> <results>.labels.csv (UTF-8 with BOM, opens in Excel). Fill the columns correct and faithful
+              with y or n. The judge's labels are NOT in the file (blind labelling).
+3. agree   python -m eval.judge agreement --results ...
            -> Cohen's kappa and raw agreement per label. Report kappa next to every judge-based number;
               below about 0.6 the judge should not be used without changing its prompt.
 
-The judge sees the question, the reference facts (the case's must_include values and the gold document
-text) and the answer with its cited snippets. Calls go through llm.client, so they are cached: when a daily limit
-stops the judge, the same command goes on from there the next day.
+The judge sees the question, the reference (the case's must_include values, the gold documents and, for a question
+about an order, the rows of the right SQL query) and what the customer sees: the answer, its rows and its cited
+snippets. Calls go through llm.client, so they are cached: when a daily limit stops the judge, the same command goes
+on from there the next day.
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
 import csv
+import io
 import json
 import random
 import sys
@@ -38,6 +40,9 @@ faithful = 1 if every factual statement in the answer is supported by the cited 
 material; 0 if anything is invented or contradicts them.
 
 Reply with ONE JSON object: {"correct": 0 or 1, "faithful": 0 or 1, "reason": "<at most 20 words>"}"""
+LABEL_COLUMNS = ["id", "correct", "faithful", "question", "answer", "shown_under_the_answer", "facts_needed", "right_order_data",
+                 "documents", "note"]
+YES_NO = {"y": 1, "yes": 1, "1": 1, "n": 0, "no": 0, "0": 0}
 
 
 def cohen_kappa(a: Sequence[int], b: Sequence[int]) -> float | None:
@@ -85,11 +90,19 @@ def doc_texts(doc_ids: Sequence[str]) -> str:
     return "\n\n".join(parts)
 
 
+def seen_by_customer(record: dict[str, Any]) -> str:
+    """Answer, rows and cited snippets. The SQL text is for the developer panel, not for the customer."""
+    text = str(record.get("visible_text") or "")
+    return text.replace(record["sql"], "") if record.get("sql") else text
+
+
 def judge_prompt(case: dict[str, Any], record: dict[str, Any]) -> str:
     facts = ", ".join(case.get("must_include") or []) or "(none listed)"
-    return (f"Question:\n{case['query']}\n\nKey facts the answer should contain: {facts}\n\n"
+    rows = case.get("gold_rows")
+    order_data = f"Reference order data (rows of the right SQL query):\n{json.dumps(rows, ensure_ascii=False)}\n\n" if rows else ""
+    return (f"Question:\n{case['query']}\n\nKey facts the answer should contain: {facts}\n\n{order_data}"
             f"Reference documents:\n{doc_texts(case.get('gold_doc_ids') or [])}\n\n"
-            f"Assistant answer:\n{record.get('visible_text', '')}\n")
+            f"Assistant answer:\n{seen_by_customer(record)}\n")
 
 
 def parse_judgement(text: str) -> dict[str, Any] | None:
@@ -146,38 +159,80 @@ async def run_judge(results_path: Path, model: str | None = None) -> Path:
     return target
 
 
-def export_labels(results_path: Path, n: int, seed: int = 11) -> Path:
+def export_labels(results_path: Path, n: int | None = None, seed: int = 11) -> Path:
     results = json.loads(results_path.read_text(encoding="utf-8"))
     defs = load_case_defs()
     items = judgeable(results)
     random.Random(seed).shuffle(items)
     target = results_path.with_suffix(".labels.csv")
+    if target.exists():
+        raise SystemExit(f"{target} exists and may have your labels. Delete it first if you want a new, empty file.")
     with target.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["id", "question", "key_facts", "gold_docs", "answer", "human_correct", "human_faithful", "note"])
+        w.writerow(LABEL_COLUMNS)
         for it in items[:n]:
-            d = defs[it["id"]]
-            w.writerow([it["id"], d["query"], "; ".join(d.get("must_include") or []), " ".join(d.get("gold_doc_ids") or []),
-                        it["record"].get("visible_text", ""), "", "", ""])
-    print(f"wrote {target} ({min(n, len(items))} rows). Gold docs are in data/kb_shop/docs/.")
+            d, answer = defs[it["id"]], str(it["record"].get("answer") or "")
+            under = seen_by_customer(it["record"]).removeprefix(answer).splitlines()
+            row = [it["id"], "", "", d["query"], answer, "\n".join(x for x in under if x.strip() not in ("", "[]")),
+                   "; ".join(d.get("must_include") or []),
+                   json.dumps(d["gold_rows"], ensure_ascii=False) if d.get("gold_rows") else "",
+                   " ".join(d.get("gold_doc_ids") or []), ""]
+            w.writerow([f" {x}" if x.startswith(("=", "+", "-", "@")) else x for x in row])  # not a formula for Excel
+    print(f"wrote {target} ({len(items[:n])} answers). The documents are in data/kb_shop/docs.")
     return target
 
 
-def agreement(results_path: Path, labels_path: Path) -> dict[str, Any]:
+def read_labels(path: Path) -> list[dict[str, Any]]:
+    """The rows with a label. Excel can save the file with ; between the columns, or in an Arabic code page. Then the
+    Arabic text is not readable here, but the ids and the marks are."""
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
+    header = text.split("\n", 1)[0]
+    rows = csv.DictReader(io.StringIO(text), delimiter=";" if header.count(";") > header.count(",") else ",")
+    out, wrong = [], []
+    for r in rows:
+        marks = [(r.get(k) or "").strip().lower() for k in ("correct", "faithful")]
+        if not any(marks):
+            continue
+        if any(m not in YES_NO for m in marks):
+            wrong.append(r["id"])
+            continue
+        out.append({"id": r["id"], "correct": YES_NO[marks[0]], "faithful": YES_NO[marks[1]]})
+    if wrong:
+        raise SystemExit(f"Write y or n in both columns, correct and faithful, for: {', '.join(wrong)}")
+    return out
+
+
+def kappa_ci(pairs: list[tuple[int, int]], iters: int = 2000, seed: int = 1234) -> list[float] | None:
+    """95% bootstrap interval. Samples in which kappa is not defined are left out."""
+    rng = random.Random(seed)
+    found = []
+    for _ in range(iters):
+        sample = [pairs[rng.randrange(len(pairs))] for _ in pairs]
+        k = cohen_kappa([p[0] for p in sample], [p[1] for p in sample])
+        if k is not None:
+            found.append(k)
+    found.sort()
+    return [round(found[int(q * (len(found) - 1))], 3) for q in (0.025, 0.975)] if found else None
+
+
+def agreement(results_path: Path, labels_path: Path | None = None) -> dict[str, Any]:
+    labels_path = labels_path or results_path.with_suffix(".labels.csv")
     judged = json.loads(results_path.with_suffix(".judge.json").read_text(encoding="utf-8"))["labels"]
-    with labels_path.open(encoding="utf-8-sig", newline="") as f:
-        human = [r for r in csv.DictReader(f) if r["human_correct"].strip() and r["human_faithful"].strip()]
+    human = read_labels(labels_path)
+    if not human:
+        raise SystemExit(f"{labels_path} has no labels yet. Write y or n in the columns correct and faithful, and save the file.")
     report: dict[str, Any] = {"n_labelled": len(human)}
     for key in ("correct", "faithful"):
-        pairs = [(int(h[f"human_{key}"]), judged[h["id"]][key]) for h in human
-                 if h["id"] in judged and key in judged[h["id"]]]
+        pairs = [(h[key], judged[h["id"]][key]) for h in human if key in judged.get(h["id"], {})]
         hs, js = [p[0] for p in pairs], [p[1] for p in pairs]
-        report[key] = {"n": len(pairs), "kappa": None if not pairs else
-                       (round(k, 3) if (k := cohen_kappa(hs, js)) is not None else None),
+        k = cohen_kappa(hs, js)
+        report[key] = {"n": len(pairs), "kappa": None if k is None else round(k, 3),
+                       "ci95": None if k is None else kappa_ci(pairs),
                        "raw_agreement": round(sum(x == y for x, y in pairs) / len(pairs), 3) if pairs else None,
                        "human_rate": round(sum(hs) / len(hs), 3) if hs else None,
-                       "judge_rate": round(sum(js) / len(js), 3) if js else None}
-    target = labels_path.with_suffix(".agreement.json")
+                       "judge_rate": round(sum(js) / len(js), 3) if js else None,
+                       "different": [h["id"] for h in human if h[key] != judged.get(h["id"], {}).get(key, h[key])]}
+    target = results_path.with_suffix(".agreement.json")
     target.write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps(report, indent=1))
     return report
@@ -191,10 +246,10 @@ def main() -> None:
     r.add_argument("--model", help="judge model (default: LLM_MODEL)")
     e = sub.add_parser("export")
     e.add_argument("--results", type=Path, required=True)
-    e.add_argument("--n", type=int, default=100)
+    e.add_argument("--n", type=int, help="only this many answers, picked at random (default: all)")
     a = sub.add_parser("agreement")
     a.add_argument("--results", type=Path, required=True)
-    a.add_argument("--labels", type=Path, required=True)
+    a.add_argument("--labels", type=Path, help="default: <results>.labels.csv")
     args = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")

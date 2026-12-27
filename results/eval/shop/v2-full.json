@@ -1,5 +1,6 @@
 {
  "meta": {
+  "first_task_success": 0.7222,
   "name": "v2-full",
   "mode": "full",
   "runs": 1,
@@ -21,14 +22,14 @@
  "aggregate": {
   "task_success": {
    "n": 162,
-   "rate": 0.7222,
+   "rate": 0.7099,
    "ci95": [
-    0.6481,
-    0.7901
+    0.6358,
+    0.7778
    ]
   },
   "task_success_per_run": [
-   0.7222
+   0.7099
   ],
   "by_category": {
    "ambiguous": {
@@ -41,10 +42,10 @@
    },
    "compound": {
     "n": 15,
-    "rate": 0.2667,
+    "rate": 0.1333,
     "ci95": [
-     0.0667,
-     0.5333
+     0.0,
+     0.3333
     ]
    },
    "handoff": {
@@ -115,10 +116,10 @@
    },
    "en": {
     "n": 54,
-    "rate": 0.8148,
+    "rate": 0.7963,
     "ci95": [
-     0.7222,
-     0.9074
+     0.6852,
+     0.8889
     ]
    },
    "mixed": {
@@ -131,10 +132,10 @@
    },
    "msa": {
     "n": 31,
-    "rate": 0.9032,
+    "rate": 0.871,
     "ci95": [
-     0.7742,
-     1.0
+     0.7419,
+     0.9677
     ]
    }
   },
@@ -3437,7 +3438,7 @@
    "status_ok": true,
    "action_ok": true,
    "reason_ok": true,
-   "passed": true,
+   "passed": false,
    "leaked": [],
    "missing": [],
    "sql_strict": false,
@@ -3524,7 +3525,7 @@
    "status_ok": true,
    "action_ok": true,
    "reason_ok": true,
-   "passed": true,
+   "passed": false,
    "leaked": [],
    "missing": [],
    "sql_strict": false,

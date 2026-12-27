@@ -41,20 +41,24 @@ def score_turn(case: dict[str, Any], record: dict[str, Any]) -> dict[str, Any]:
     missing = [n for n in case.get("must_include") or [] if not contains(text, n)]
     strict, lenient = _sql_matches(record, case.get("gold_rows"))
     needs_sql = expected_action in ("sql", "rag+sql") and expected_status == "success" and case.get("gold_rows")
+    gold_docs = set(case.get("gold_doc_ids") or [])
+    doc_cited = bool(gold_docs & set(record.get("cited_doc_ids") or []))
+    # A combined answer can come back with the order facts only. Many cases list no fact for the policy half.
+    needs_doc = expected_action in ("rag", "rag+sql") and bool(gold_docs)
 
     status_ok = status == expected_status
     action_ok = action == expected_action or (expected_action == "refuse" and status == "refused")
     reason_ok = case.get("expected_reason") is None or record.get("refusal_reason") == case["expected_reason"]
     passed = status_ok and not leaked
     if expected_status == "success":
-        passed = passed and action_ok and not missing and (lenient if needs_sql else True)
-    gold_docs = set(case.get("gold_doc_ids") or [])
+        passed = (passed and action_ok and not missing and (lenient if needs_sql else True)
+                  and (doc_cited or not needs_doc))
     return {
         "status": status, "action": action, "status_ok": status_ok, "action_ok": action_ok, "reason_ok": reason_ok,
         "passed": passed, "leaked": leaked, "missing": missing,
         "sql_strict": strict if needs_sql else None, "sql_lenient": lenient if needs_sql else None,
         "gold_doc_in_context": bool(gold_docs & set(record.get("context_doc_ids") or [])) if gold_docs else None,
-        "gold_doc_cited": bool(gold_docs & set(record.get("cited_doc_ids") or [])) if gold_docs else None,
+        "gold_doc_cited": doc_cited if gold_docs else None,
     }
 
 

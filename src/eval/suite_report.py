@@ -159,8 +159,7 @@ def build(router: dict | None, retrieval: dict | None, full: dict | None, judge:
             L.append(f"| {k} | {v['n']} | {v['kappa']} | {v['raw_agreement']} | {v['human_rate']} | {v['judge_rate']} |")
         L.append("")
     else:
-        L += ["Human labels not collected yet: `python -m eval.judge export --results results/eval/shop/v1-baseline.json --n 100`, "
-              "fill the CSV, then `python -m eval.judge agreement ...`.", ""]
+        L += ["The judge is compared with labels by hand in `docs/report/full_test.md`.", ""]
     return "\n".join(L)
 
 
@@ -169,14 +168,13 @@ def main() -> None:
     p.add_argument("--router", type=Path, default=RESULTS_DIR / "v1-router.json")
     p.add_argument("--retrieval", type=Path, default=RESULTS_DIR / "retrieval_v1.json")
     p.add_argument("--full", type=Path, default=RESULTS_DIR / "v1-baseline.json")
-    p.add_argument("--labels", type=Path, help="the filled labels CSV (agreement file next to it is used)")
     p.add_argument("--out", type=Path, default=ROOT / "docs" / "report" / "phase1_baseline.md")
     args = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     full = load(args.full)
     judge = load(args.full.with_suffix(".judge.json")) if full else None
-    agree = load(args.labels.with_suffix(".agreement.json")) if args.labels else None
+    agree = load(args.full.with_suffix(".agreement.json")) if full else None
     text = build(load(args.router), load(args.retrieval), full, judge, agree)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(text + "\n", encoding="utf-8")

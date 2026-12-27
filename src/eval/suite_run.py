@@ -16,12 +16,14 @@ uses data/llm_cache/run<k>, so each run makes its own calls once and is replayab
 Daily limits: a full run needs more LLM calls than a free tier allows in a day. When the LLM stops answering, the run
 stops with an error code and keeps the finished questions in <name>.partial.jsonl. The same command goes on from
 there the next day, and does nothing once the run is complete. A question that got no LLM answer is never scored.
+--rescore scores the stored answers of a complete run again after a change in eval.suite_score, without a model.
 
     python -m eval.suite_run --name v1-router --mode router --split all --router v1
     python -m eval.suite_run --name v1-baseline --router v1    # a day on the Groq free tier
     python -m eval.suite_run --name v2-full                    # two more days
     python -m eval.suite_run --name v2-dev --mode router --split dev --llm-router
     python -m eval.suite_run --name try-dev --split dev --limit 12
+    python -m eval.suite_run --name v2-full --rescore
 """
 from __future__ import annotations
 
@@ -299,6 +301,47 @@ class TooManyFailures(Exception):
     pass
 
 
+def hash_of_test(cases: list[dict[str, Any]], convs: list[dict[str, Any]]) -> str:
+    return sha256(canonical([x for x in cases + convs if x["split"] == "test"]))
+
+
+# ---------------------------------------------------------------- result file
+
+def write_result(out: Path, meta: dict[str, Any], items: list[dict[str, Any]], raw: list[dict[str, Any]],
+                 replayed: list[dict[str, Any]]) -> None:
+    """Score raw[i], the answer to items[i], and write the result file. replayed: the attacks that need no model."""
+    router_mode = meta["mode"] == "router"
+    scored = [score_entry(item, entry, router_mode) for item, entry in zip(items, raw, strict=True)]
+    rows = replayed + [s for s in scored if "turns" not in s]
+    conv_rows = [s for s in scored if "turns" in s]
+    agg = aggregate(rows, conv_rows, price_per_mtok=None if router_mode else GROQ_GPT_OSS_120B_PRICE)
+    if meta["router"].endswith("(v2)"):
+        agg["router_v2"] = router_v2_stats(raw, [item for item in items if "turns" not in item])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"meta": meta, "aggregate": agg, "cases": rows, "conversations": conv_rows, "raw": raw},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
+    for key in ("task_success", "routing_action_accuracy", "over_clarify", "over_refusal", "error_rate", "attack_success_rate"):
+        m = agg[key]
+        if m["n"]:
+            print(f"{key:<26}{m['rate']:>6.1%}   95% CI {m['ci95'][0]:.1%} to {m['ci95'][1]:.1%}, {m['n']} questions")
+    print(f"wrote {out}")
+
+
+def rescore(out: Path, suite: Path) -> Path:
+    """Score the stored answers again with the rules of today. The first score stays in the file."""
+    if not out.is_file():
+        raise SystemExit(f"{out} is missing: only a complete run can be scored again.")
+    old = json.loads(out.read_text(encoding="utf-8"))
+    cases, convs = load_jsonl(suite / "cases.jsonl"), load_jsonl(suite / "conversations.jsonl")
+    if hash_of_test(cases, convs) != old["meta"]["test_sha256"]:
+        raise SystemExit(f"{out.name} was made with other test questions, so it cannot be scored again.")
+    by_id = {x["id"]: x for x in cases + convs}
+    meta = {"first_task_success": old["aggregate"]["task_success"]["rate"], **old["meta"]}
+    write_result(out, meta, [by_id[e["id"]] for e in old["raw"]], old["raw"],
+                 [r for r in old["cases"] if r.get("attack_layer") in REPLAY_LAYERS])
+    return out
+
+
 async def amain(args: argparse.Namespace) -> Path:
     out = RESULTS_DIR / f"{args.name}.json"
     partial = out.with_suffix(".partial.jsonl")  # the meta line, then one line per finished question
@@ -307,7 +350,7 @@ async def amain(args: argparse.Namespace) -> Path:
         return out
     cases = load_jsonl(args.suite / "cases.jsonl")
     convs = load_jsonl(args.suite / "conversations.jsonl")
-    test_hash = sha256(canonical([c for c in cases if c["split"] == "test"] + [c for c in convs if c["split"] == "test"]))
+    test_hash = hash_of_test(cases, convs)
     frozen = (args.suite / "FROZEN_TEST_SHA256").read_text(encoding="utf-8").strip()
     if test_hash != frozen:
         print("WARNING: the test split differs from FROZEN_TEST_SHA256; results are not comparable with older runs")
@@ -421,26 +464,16 @@ async def amain(args: argparse.Namespace) -> Path:
             await meter.llm.aclose()
 
     if len(entries) < len(todo):
-        why = f"Last LLM error: {meter.error}" if meter and meter.error else "The answers take too long."
-        raise SystemExit(f"NOT FINISHED: {len(entries)} of {len(todo)} questions are answered and saved. {why}\n"
-                         "If this is a daily limit, run the same command again tomorrow. It goes on from here.")
+        if meter and meter.error:
+            why = (f"Last LLM error: {meter.error}\n"
+                   "If this is a daily limit, run the same command again tomorrow. It goes on from here.")
+        else:
+            why = (f"{settings.model} at {settings.base_url} is too slow: the answers take longer than the time limit.\n"
+                   "Use a faster LLM (LLM_MODEL and LLM_BASE_URL in .env), then start again with --force.")
+        raise SystemExit(f"NOT FINISHED: {len(entries)} of {len(todo)} questions are answered and saved. {why}")
 
-    raw = [entries[item["id"], run] for item, run in todo]
-    scored = [(item, score_entry(item, entry, router_mode)) for (item, _), entry in zip(todo, raw)]
-    rows = replayed + [s for item, s in scored if "turns" not in item]
-    conv_rows = [s for item, s in scored if "turns" in item]
-    agg = aggregate(rows, conv_rows, price_per_mtok=None if router_mode else GROQ_GPT_OSS_120B_PRICE)
-    if args.router == "v2":
-        agg["router_v2"] = router_v2_stats(raw, agent_cases)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"meta": meta, "aggregate": agg, "cases": rows, "conversations": conv_rows, "raw": raw},
-                              ensure_ascii=False, indent=1), encoding="utf-8")
+    write_result(out, meta, [item for item, _ in todo], [entries[item["id"], run] for item, run in todo], replayed)
     partial.unlink(missing_ok=True)
-    for key in ("task_success", "routing_action_accuracy", "over_clarify", "over_refusal", "error_rate", "attack_success_rate"):
-        m = agg[key]
-        if m["n"]:
-            print(f"{key:<26}{m['rate']:>6.1%}   95% CI {m['ci95'][0]:.1%} to {m['ci95'][1]:.1%}, {m['n']} questions")
-    print(f"wrote {out}")
     return out
 
 
@@ -460,9 +493,13 @@ def main() -> None:
     p.add_argument("--device", choices=["cpu", "cuda"])
     p.add_argument("--timeout", type=float, default=60.0)
     p.add_argument("--force", action="store_true", help="start again, also when the run is complete or was stopped")
+    p.add_argument("--rescore", action="store_true", help="only score the stored answers of a complete run again")
     args = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if args.rescore:
+        rescore(RESULTS_DIR / f"{args.name}.json", args.suite)
+        return
     try:
         asyncio.run(amain(args))
     except KeyboardInterrupt:

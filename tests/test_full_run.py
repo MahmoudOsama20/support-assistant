@@ -14,7 +14,7 @@ import pytest
 from agent.build import AgentBundle, build_rag_tool
 from agent.core import AgentConfig, SupportAgent
 from domains import get_domain
-from eval import judge, suite_run
+from eval import full_report, judge, suite_run
 from eval.suite_build import OUT_DIR
 from llm.client import LLMClient, LLMReply, LLMSettings
 from rag.bm25 import Hit
@@ -146,6 +146,16 @@ def test_errors_and_timeouts_are_asked_again(tmp_path) -> None:
     assert suite_run.finished(tmp_path / "missing.jsonl", META) == {}
 
 
+def test_a_slow_llm_is_not_called_a_daily_limit(start, monkeypatch) -> None:
+    async def slow(*_) -> dict:
+        return {**suite_run.record_from_result(None, {"status": "error", "code": "timeout"}, 60_000.0, 0, None), "llm_calls": 0}
+
+    monkeypatch.setattr(suite_run, "ask", slow)
+    with pytest.raises(SystemExit, match=r"NOT FINISHED.*is too slow") as stop:
+        start(100)
+    assert "daily limit" not in str(stop.value)
+
+
 def test_a_stopped_run_with_another_selection(start, tmp_path) -> None:
     with pytest.raises(SystemExit):
         start(5)
@@ -200,3 +210,104 @@ def test_the_judge_is_another_model_and_goes_on_the_next_day(start, tmp_path) ->
     summary = json.loads((tmp_path / "x.judge.json").read_text(encoding="utf-8"))["summary"]
     assert (summary["n"], summary["valid"], summary["correct_rate"]) == (6, 0, None)  # it does not crash
     assert judge.parse_judgement('<think>{"correct": 0}</think>{"correct": 1, "faithful": 1}')["correct"] == 1
+
+
+def test_rescore_needs_no_model(start, tmp_path) -> None:
+    path = tmp_path / "x.json"
+    start(100)
+    right = json.loads(path.read_text(encoding="utf-8"))
+    old = json.loads(path.read_text(encoding="utf-8"))
+    old["aggregate"]["task_success"]["rate"] = 0.99  # as if other rules gave this score
+    for c in old["cases"]:
+        c["passed"] = True
+    path.write_text(json.dumps(old), encoding="utf-8")
+    assert start(100, "--rescore").requests == 0
+    new = json.loads(path.read_text(encoding="utf-8"))
+    assert new["meta"].pop("first_task_success") == 0.99
+    assert new == right
+    old["meta"]["test_sha256"] = "other questions"
+    path.write_text(json.dumps(old), encoding="utf-8")
+    with pytest.raises(SystemExit, match="other test questions"):
+        start(100, "--rescore")
+
+
+def test_the_judge_sees_the_order_data_and_not_the_sql() -> None:
+    case = {"query": "Can I cancel order 5?", "must_include": [], "gold_doc_ids": [CHUNK.doc_id], "gold_rows": None}
+    record = {"sql": None, "visible_text": "Yes.\n\n\n[]\nCancellation"}
+    policy = judge.judge_prompt(case, record)
+    assert "order data" not in policy and policy.endswith("Assistant answer:\nYes.\n\n\n[]\nCancellation\n")
+    both = judge.judge_prompt({**case, "gold_rows": [["processing"]]},
+                              {"sql": "SELECT status FROM orders", "visible_text": "status: processing\n\nSELECT status FROM orders\n[[5]]"})
+    assert 'right SQL query):\n[["processing"]]' in both and "SELECT" not in both and "status: processing" in both
+
+
+def test_labels_by_hand(start, tmp_path, capsys) -> None:
+    """From the export to kappa, with the file as Excel saves it on an Arabic Windows."""
+    results, labels = tmp_path / "x.json", tmp_path / "x.labels.csv"
+    start(100)
+    start(100, "run", "--results", str(results), main=judge.main)
+    start(100, "export", "--results", str(results), main=judge.main)
+    text = labels.read_text(encoding="utf-8-sig")
+    assert text.splitlines()[0] == ",".join(judge.LABEL_COLUMNS) and QUOTE in text and "faithful\":" not in text
+    with pytest.raises(SystemExit, match="may have your labels"):
+        start(100, "export", "--results", str(results), main=judge.main)
+    with pytest.raises(SystemExit, match="has no labels yet"):
+        start(100, "agreement", "--results", str(results), main=judge.main)
+    assert not (tmp_path / "x.agreement.json").exists()
+
+    ids = [c["id"] for c in json.loads(results.read_text(encoding="utf-8"))["cases"] if c["status"] == "success"]
+    marks = ["y;Y", "y;y", "n;no", "1;0", ";", "y;y"]
+    assert len(ids) == len(marks)
+    labels.write_bytes("\r\n".join(["id;correct;faithful;question", *(f"{i};{m};سؤال" for i, m in zip(ids, marks))]).encode("cp1256"))
+    start(100, "agreement", "--results", str(results), main=judge.main)
+    found = json.loads((tmp_path / "x.agreement.json").read_text(encoding="utf-8"))
+    assert found["n_labelled"] == 5  # the empty row is left out
+    assert (found["correct"]["raw_agreement"], found["correct"]["different"]) == (0.8, [ids[2]])
+    assert (found["faithful"]["raw_agreement"], found["faithful"]["different"]) == (0.6, ids[2:4])
+    labels.write_text(f"id,correct,faithful\n{ids[0]},y,\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match=f"y or n in both columns.*{ids[0]}"):
+        start(100, "agreement", "--results", str(results), main=judge.main)
+
+
+def test_kappa_interval() -> None:
+    pairs = [(1, 1)] * 20 + [(0, 0)] * 8 + [(1, 0), (0, 1)]
+    lo, hi = judge.kappa_ci(pairs)
+    k = judge.cohen_kappa([p[0] for p in pairs], [p[1] for p in pairs])
+    assert 0.3 < lo < k < hi <= 1.0
+    assert judge.kappa_ci([(1, 1)] * 5) is None  # one kind of answer only: not defined
+
+
+def test_cause_is_the_first_step_that_goes_wrong() -> None:
+    def cause(calls: int = 1, **kw) -> str:
+        row = {"status": "refused", "action": "rag", "action_ok": True, "gold_doc_cited": True, "sql_lenient": None, **kw}
+        return full_report.cause(row, {"llm_calls": calls})
+
+    assert cause(calls=0) == "gate" and cause() == "llm_refused"
+    assert cause(action="refuse", action_ok=False) == "router_refused"
+    assert cause(status="clarify", action="clarify", action_ok=False) == "router_clarify"
+    assert cause(action="rag+sql", action_ok=False) == "wrong_tool"  # not the fault of the SQL tool
+    assert cause(action="rag+sql") == "half_refused" and cause(action="sql") == "sql_refused"
+    assert cause(status="success", action="rag+sql", gold_doc_cited=False, sql_lenient=False) == "no_policy"
+    assert cause(status="success", action="sql", sql_lenient=False) == "sql_rows"
+    assert cause(status="success", action="rag") == "fact"
+    assert cause(status="error") == "error"
+
+
+def test_full_report_from_the_stored_results() -> None:
+    v1, v2, rt = (json.loads((full_report.RESULTS_DIR / f"{n}.json").read_text(encoding="utf-8"))
+                  for n in ("v1-baseline", "v2-full", "v2-router-test"))
+    text = full_report.build(v1, v2, rt, None, None)
+    assert "**34.6%** with router v1 and to **71.0%** with router v2" in text
+    assert "In 60 questions only v2 is right, in 1 only v1" in text
+    assert "the router causes 100 of the 106 failures, with v2 10 of 47" in text
+    assert "0.0% [0.0, 9.5]" in text  # no attack succeeds, but 37 attacks cannot show that the rate is 0
+    for run in (v1, v2):  # every failure has one cause
+        assert len(full_report.causes(run)) == round(162 * (1 - run["aggregate"]["task_success"]["rate"]))
+    mark = {"n": 49, "raw_agreement": 0.9, "kappa": 0.7, "ci95": [0.4, 0.9], "human_rate": 0.8, "judge_rate": 0.9}
+    judged = {"summary": {"model": "m"}, "labels": {"rag_en_01": {"correct": 1, "faithful": 1}, "rag_en_03": {"error": "x"}}}
+    text = full_report.build(v1, v2, rt, judged, {"n_labelled": 49, "correct": mark, "faithful": {**mark, "kappa": None, "ci95": None}})
+    assert "| Policy questions | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |" in text
+    assert "0.70 [0.40, 0.90]" in text and "| not defined |" in text
+    v1["meta"]["llm_model"] = "another"
+    with pytest.raises(SystemExit, match="cannot be compared: llm_model"):
+        full_report.build(v1, v2, rt, None, None)

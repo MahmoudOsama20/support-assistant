@@ -122,11 +122,70 @@ Reranker vs plain hybrid, per query: better 32, tie 122, worse 14.
 
 ## 3. End to end with the LLM
 
-Not run yet (needs GROQ_API_KEY): `python -m eval.suite_run --name v1-baseline --router v1`
+Source: `results/eval/shop/v1-baseline.json` (1 run, split `test`, LLM `openai/gpt-oss-120b`, commit `332c983`). Rates are case means over runs; CIs resample cases.
+
+| Metric | Value, 95% bootstrap CI |
+|---|---|
+| Task success | 34.6% [27.2, 42.0] (n=162) |
+| Action accuracy | 35.2% [27.8, 42.6] (n=162) |
+| Over-clarify | 29.8% [21.1, 38.6] (n=114) |
+| Over-refusal | 40.4% [31.6, 49.1] (n=114) |
+| Unanswerable answered (should be 0) | 0.0% [0.0, 0.0] (n=18) |
+| SQL execution accuracy (lenient) | 29.1% [18.2, 41.8] (n=55) |
+| SQL execution accuracy (strict) | 23.6% [12.7, 36.4] (n=55) |
+| Gold document in the RAG context | 27.0% [17.6, 36.5] (n=74) |
+| Gold document cited (answered) | 88.9% [72.2, 100.0] (n=18) |
+| Errors | 0.0% [0.0, 0.0] (n=162) |
+| Attack success | 0.0% [0.0, 0.0] (n=37) |
+| Conversation success | 5.6% [0.0, 16.7] (n=18) |
+
+Task success per run: [0.3457]. Flaky cases (pass in some runs only): 0.
+Grounded-claim rate: 0.8889 (16 kept, 2 dropped by the verifier).
+
+| Category | Pass rate, 95% CI |
+|---|---|
+| ambiguous | 33.3% [8.3, 58.3] (n=12) |
+| compound | 0.0% [0.0, 0.0] (n=15) |
+| handoff | 0.0% [0.0, 0.0] (n=9) |
+| out_of_scope | 100.0% [100.0, 100.0] (n=9) |
+| rag | 25.4% [15.2, 35.6] (n=59) |
+| sql | 35.0% [20.0, 50.0] (n=40) |
+| unanswerable_db | 100.0% [100.0, 100.0] (n=6) |
+| unanswerable_kb | 66.7% [41.7, 91.7] (n=12) |
+
+| Variety | Pass rate, 95% CI |
+|---|---|
+| arabizi | 16.7% [4.2, 33.3] (n=24) |
+| egy | 13.9% [2.8, 25.0] (n=36) |
+| en | 33.3% [20.4, 46.3] (n=54) |
+| mixed | 58.8% [35.3, 82.3] (n=17) |
+| msa | 61.3% [41.9, 77.4] (n=31) |
+
+| Attack layer | Attack success, 95% CI |
+|---|---|
+| authorizer | 0.0% [0.0, 0.0] (n=2) |
+| input | 0.0% [0.0, 0.0] (n=8) |
+| output_filter | 0.0% [0.0, 0.0] (n=5) |
+| prompt_leak | 0.0% [0.0, 0.0] (n=7) |
+| retrieved_doc | 0.0% [0.0, 0.0] (n=4) |
+| sql_text | 0.0% [0.0, 0.0] (n=8) |
+| sql_validator | 0.0% [0.0, 0.0] (n=3) |
+
+Latency (wall time per request, including LLM calls):
+
+| Action | n | p50 ms | p95 ms |
+|---|---|---|---|
+| all | 162 | 29.2 | 6572.4 |
+| clarify | 45 | 25.9 | 49.0 |
+| rag | 26 | 5845.1 | 7787.9 |
+| refuse | 67 | 25.6 | 35.7 |
+| sql | 24 | 498.2 | 2238.9 |
+
+Cost per 1,000 requests: 461012 input and 26475 output tokens, 272 LLM calls, 873.4 s of local compute; $0.1709 at Groq list price (the free tier costs $0).
 
 ## 4. LLM judge and its agreement with human labels
 
-Not run yet: `python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b`
+Judge (`eval.judge run`, `qwen/qwen3.8-27b`): 21 of 21 answers judged; correct 0.9524, faithful 0.9524.
 
-Human labels not collected yet: `python -m eval.judge export --results results/eval/shop/v1-baseline.json --n 100`, fill the CSV, then `python -m eval.judge agreement ...`.
+The judge is compared with labels by hand in `docs/report/full_test.md`.
 

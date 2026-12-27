@@ -1,5 +1,6 @@
 {
  "meta": {
+  "first_task_success": 0.3457,
   "name": "v1-baseline",
   "mode": "full",
   "runs": 1,

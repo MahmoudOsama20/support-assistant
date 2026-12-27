@@ -47,8 +47,9 @@ eval-full:  ## Real answers on the frozen test split, router v1 and v2 (needs GR
 	uv run python -m eval.suite_run --name v1-baseline --router v1
 	uv run python -m eval.suite_run --name v2-full
 
-report:  ## docs/report/phase1_baseline.md from the result files
+report:  ## docs/report/phase1_baseline.md and full_test.md from the result files
 	uv run python -m eval.suite_report
+	uv run python -m eval.full_report
 
 lint:  ## Ruff lint (includes import sorting)
 	uv run ruff check src tests scripts
