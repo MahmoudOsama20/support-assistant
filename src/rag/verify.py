@@ -14,6 +14,8 @@ the first version of this check dropped correct answers because of that. So thes
 * A number of the order facts, which come from the database: "it came 25 days late, so you get 10%, up to 500 EGP". The claim must
   also have a number of the quote, and the number of the order may not stand where the rule has another one: "within 48 days"
   for "within 14 days". Numbers of the rule that are left out are shown by rag.answer.with_limits.
+* The percentage of the rule, applied to what was paid for the order: 268 EGP for "10% of the order value" and 2680 EGP. Code does
+  the calculation again. An amount above another amount of the rule ("up to a maximum of 500 EGP") is not allowed.
 """
 from __future__ import annotations
 
@@ -31,6 +33,8 @@ MIN_WORDS_FOR_TYPO = 5
 IGNORED_NUMBERS = {"1", "2"}  # Arabic writes these as words (يوم واحد, يومان)
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 _RANGE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?) (?:to|الي) (\d+(?:\.\d+)?)")  # after normalisation
+_AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:egp|جنيه)", re.IGNORECASE)
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*[%٪]")
 _LEFT_OUT = re.compile(r"\.{3,}|…")
 _SENTENCE_END = re.compile(r"(?<=[.!?؟])\s+")
 
@@ -96,6 +100,15 @@ def _evidence(parts: list[str], chunk: Chunk) -> str | None:
     return " ".join([chunk.title, *(s for _, s in sentences[first:last + 1])])
 
 
+def shares(numbers: set[str], rule: str, facts: str) -> set[str]:
+    """The numbers that are a percentage of the rule, applied to an amount of the order facts, to the cent or to the pound."""
+    limits = [float(x) for x in _AMOUNT.findall(normalize_text(rule))]
+    values = [float(percent) * float(paid) / 100 for percent in _PERCENT.findall(normalize_text(rule))
+              for paid in _AMOUNT.findall(normalize_text(facts))]
+    allowed = [v for v in values if all(v <= limit for limit in limits)]
+    return {n for n in numbers if any(abs(float(n) - v) < 0.006 or ("." not in n and abs(float(n) - v) <= 0.5) for v in allowed)}
+
+
 def _around(text: str, numbers: set[str]) -> set[tuple[str, str]]:
     """The word before and the word after each of these numbers."""
     words = ["", *_words(text).split(), ""]
@@ -104,6 +117,7 @@ def _around(text: str, numbers: set[str]) -> set[tuple[str, str]]:
 
 def _numbers_ok(claim: str, quote: str, evidence: str, question: str, facts: str) -> bool:
     claimed, quoted, order = claim_numbers(claim), claim_numbers(quote), claim_numbers(facts)
+    order |= shares(claimed, evidence, facts)
     asked = claim_numbers(question) | order
     ranges = [(float(low), float(high)) for low, high in _RANGE.findall(_words(quote))]
     extra = {n for n in claimed - quoted if not (n in asked and any(low < float(n) < high for low, high in ranges))}

@@ -92,3 +92,12 @@ def test_only_equal_runs_are_compared() -> None:
     after["meta"]["llm_model"] = "another-model"
     with pytest.raises(SystemExit, match="llm_model"):
         report.build(stored(), after, None, QUERIES)
+
+
+def test_the_percentage_of_the_order_is_not_an_invented_number() -> None:
+    row = ["delivered", "2026-01-13 15:38:14", "2025-12-19", "2025-11-25 20:39:58", 2680.0, "credit_card", 2, "bed_bath_table"]
+    r = {"id": "q", "action": "rag+sql", "status": "answered", "cited_doc_ids": ["kb_005"], "rows": [row], "sql": "SELECT x AS total_paid",
+         "answer": "It came 25 days late.\n\nYou get 268 EGP, 10% of the order value, up to 500 EGP."}
+    assert report.invented_numbers({"raw": [r]}, {"q": ""}) == {}
+    r["answer"] += " Or 286 EGP."
+    assert report.invented_numbers({"raw": [r]}, {"q": ""}) == {"q": ["286"]}

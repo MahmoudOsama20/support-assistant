@@ -121,3 +121,22 @@ def test_claims_that_compare_an_order_with_a_rule(chunk: Chunk, text: str, ok: b
     raw = {"text": text, "chunk_id": chunk.chunk_id, "quote": chunk.text}
     assert bool(verify_claims([raw], [chunk], "", facts)[0]) is ok
     assert text.startswith("Yes, your plan has 12") or not verify_claims([raw], [chunk], "", "")[0]
+
+
+@pytest.mark.parametrize(("text", "paid", "ok"), [
+    ("You get a voucher worth 268 EGP (10% of the order value, within the maximum of 500 EGP).", 2680.0, True),
+    ("You get 10%, which is 44.09 EGP (the order was 440.9 EGP, the maximum is 500 EGP).", 440.9, True),
+    ("ستحصل على قسيمة بقيمة 10% من قيمة الطلب (85.58 جنيه) بحد أقصى 500 جنيه لأن الطلب تأخر أكثر من 7 أيام.", 855.8, True),
+    ("You get a voucher worth 144 EGP (10% of the order value, up to 500 EGP).", 1441.2, True),
+    ("You get a voucher worth 286 EGP (10% of the order value, up to 500 EGP).", 2680.0, False),  # wrong calculation
+    ("You get a voucher worth 800 EGP (10% of the order value, up to 500 EGP).", 8000.0, False),  # above the maximum
+    ("You get a voucher worth 800 EGP (10% of the order value).", 8000.0, False),
+])
+def test_a_percentage_of_the_order_is_calculated_again(text: str, paid: float, ok: bool) -> None:
+    raw = {"text": text, "chunk_id": LATE.chunk_id, "quote": LATE.text}
+    assert bool(verify_claims([raw], [LATE], "", f"Paid: {paid} EGP in total, with credit_card")[0]) is ok
+
+
+def test_the_maximum_of_the_rule_counts_when_the_quote_leaves_it_out() -> None:
+    raw = {"text": "You get 10% of the order value, 800 EGP.", "chunk_id": LATE.chunk_id, "quote": "worth 10% of the order value"}
+    assert verify_claims([raw], [LATE], "", "Paid: 8000.0 EGP in total")[1][0]["reason"] == "number_not_in_quote"

@@ -76,11 +76,16 @@ The run `dev-agent` (gpt-oss-120b): 7 of 10 combined questions and 7 of 12 conve
 wrong conversations, the user got the order facts and "I could not find a store policy", although the search finds the right document. The other
 3 conversations fail in the first message: the router (2) and "delivered: Yes" without the date (1).
 
-The run did not store why the policy was missing. The likely cause is the check of the numbers in `rag.verify`. A claim with a
-number of the order had to repeat every number of the rule, so "your order came 25 days late, so you get 10%, up to 500 EGP" was dropped
-because "7 days" is not in it. Now such a claim is kept, and the answer shows the quoted rule with the missing number. "12 installments" is
-also accepted for the rule "11 to 24 installments" when the 12 comes from the order. The prompt was not changed. From now on a run stores the
-dropped claims of combined answers too.
+The check of the numbers in `rag.verify` had dropped the answers. It took two steps to find out why, because the first run did not store
+dropped claims:
+
+1. A claim with a number of the order had to repeat every number of the rule, and "12 installments" did not count for the rule "11 to 24
+   installments" when the 12 came from the order. This repaired one conversation (`dev-agent-2`: 7 of 10 and 8 of 12).
+2. The other four claims had an amount that the LLM calculated, such as "268 EGP (10% of the order value)". All four amounts are correct. Now
+   code does the calculation again and keeps the claim when the amount is the percentage of the rule, applied to what was paid, and not
+   above the maximum of the rule. Any other new number is still dropped.
+
+The prompt was not changed.
 
 ## Not in this phase
 

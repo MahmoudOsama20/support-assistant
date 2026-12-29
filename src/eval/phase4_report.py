@@ -21,11 +21,12 @@ from eval.judge import doc_texts, load_case_defs
 from eval.phase3_report import MAX_UNANSWERABLE_ANSWERED, SAME
 from eval.suite_report import load
 from eval.suite_run import RESULTS_DIR, ROOT
-from rag.verify import IGNORED_NUMBERS
+from rag.verify import IGNORED_NUMBERS, shares
 from routing.ship_check import mcnemar_exact
 
 DEV_COMBINED, DEV_CONVERSATIONS = (8, 10), (7, 12)  # at least so many right, of so many
 MAX_NEWLY_WRONG = 1
+PAID_COLUMN = 4  # total_paid in shopdb.order_facts.QUERY
 README_BLOCK = re.compile(r"(<!-- phase 4 result, [^\n]*-->\n).*?(<!-- end of phase 4 result -->)", re.S)
 
 
@@ -55,7 +56,11 @@ def invented_numbers(result: dict[str, Any], queries: dict[str, str]) -> dict[st
         if r.get("action") == "rag+sql" and r.get("status") == "answered" and r["cited_doc_ids"]:
             facts, _, policy = r["answer"].partition("\n\n")
             known = [doc_texts(r["cited_doc_ids"]), facts, str(r["rows"]), queries[r["id"]]]
-            if left := [n for n in unsupported_numbers(policy, known) if n not in IGNORED_NUMBERS]:
+            unknown = set(unsupported_numbers(policy, known)) - IGNORED_NUMBERS
+            if "total_paid" in (r["sql"] or ""):  # the fixed query of shopdb.order_facts: 10% of what was paid is not invented
+                paid = f"{r['rows'][0][PAID_COLUMN]} EGP"
+                unknown -= {n for doc in r["cited_doc_ids"] for line in doc_texts([doc]).splitlines() for n in shares(unknown, line, paid)}
+            if left := sorted(unknown):
                 found[r["id"]] = left
     return found
 
@@ -144,7 +149,7 @@ def for_readme(before: dict[str, Any], after: dict[str, Any], results: list[tupl
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--check-dev", action="store_true", help="stop with an error if the dev run is not good enough for the test run")
-    p.add_argument("--dev", type=Path, default=RESULTS_DIR / "dev-agent-2.json")
+    p.add_argument("--dev", type=Path, default=RESULTS_DIR / "dev-agent-3.json")
     p.add_argument("--before", type=Path, default=RESULTS_DIR / "v2-search.json")
     p.add_argument("--after", type=Path, default=RESULTS_DIR / "v2-agent.json")
     p.add_argument("--out", type=Path, default=ROOT / "docs" / "report" / "phase4_test.md")

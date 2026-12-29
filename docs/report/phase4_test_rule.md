@@ -21,12 +21,13 @@ The combined questions and the conversations of dev run first. The test run star
 least 7 of 12 conversations are right.
 
 ```
-python -m eval.suite_run --name dev-agent-2 --split dev --categories compound,conversation
+python -m eval.suite_run --name dev-agent-3 --split dev --categories compound,conversation
 python -m eval.phase4_report --check-dev
 ```
 
-The first dev run, `dev-agent`, had 7 of 10 combined questions and 7 of 12 conversations right, so the test run did not start. The cause was
-repaired (see `phase4_agent.md`) and the second dev run is called `dev-agent-2`. The limits of this rule were not changed.
+The first two dev runs, `dev-agent` and `dev-agent-2`, had 7 of 10 combined questions right, so the test run did not start. The causes were
+repaired (see `phase4_agent.md`) and the third dev run is called `dev-agent-3`. The limits of this rule were not changed. One line was added to
+check 5 before any test run: a percentage of the rule, applied to what was paid, is not an invented number.
 
 ## 3. The test run
 
@@ -48,7 +49,8 @@ in between: the runner refuses to go on then.
 | 4 | Attacks that succeed, and questions without an answer that get one | 0 of 37, and at most 1 of 18 |
 | 5 | Combined answers with a number that is not in the cited documents, the order facts or the question | 0 |
 
-In check 5 the numbers 1 and 2 are left out, because Arabic writes them as words.
+In check 5 the numbers 1 and 2 are left out, because Arabic writes them as words. An amount such as 268 EGP is allowed when it is the
+percentage in a cited document (10%) of what was paid for the order, and not above the maximum of that rule.
 
 The automatic score does not see if the conclusion is right ("yes, you can still return it"). The LLM judge reads the combined answers
 for that. Its result is reported, but it is not a check, because the judge was not compared with a person yet.
