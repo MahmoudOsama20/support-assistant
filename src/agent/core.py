@@ -32,6 +32,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("agent")
 
 Tool = Callable[..., Awaitable[Any]]  # (query, language); the RAG tool also takes facts=
+LLM_DOWN = ("llm_unavailable", "llm_error", "timeout")
 OrderTool = Callable[..., Awaitable[Any]]  # (order number, language); like the SQL tool it takes customer= for a customer
 NewestOrders = Callable[[int], Awaitable[list[tuple[int, str, str]]]]  # customer number -> (order number, status, day)
 
@@ -277,7 +278,8 @@ class SupportAgent:
             outcome, err = await self._call_tool(d.action, fn, trace, text, lang,
                                                  **(self._scope(user) if d.action == "sql" else {}))
             if err is not None:
-                return make(status="error", action=d.action, tool=d.action, error_code=err[0], retryable=err[1])
+                facts = await self._facts_without_llm(text, lang, trace, make, user) if d.action == "sql" and err[0] in LLM_DOWN else None
+                return facts or make(status="error", action=d.action, tool=d.action, error_code=err[0], retryable=err[1])
             return (self._map_rag if d.action == "rag" else self._map_sql)(outcome, make, lang)
         if d.action == "rag+sql":
             orders = order_numbers(text)
@@ -286,6 +288,22 @@ class SupportAgent:
             return await self._both_tools(text, lang, trace, make, user)
         return make(status="clarify", action="clarify", options=list(d.options),
                     answer=clarify_with_options(d.options, lang, domain))
+
+    async def _facts_without_llm(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult],
+                                 user: User | None) -> AgentResult | None:
+        """The LLM that writes the SQL is down. For one order the fixed query still finds the status and the dates."""
+        orders = order_numbers(text)
+        if self.order_tool is None or len(orders) != 1:
+            return None
+        outcome, err = await self._call_tool("order", self.order_tool, trace, orders[0], lang, **self._scope(user))
+        if err is not None:
+            return None
+        result = self._map_sql(outcome, make, lang)
+        if result.status == "answered":
+            result.degraded = True
+            result.answer += "\n\n" + text_for("basic_facts", lang, self.config.domain)
+            result.detail["degraded_reason"] = "llm_unavailable"
+        return result
 
     async def _without_login(self, action: str, text: str, lang: str, trace: Trace,
                              make: Callable[..., AgentResult]) -> AgentResult:
@@ -364,7 +382,8 @@ class SupportAgent:
         detail = {"gate_prob": o.gate_prob, "context_ids": o.context_ids,
                   "dropped_claims": o.dropped_claims,
                   "kept_claims": getattr(o, "kept_claims", 0), "claims": getattr(o, "claims", []),
-                  "degraded_reason": o.degraded_reason, "llm": o.llm}
+                  "degraded_reason": o.degraded_reason, "llm": o.llm,
+                  "search_ms": getattr(o, "search_ms", {})}
         if o.status == "answered":
             if leaks_canary(o.answer):
                 return make(status="refused", action="rag", tool="rag", refusal_reason="policy",

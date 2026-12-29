@@ -487,6 +487,7 @@ def test_agent_needs_exactly_one_router() -> None:
 def test_router_settings(monkeypatch) -> None:
     import agent.build
     from service.app import _build_real_agent
+    from service.metrics import Metrics
     from service.settings import Settings
 
     seen: dict = {}
@@ -498,7 +499,7 @@ def test_router_settings(monkeypatch) -> None:
             monkeypatch.delenv(name, raising=False)
         for name, value in env.items():
             monkeypatch.setenv(name, value)
-        _build_real_agent(Settings(_env_file=None))
+        _build_real_agent(Settings(_env_file=None), Metrics())
         return seen["router"]
 
     assert router() == "v2" and seen["router_run"] == DEFAULT_RUN     # v2 passed the ship rule

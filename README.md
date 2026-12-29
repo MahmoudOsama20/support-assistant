@@ -92,7 +92,7 @@ uv run python scripts/download_massive.py  # MASSIVE (only needed by the Part A 
 
 `uv sync` installs the project in editable mode, so every module runs as `python -m <package>.<module>` with no `sys.path` changes. Inside the activated venv (`.venv\Scripts\Activate.ps1`) you can drop the `uv run` prefix. On Kaggle or Colab, use `pip install -e .` first.
 
-The test suite needs no model download: without MASSIVE the 23 `data`-marked tests are skipped. The first service start also downloads bge-m3 and the reranker (several GB) and builds the dense index. `download_massive.py` rewrites the timestamp in the tracked `data/massive/MANIFEST.json`; restore it with `git checkout data/massive/MANIFEST.json` if you do not want that change.
+The test suite needs no model download: without MASSIVE the 23 `data`-marked tests are skipped. The first service start also downloads the two search models (1.2 GB in 8-bit form for a CPU, about 5 GB for a GPU) and builds the dense index. `download_massive.py` rewrites the timestamp in the tracked `data/massive/MANIFEST.json`; restore it with `git checkout data/massive/MANIFEST.json` if you do not want that change.
 
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
@@ -111,7 +111,7 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first six need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, 100 for dev and test after Phase 4, and 95 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
+Evaluate. The first seven need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, 100 for dev and test after Phase 4, and 95 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
@@ -120,6 +120,7 @@ uv run python -m eval.rewrite_check
 uv run python -m eval.followup_check --search
 uv run python -m eval.access_check
 uv run python -m eval.login_check
+uv run python -m eval.load_test
 uv run python -m eval.suite_run --name v1-baseline --router v1
 uv run python -m eval.suite_run --name v2-full
 uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
@@ -176,7 +177,7 @@ python -m agent.ask_agent --customer 9520 "Where is my last order?"
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`), `GET /livez` and `GET /readyz` (for Docker), and `GET /metrics` (Prometheus). Too many questions in a short time get status 429 with `Retry-After`. CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
 ## Web UI (Next.js + TypeScript + Tailwind CSS)
 
@@ -214,7 +215,7 @@ docker compose up -d
 docker compose ps                            # healthy after the models load (start_period 180 s)
 ```
 
-CPU image. Models are not baked in. The DB and the classifiers are mounted read-only. Compose defaults `LLM_MODEL` to `openai/gpt-oss-20b` (dev); set `$env:LLM_MODEL` to match the results.
+CPU image. Models are not baked in. The DB and the classifiers are mounted read-only. With `-f compose.yaml -f compose.monitoring.yaml` you also get Prometheus, a Grafana dashboard and Phoenix for traces. How to run and watch it: `docs/operations.md`.
 
 ## Development
 

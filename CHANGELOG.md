@@ -2,6 +2,20 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 6, part 1: ready to run (unreleased)
+
+- Search on a CPU uses 8-bit models (ONNX Runtime): the median search takes 1.0 s instead of 2.8 s, with the same quality on 237 open questions.
+  The rule was written before the results: `docs/report/phase6_onnx_rule.md`. A GPU keeps the full models. `SEARCH_MODELS=full` brings them back.
+- **Fixed:** under load the service could stop answering. Searches of requests that had timed out went on side by side and took all threads.
+- `llm.fallback`: a circuit breaker, and a backup LLM (Ollama) for policy answers. It never writes SQL. Without the LLM, a question about
+  one order still gets its status and dates.
+- Limits: 20 questions a minute for each caller, 60 for all, 30 at the same time, 16 KB for a request.
+- `GET /metrics` (Prometheus), `/livez`, `/readyz`, and OpenTelemetry traces. None of them hold texts, names or order numbers.
+- `compose.monitoring.yaml`: Prometheus with four alerts, a Grafana dashboard and Phoenix.
+- `eval.load_test` with `eval.fake_llm`: 1, 5 and 20 users without LLM quota. Report: `docs/report/phase6_production.md`.
+- The Docker image uses the same LLM as the evaluations (`gpt-oss-120b`), and its port is open for this PC only.
+- `eval.login_check --llm` accepts SQL that finds the newest order without its number.
+
 ## Phase 5: security and login (unreleased)
 
 - Login: `POST /login`, `GET /me`, and accounts with the role customer or support agent (`python -m service.accounts demo`). The web page

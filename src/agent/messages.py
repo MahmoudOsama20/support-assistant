@@ -67,6 +67,10 @@ SHOP_MESSAGES["login_for_order"] = {
     "en": "This is the general rule. To check it for your order, please sign in.",
     "ar": "هذه هي القاعدة العامة. لمعرفة ما ينطبق على طلبك، من فضلك سجّل الدخول.",
 }
+SHOP_MESSAGES["basic_facts"] = {
+    "en": "Right now I can only see the basic facts of the order. For more, please ask again in a few minutes.",
+    "ar": "أستطيع الآن عرض المعلومات الأساسية للطلب فقط. لمعرفة المزيد، من فضلك أعد السؤال بعد دقائق.",
+}
 
 # Router v2: what a clarifying question offers, by router label.
 OPTION_TEXT: dict[str, dict[str, str]] = {

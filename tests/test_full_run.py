@@ -53,7 +53,7 @@ def start(monkeypatch, tmp_path):
 
     def build_agent(**_) -> AgentBundle:
         llm = client(LLMSettings.from_env())
-        retriever = SimpleNamespace(retrieve=lambda query, k: SimpleNamespace(final=[Hit(CHUNK, 3.0)]))
+        retriever = SimpleNamespace(retrieve=lambda query, k: SimpleNamespace(final=[Hit(CHUNK, 3.0)], timings_ms={}))
         route = SimpleNamespace(labels=["kb_question", "data_lookup", "out_of_scope", "unsafe_request"],
                                 predict=lambda text: [0.97, 0.01, 0.01, 0.01])
         return AgentBundle(SupportAgent(route, None, build_rag_tool(retriever, llm), None, AgentConfig(domain="shop")), llm)

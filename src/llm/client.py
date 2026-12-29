@@ -14,8 +14,10 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from opentelemetry import trace
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "llm_cache"
+_tracer = trace.get_tracer("support_assistant")
 RETRYABLE = {429, 500, 502, 503, 504}
 _keep: contextvars.ContextVar[bool] = contextvars.ContextVar("keep_llm_replies", default=True)
 
@@ -35,7 +37,11 @@ class LLMError(RuntimeError):
 
 
 class LLMUnavailable(LLMError):
-    """Rate-limited, overloaded or unreachable: the caller should degrade."""
+    """Rate-limited, overloaded or unreachable: the caller should degrade. ``wait_s``: how long the provider asks to wait."""
+
+    def __init__(self, message: str, wait_s: float | None = None) -> None:
+        super().__init__(message)
+        self.wait_s = wait_s
 
 
 class LLMRejected(LLMError):
@@ -87,6 +93,17 @@ class LLMReply:
     cached: bool = False
 
 
+@dataclass(frozen=True)
+class LLMCall:
+    """What ``LLMClient(observe=...)`` tells about each call. No texts."""
+
+    model: str
+    outcome: str  # ok | cached | unavailable | rejected | error | cancelled
+    seconds: float
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+
+
 def _retry_after(resp: httpx.Response) -> float | None:
     try:
         return float(resp.headers["retry-after"])
@@ -97,10 +114,11 @@ def _retry_after(resp: httpx.Response) -> float | None:
 class LLMClient:
     def __init__(self, settings: LLMSettings, cache_dir: Path | None = None, *,
                  transport: httpx.AsyncBaseTransport | None = None,
-                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
+                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+                 observe: Callable[[LLMCall], None] | None = None) -> None:
         if not settings.api_key:
             raise LLMError("no API key: set LLM_API_KEY or GROQ_API_KEY")
-        self.settings, self.cache_dir, self._sleep = settings, cache_dir, sleep
+        self.settings, self.cache_dir, self._sleep, self._observe = settings, cache_dir, sleep, observe
         self._http = httpx.AsyncClient(base_url=settings.base_url, timeout=settings.timeout_s,
                                        headers={"Authorization": f"Bearer {settings.api_key}"},
                                        transport=transport)
@@ -124,6 +142,35 @@ class LLMClient:
 
     async def complete(self, system: str, user: str, *, max_tokens: int | None = None,
                        response_format: dict[str, Any] | None = None) -> LLMReply:
+        model, started = self.settings.model, time.perf_counter()
+        outcome, reply = "error", None
+        with _tracer.start_as_current_span(f"chat {model}", kind=trace.SpanKind.CLIENT, record_exception=False) as span:
+            span.set_attributes({"gen_ai.operation.name": "chat", "gen_ai.request.model": model,
+                                 "gen_ai.provider.name": "groq" if "groq.com" in self.settings.base_url else "openai_compatible"})
+            try:
+                reply = await self._complete(system, user, max_tokens, response_format)
+                outcome = "cached" if reply.cached else "ok"
+                return reply
+            except LLMUnavailable:
+                outcome = "unavailable"
+                raise
+            except LLMRejected:
+                outcome = "rejected"
+                raise
+            except asyncio.CancelledError:
+                outcome = "cancelled"
+                raise
+            finally:
+                span.set_attribute("llm.outcome", outcome)
+                if reply is not None:
+                    span.set_attributes({"gen_ai.usage.input_tokens": reply.prompt_tokens or 0, "llm.retries": reply.retries,
+                                         "gen_ai.usage.output_tokens": reply.completion_tokens or 0})
+                if self._observe is not None:
+                    self._observe(LLMCall(model, outcome, time.perf_counter() - started,
+                                          reply.prompt_tokens if reply else None, reply.completion_tokens if reply else None))
+
+    async def _complete(self, system: str, user: str, max_tokens: int | None,
+                        response_format: dict[str, Any] | None) -> LLMReply:
         body = self._body(system, user, max_tokens, response_format)
         key = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         keep = _keep.get()
@@ -185,7 +232,7 @@ class LLMClient:
             if wait is None:
                 wait = 2.0 ** attempt
             if wait > s.max_wait_s:
-                raise LLMUnavailable(f"server asked to wait {wait:.0f}s (max_wait_s={s.max_wait_s:.0f}); {last}")
+                raise LLMUnavailable(f"server asked to wait {wait:.0f}s (max_wait_s={s.max_wait_s:.0f}); {last}", wait)
             if attempt == attempts - 1:
                 raise LLMUnavailable(f"gave up after {attempts} attempts; {last}")
             await self._sleep(wait)

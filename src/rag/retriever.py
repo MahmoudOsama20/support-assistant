@@ -8,6 +8,7 @@ from typing import Protocol, TypeVar
 
 from rag.bm25 import Hit
 from rag.chunking import Chunk
+from rag.dense import Encoder
 
 T = TypeVar("T")
 
@@ -75,3 +76,22 @@ class HybridRetriever:
             reranked = run("rerank", lambda: reranker.rerank(searched, fused[:self.rerank_top], final_k))
         final = reranked if reranked is not None else fused[:final_k]
         return RetrievalResult(query, bm25_hits, dense_hits, fused, reranked, final, timings, searched)
+
+
+def load_search_models(device: str = "auto", kind: str = "auto") -> tuple[Encoder, Reranker]:
+    """bge-m3 and its reranker: ``full`` (PyTorch, CPU or GPU), ``onnx`` (8-bit, CPU), or ``auto``: onnx on a CPU, because it passed
+    docs/report/phase6_onnx_rule.md, and full on a GPU."""
+    if kind not in ("auto", "full", "onnx"):
+        raise ValueError(f"search models must be auto, full or onnx, got {kind!r}")
+    if kind == "auto":
+        from rag.dense import resolve_device
+
+        kind = "onnx" if resolve_device(device).type == "cpu" else "full"
+    if kind == "onnx":
+        from rag.onnx_models import OnnxEncoder, OnnxReranker
+
+        return OnnxEncoder(), OnnxReranker()
+    from rag.dense import BgeM3Encoder
+    from rag.rerank import CrossEncoderReranker
+
+    return BgeM3Encoder(device=device), CrossEncoderReranker(device=device)

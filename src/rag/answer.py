@@ -60,6 +60,7 @@ class RagOutcome:
     kept_claims: int = 0                # claims that passed verification (grounded-claim rate)
     claims: list[dict[str, str]] = field(default_factory=list[Any])  # the same claims, with their quotes
     llm: dict[str, Any] | None = None
+    search_ms: dict[str, float] = field(default_factory=dict[Any, Any])  # waiting for a free slot, and the parts of the search
 
 
 def parse_llm_json(text: str) -> dict[str, Any] | None:

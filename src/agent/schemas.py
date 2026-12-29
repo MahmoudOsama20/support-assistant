@@ -16,11 +16,14 @@ Tool = Literal["rag", "sql", "rag+sql"]
 Option = Literal["rag", "sql", "rag+sql", "handoff"]
 RefusalReason = Literal["no_evidence", "out_of_scope", "unsafe_request", "policy", "login_required"]
 ErrorCode = Literal["timeout", "llm_unavailable", "llm_error", "internal_error", "model_error", "invalid_response",
-                    "unauthorized"]
+                    "unauthorized", "rate_limited", "busy", "starting"]
 
 ERROR_MESSAGES: dict[str, str] = {
     "timeout": "The request timed out. Please try again.",
     "unauthorized": "Please sign in again.",
+    "rate_limited": "Too many questions in a short time. Please wait a moment and try again.",
+    "busy": "Many people are asking right now. Please try again in a moment.",
+    "starting": "The assistant is starting. Please try again in a minute.",
     "llm_unavailable": "The language model is temporarily unavailable. Please try again shortly.",
     "llm_error": "The language model returned an error.",
     "internal_error": "Internal error.",

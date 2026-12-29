@@ -8,9 +8,15 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
+from typing import Protocol
 
-from llm.client import LLMClient, LLMSettings
+from llm.client import LLMClient, LLMReply, LLMSettings
 from llm.env import ENV_FILE, load_dotenv_file  # noqa: F401  (re-exported for older imports)
+
+
+class LLMLike(Protocol):
+    async def complete(self, system: str, user: str) -> LLMReply: ...
+
 
 Complete = Callable[[list[dict[str, str]]], Awaitable[str]]
 
@@ -27,7 +33,7 @@ def _flatten(messages: list[dict[str, str]]) -> tuple[str, str]:
     return system, user
 
 
-def make_complete_from(client: LLMClient) -> Complete:
+def make_complete_from(client: LLMLike) -> Complete:
     """Wrap a client someone else owns (no aclose: the owner closes it)."""
 
     async def complete(messages: list[dict[str, str]]) -> str:

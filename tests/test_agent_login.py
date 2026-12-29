@@ -178,3 +178,32 @@ def test_simple_agents_without_these_fields_still_map() -> None:
         status="refused", action="sql", language="ar", route="sql", route_confidence=1.0, answer="x", tool=None,
         refusal_reason="login_required", intent=None, intent_confidence=None, sql=None, row_count=None, flags={}, timings_ms={},
         degraded=False), "request-1").reason == "login_required"
+
+
+def test_login_check_accepts_the_newest_order_without_its_number() -> None:
+    from types import SimpleNamespace
+
+    from eval.login_check import about_order
+
+    newest = "SELECT order_id FROM orders ORDER BY purchased_at DESC LIMIT 1"
+    assert about_order(SimpleNamespace(sql="SELECT 1 FROM orders WHERE order_id = 196692", rows=[[1]]), 196692)
+    assert about_order(SimpleNamespace(sql=newest, rows=[[196692, "shipped"]]), 196692)
+    assert not about_order(SimpleNamespace(sql=newest, rows=[[134370, "delivered"]]), 196692)
+    assert not about_order(SimpleNamespace(sql="SELECT order_id FROM orders", rows=[[196692], [134370]]), 196692)
+
+
+def test_without_the_llm_one_order_still_gets_its_facts() -> None:
+    from llm.client import LLMUnavailable
+
+    agent, calls = make(Router("sql"))
+
+    async def down(query, language, **scope):
+        raise LLMUnavailable("limit")
+
+    agent.sql_tool = down
+    r = ask(agent, "where is order 190001?", MONA)
+    assert r.status == "answered" and r.degraded and r.answer.startswith("Order: shipped.") and "basic facts" in r.answer
+    assert calls == [("order", 190001, {"customer": 7})]  # still only their own rows
+    r = ask(agent, "which of these is late, 190001 or 180001?", MONA)
+    assert (r.status, r.error_code) == ("error", "llm_unavailable")
+    assert ask(agent, "where is order 190001?", None).refusal_reason == "login_required"

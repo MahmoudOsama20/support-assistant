@@ -24,3 +24,9 @@ export function authHeader(req: NextRequest): Record<string, string> {
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
+
+/** The address of the visitor, so the backend can limit each guest. Next.js fills this header in. */
+export function visitorHeader(req: NextRequest): Record<string, string> {
+  const address = req.headers.get("x-forwarded-for");
+  return address ? { "X-Forwarded-For": address } : {};
+}

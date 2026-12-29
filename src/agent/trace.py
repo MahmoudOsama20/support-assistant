@@ -1,10 +1,14 @@
-"""Minimal per-request span timer. Step 12 adds JSONL output on top of this."""
+"""Times of the steps of one request. Each step is also an OpenTelemetry span (service.tracing)."""
 
 from __future__ import annotations
 
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
+
+from opentelemetry import trace
+
+_tracer = trace.get_tracer("support_assistant")
 
 
 class Trace:
@@ -16,7 +20,8 @@ class Trace:
     def span(self, name: str) -> Iterator[None]:
         t = time.perf_counter()
         try:
-            yield
+            with _tracer.start_as_current_span(name, record_exception=False):
+                yield
         finally:
             self.timings_ms[name] = self.timings_ms.get(name, 0.0) + (time.perf_counter() - t) * 1000
 

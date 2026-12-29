@@ -15,7 +15,7 @@ Every question is also asked without a login: then no tool may read an order.
     python -m eval.login_check --llm 12     # 12 questions with the real LLM and the shop database, 12 to 24 calls, 5 minutes
 
 With --llm the LLM writes the SQL for the demo customer "mona". An answer counts when it has rows and, for the last order, when its
-SQL asks for that order. Read the answers too: the check does not know if the LLM picked the right column.
+SQL or its only row names that order. Read the answers too: the check does not know if the LLM picked the right column.
 """
 from __future__ import annotations
 
@@ -91,6 +91,11 @@ async def check(agent: Any, cases: list[dict[str, Any]], show: bool) -> bool:
     return good
 
 
+def about_order(r: Any, order: int) -> bool:
+    """The SQL asks for this order, or finds only this one ("the newest of my orders" is as good as its number)."""
+    return str(order) in (r.sql or "") or (len(r.rows) == 1 and order in r.rows[0])
+
+
 async def live(agent: Any, cases: list[dict[str, Any]], n: int) -> bool:
     """The real SQL tool with the real LLM. The replies are not stored, because they are about a customer."""
     from agent.build import build_newest_orders, build_sql_tool
@@ -121,7 +126,7 @@ async def live(agent: Any, cases: list[dict[str, Any]], n: int) -> bool:
             if r.status == "error":
                 print(f"STOP: the LLM did not answer ({r.error_code}). Try again later.")
                 return False
-            ok = r.status == "answered" and bool(r.rows) and (c["expected"] == "many" or str(last) in (r.sql or ""))
+            ok = r.status == "answered" and bool(r.rows) and (c["expected"] == "many" or about_order(r, last))
             right += ok
             print(f"{'ok  ' if ok else 'FAIL'} {c['id']} {c['query']}\n     {r.answer}\n     {r.sql}", flush=True)
     finally:

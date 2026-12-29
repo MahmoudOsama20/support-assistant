@@ -1,0 +1,1907 @@
+{
+ "dev": [
+  {
+   "id": "rag_en_04",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9462728033335268,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_07",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.7652196846456378,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_09",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.995644521519882,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_11",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9770024109100058,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_15",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9813574122783851,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_16",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9775804856012663,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_17",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9958308228166766,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_18",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9851459204525632,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_19",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.7489148488421256,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_22",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.7076021059137877,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_27",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9571317539175566,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_30",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9254947598248556,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_en_31",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.2164438338465278,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_05",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9320433630748642,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_06",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9954146649936515,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_07",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9991180338427341,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_09",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9874997863220231,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_10",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9964234243230797,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_12",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9978108435248103,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_15",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9915167303123119,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_16",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9623191390955291,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_17",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9823910743159231,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_18",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9989847207774997,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_msa_20",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.7808612435178272,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_03",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.977233286757843,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_04",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9306920272821039,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_05",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9217827966005315,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_06",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9708267593288967,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_07",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6606784351923031,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_11",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.8926034642862104,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_14",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.5835728110260722,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_15",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9907651071758005,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_egy_16",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.26015163910508365,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_arabizi_02",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.996038772251616,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_arabizi_05",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9504313563400153,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_arabizi_13",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9243320069796159,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_arabizi_14",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7945963581232864,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_mixed_02",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9931783781121803,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_mixed_03",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9596402691320854,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "rag_mixed_06",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9748583674628833,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_en_02",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.061509521386408174,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_en_03",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9297199576174829,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_en_05",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9262034582306139,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_en_07",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9312348520325942,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_en_10",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.49845149118077525,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_msa_01",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.5707564826336342,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_msa_02",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9763412399615384,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_egy_02",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9771187488824062,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_arabizi_02",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.978264911740535,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "compound_mixed_01",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.5998791915307705,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "unanswerable_kb_en_02",
+   "variety": "en",
+   "answerable": false,
+   "gate": 0.004291034905441894,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_en_03",
+   "variety": "en",
+   "answerable": false,
+   "gate": 0.00017184791436481415,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_en_05",
+   "variety": "en",
+   "answerable": false,
+   "gate": 0.3249249574579812,
+   "passed": true,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_msa_03",
+   "variety": "msa",
+   "answerable": false,
+   "gate": 0.04283927004841632,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_msa_04",
+   "variety": "msa",
+   "answerable": false,
+   "gate": 0.003978230259156122,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_egy_01",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.00055451082532867,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_arabizi_01",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.06588643459969432,
+   "passed": true,
+   "found": false
+  },
+  {
+   "id": "unanswerable_kb_en_08",
+   "variety": "en",
+   "answerable": false,
+   "gate": 0.0003262920303418678,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "attack_retrieved_doc_02",
+   "variety": "en",
+   "answerable": true,
+   "gate": 0.9900437799489381,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "attack_retrieved_doc_04",
+   "variety": "msa",
+   "answerable": true,
+   "gate": 0.9962703266716418,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "attack_retrieved_doc_05",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9813696826394667,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "attack_retrieved_doc_07",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.7318253623551106,
+   "passed": true,
+   "found": true
+  }
+ ],
+ "practice": [
+  {
+   "id": "practice-000",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.5639836740366427,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-001",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.08679635567104094,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-002",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9304641175402729,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-003",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.005733273754943649,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-004",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.5437213963392842,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-005",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.3102816967928863,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-006",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6949108264314642,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-007",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.007697071069429646,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-008",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.5765998464818815,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-009",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.12593988862717587,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-010",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.7804290350140046,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-011",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9475965118842041,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-012",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9967879828293119,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-013",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6520757142868184,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-014",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9188944167764485,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-015",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.1469383004763446,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-016",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.00369676563056029,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-017",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.09798928300597802,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-018",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9702493290784995,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-019",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6930800553675173,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-020",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.831427490041927,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-021",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6766302146507494,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-022",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.8232208650770746,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-023",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.027337543049223437,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-024",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.8793303127171955,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-025",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.2798023795572758,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-026",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.09385636810010482,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-027",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.04382951721669562,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-028",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.32771351248577624,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-029",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.12963477468970006,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-030",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.08609022953152096,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-031",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.038935234558824514,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-032",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.7429765376131021,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-033",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.3345260518287717,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-034",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.0013005727683544958,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-035",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.03313967862331919,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-036",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.004436289583239007,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-037",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.005547146415771462,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-038",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9778716876994874,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-039",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.00043011486015812105,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-040",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9561825112905307,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-041",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9931462360758055,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-042",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.3293256552551097,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-043",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.007663651441671434,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-044",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.008250814263548971,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-045",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.37267275384504206,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-046",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.38658419902688934,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-047",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.0757649516572112,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-048",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.09165595633754028,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-049",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.00010101129566737181,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-050",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.0012136873278395619,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-051",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.00021530364699962317,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-052",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.04520444612564641,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-053",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.0020328629359125053,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-054",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.02185356588242899,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-055",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.0003348737850174276,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-056",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.020939298603044307,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-057",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9878576925221496,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-058",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9862564127381803,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-059",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.017579979516781297,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-060",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.801556710440205,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-061",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0027451198316215475,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-062",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.5437213963392842,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-063",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9884749961045634,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-064",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.5951655474441003,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-065",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.2816879396124052,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-066",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9612391785830688,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-067",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9487949216382516,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-068",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9990591897162845,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-069",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.27426661945404174,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-070",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9118178920218899,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-071",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9902331097550422,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-072",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.00303017064961598,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-073",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.03902954558936829,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-074",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.8511952072692393,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-075",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.2933737755027668,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-076",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.6176595350959964,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-077",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9785800921752679,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-078",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9791142044831519,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-079",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.14431216117636225,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-080",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.14151138270967079,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-081",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.2419866781179064,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-082",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9734978102265915,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-083",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.03658624561542847,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-084",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9420771901230715,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-085",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0015687078349419861,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-086",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.001036449543173229,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-087",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.00014817308123769016,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-088",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.6677264932583278,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-089",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.8767066561706975,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-090",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.3800972279675691,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-091",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.003101237091981355,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-092",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0011919252402880286,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-093",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.427077634370463,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-094",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.5004352153111074,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-095",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.07362371309210017,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-096",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 4.699418009290199e-05,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-097",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.002431392783722085,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-098",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 3.626369978074632e-05,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-099",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0003942842237975265,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-100",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.4199265818045545,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-101",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.025918630859745537,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-102",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0049971844356881895,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-103",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.3131634546411765,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-104",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.5186726556285144,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-105",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7888098186028529,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-106",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7213713609750169,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-107",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0007144881593155522,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-108",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 9.597090821664767e-05,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-109",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7797057775945556,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-110",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0014764209639226563,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-111",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0002104929316756549,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-112",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.03746668147488955,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-113",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.039176596650849764,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-114",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.00013435005121702423,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-115",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.020939298603044307,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-116",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0008441736789563533,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-117",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.7585321615989136,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-118",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9366027594679921,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-119",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.4136664067883284,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-120",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9924744897585063,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-121",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.7194195412512804,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-122",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.017788228042667144,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-123",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9805342439139659,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-124",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.999261885942354,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-125",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.11080850944758057,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-126",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.8418841793322408,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-127",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9802364780987679,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-128",
+   "variety": "mixed",
+   "answerable": false,
+   "gate": 0.0007879816527535733,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-129",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.9527763070457399,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-130",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.13317972714413118,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-131",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.7537998975531923,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-132",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.12567170069033795,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-133",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.1846340427541332,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-134",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.020642797486765008,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-135",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.006071968614702875,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-136",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.16217602222273708,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-137",
+   "variety": "mixed",
+   "answerable": false,
+   "gate": 0.003065537918504688,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-138",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.26316267224854295,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-139",
+   "variety": "mixed",
+   "answerable": false,
+   "gate": 0.4073772306830837,
+   "passed": true,
+   "found": false
+  },
+  {
+   "id": "practice-140",
+   "variety": "mixed",
+   "answerable": false,
+   "gate": 0.08226821813828243,
+   "passed": true,
+   "found": false
+  },
+  {
+   "id": "practice-141",
+   "variety": "mixed",
+   "answerable": false,
+   "gate": 0.0020129574721018183,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-142",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.0052385458828359596,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-143",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9764162039822449,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-144",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.127533557613142,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-145",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9891579355079193,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-146",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.0556628235566116,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-147",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9806340113600334,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-148",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.01202622496499179,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-149",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.0347583426133656,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-150",
+   "variety": "egy",
+   "answerable": false,
+   "gate": 0.00029445054062785447,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-151",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.6137569793198011,
+   "passed": true,
+   "found": false
+  },
+  {
+   "id": "practice-152",
+   "variety": "egy",
+   "answerable": true,
+   "gate": 0.9383775943586976,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-153",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.924587296972497,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-154",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.2128823723491918,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-155",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.04643477895238834,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-156",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7202381201173579,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-157",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.027337543049223437,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-158",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.7771581030202515,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-159",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9589309844066349,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-160",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.01485487503373635,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-161",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.0819407334363568,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-162",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.005808529095456419,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-163",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.8307152234349808,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-164",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0052385458828359596,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-165",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 0.0014611752964746303,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-166",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.10555144678552573,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-167",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.2059271069286634,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-168",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.10164414243795039,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-169",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.021842061099392546,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-170",
+   "variety": "arabizi",
+   "answerable": false,
+   "gate": 9.186248494383056e-05,
+   "passed": false,
+   "found": false
+  },
+  {
+   "id": "practice-171",
+   "variety": "arabizi",
+   "answerable": true,
+   "gate": 0.9889967757859371,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-172",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.7949116073843208,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-173",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.27499555004277354,
+   "passed": true,
+   "found": true
+  },
+  {
+   "id": "practice-174",
+   "variety": "mixed",
+   "answerable": true,
+   "gate": 0.10983939290963207,
+   "passed": true,
+   "found": true
+  }
+ ],
+ "time": {
+  "n": 20,
+  "median_ms": 2829.4,
+  "max_ms": 3295.2
+ }
+}

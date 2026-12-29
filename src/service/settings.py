@@ -45,6 +45,15 @@ class Settings(BaseSettings):
     # Comma-separated list in the environment, e.g. CORS_ORIGINS=http://localhost:3000,https://demo.example
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
+    # Limits (service.limits); 0 turns one off. A caller is the signed-in account, or the address of a guest.
+    rate_limit_caller: int = Field(default=20, ge=0)  # requests per minute
+    rate_limit_total: int = Field(default=60, ge=0)
+    max_active_requests: int = Field(default=30, ge=0)  # more at the same time get "busy" at once
+    # auto: the 8-bit models on a CPU, the full ones on a GPU (rag.retriever.load_search_models)
+    search_models: Literal["auto", "full", "onnx"] = "auto"
+    # Where the traces go, e.g. http://localhost:6006 (Phoenix). Empty: no traces.
+    otel_exporter_otlp_endpoint: str | None = None
+
     @field_validator("domain")
     @classmethod
     def _known_domain(cls, value: str) -> str:

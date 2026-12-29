@@ -30,13 +30,17 @@ def redact(value: Any) -> Any:
 
 
 class TraceWriter:
-    def __init__(self, path: Path | str) -> None:
-        self.path = Path(path)
+    """Appends to one file. At ``max_bytes`` the file becomes ``<name>.1`` and a new one starts, so the disk cannot fill up."""
+
+    def __init__(self, path: Path | str, max_bytes: int = 50_000_000) -> None:
+        self.path, self.max_bytes = Path(path), max_bytes
         self._lock = threading.Lock()
 
     def _append(self, line: str) -> None:
         with self._lock:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+            if self.path.is_file() and self.path.stat().st_size >= self.max_bytes:
+                self.path.replace(self.path.with_name(self.path.name + ".1"))
             with self.path.open("a", encoding="utf-8") as f:
                 f.write(line + "\n")
 
