@@ -152,7 +152,7 @@ class FakeAgent:
     def __init__(self, exc=None):
         self.exc = exc
 
-    async def handle(self, raw_query):
+    async def handle(self, raw_query, session=None):
         if self.exc:
             raise self.exc
         return fake_result()

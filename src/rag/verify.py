@@ -11,6 +11,7 @@ the first version of this check dropped correct answers because of that. So thes
   of the quote.
 * A number of the question inside a range of the quote: 18 months for "from 11 to 24 installments". Other numbers of the
   question do not count, because a customer can write any number there and the answer must not confirm it.
+* A number of the order facts, which come from the database. The claim must still have every number of the quote.
 """
 from __future__ import annotations
 
@@ -44,7 +45,7 @@ def _words(text: str) -> str:
     return " ".join(tokenize(text, light_stem=False))
 
 
-def _numbers(text: str) -> set[str]:
+def claim_numbers(text: str) -> set[str]:
     return set(_NUM.findall(normalize_text(text))) - IGNORED_NUMBERS
 
 
@@ -93,14 +94,14 @@ def _evidence(parts: list[str], chunk: Chunk) -> str | None:
     return " ".join([chunk.title, *(s for _, s in sentences[first:last + 1])])
 
 
-def _numbers_ok(claim: str, quote: str, evidence: str, question: str) -> bool:
-    claimed, quoted, asked = _numbers(claim), _numbers(quote), _numbers(question)
+def _numbers_ok(claim: str, quote: str, evidence: str, question: str, facts: str) -> bool:
+    claimed, quoted, asked = claim_numbers(claim), claim_numbers(quote), claim_numbers(question)
     ranges = [(float(low), float(high)) for low, high in _RANGE.findall(_words(quote))]
     extra = {n for n in claimed - quoted if not (n in asked and any(low < float(n) < high for low, high in ranges))}
-    return not extra or (quoted <= claimed and extra <= _numbers(evidence))
+    return not extra or (quoted <= claimed and extra <= claim_numbers(evidence) | claim_numbers(facts))
 
 
-def _check(raw: object, by_id: dict[str, Chunk], question: str) -> tuple[tuple[Claim, Chunk] | None, str | None]:
+def _check(raw: object, by_id: dict[str, Chunk], question: str, facts: str) -> tuple[tuple[Claim, Chunk] | None, str | None]:
     keys = ("text", "chunk_id", "quote")
     if not isinstance(raw, dict) or not all(isinstance(raw.get(k), str) and raw[k].strip() for k in keys):
         return None, "malformed"
@@ -117,19 +118,19 @@ def _check(raw: object, by_id: dict[str, Chunk], question: str) -> tuple[tuple[C
         reason = unsafe_reason(text)
         if reason:
             return None, f"unsafe:{reason}"
-    if not _numbers_ok(raw["text"], raw["quote"], evidence, question):
+    if not _numbers_ok(raw["text"], raw["quote"], evidence, question, facts):
         return None, "number_not_in_quote"
     return (Claim(raw["text"].strip(), chunk.chunk_id, raw["quote"].strip()), chunk), None
 
 
 def verify_claims(raw_claims: list[Any], chunks: list[Chunk],
-                  question: str = "") -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
+                  question: str = "", facts: str = "") -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
     """(claims to show with their passages, dropped claims with the reason)."""
     by_id = {c.chunk_id: c for c in chunks}
     kept: list[tuple[Claim, Chunk]] = []
     dropped: list[dict[str, Any]] = []
     for raw in raw_claims:
-        ok, reason = _check(raw, by_id, question)
+        ok, reason = _check(raw, by_id, question, facts)
         if ok:
             kept.append(ok)
         else:

@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from agent.core import AgentConfig, SupportAgent, Tool
+from agent.core import AgentConfig, OrderTool, SupportAgent, Tool
 from domains import DEFAULT_DOMAIN, get_domain
 from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
 from llm.env import load_dotenv_file
@@ -16,6 +16,7 @@ from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
 from rag.dates import name_last_year
 from routing.llm_router import LLMRouter
 from routing.router import DEFAULT_RUN, RUNS, load_router
+from shopdb.order_facts import OrderFacts, order_facts
 from sqltool.execute import fetch_sample_rows
 from sqltool.generate import SqlOutcome, answer_sql_question
 from sqltool.llm_adapter import Complete, make_complete_from
@@ -40,12 +41,13 @@ def build_rag_tool(retriever: HybridRetriever, llm: LLMClient, *, tau: float = D
     """retrieve (blocking, one at a time) -> evidence gate -> grounded answer."""
     gate = asyncio.Semaphore(1)  # shared encoder/reranker thread-safety is UNVERIFIED: serialize retrieval
 
-    async def rag_tool(query: str, language: str) -> RagOutcome:
+    async def rag_tool(query: str, language: str, *, facts: str = "") -> RagOutcome:
+        """``facts``: the facts of the order that the question is about, for the LLM."""
         query = name_last_year(query, today)
         async with gate:
             res = await asyncio.to_thread(retriever.retrieve, query, CONTEXT_FETCH)
         ctx = build_context(res.final, query, tau=tau)
-        return await answer_question(query, ctx, llm, assistant_role=assistant_role)
+        return await answer_question(query, ctx, llm, assistant_role=assistant_role, facts=facts)
 
     return rag_tool
 
@@ -58,6 +60,13 @@ def build_sql_tool(db_path: Path, complete: Complete, schema_prompt: str, *, tim
                                          language=lang, timeout_s=timeout_s, schema=schema)
 
     return sql_tool
+
+
+def build_order_tool(db_path: Path, today: date) -> OrderTool:
+    async def order_tool(order: int, language: str) -> OrderFacts:
+        return await order_facts(order, language, db_path=db_path, today=today)
+
+    return order_tool
 
 
 @dataclass
@@ -126,5 +135,6 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
         build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema),
         config,
         router=v2,
+        order_tool=build_order_tool(db_path, today) if pack.name == "shop" else None,
     )
     return AgentBundle(agent=agent, llm=llm)

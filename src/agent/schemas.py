@@ -30,6 +30,8 @@ ERROR_MESSAGES: dict[str, str] = {
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=2000)
+    # The same id in every message of a conversation lets the assistant use the earlier ones. Without it, it forgets.
+    conversation_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{8,64}$")
 
 
 class Metadata(BaseModel):

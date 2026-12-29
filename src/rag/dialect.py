@@ -208,7 +208,7 @@ _ARABIZI_SHORT: dict[str, str] = {
     "فترة": "fatra",
     "داخل": "gowa",
     "تحويل": "a7awel a7awwel ye7awel",
-    "إلغاء": "alghy alghyh algheeh yetlghy etlghy alghi yelghy yelghi elgha2",
+    "إلغاء": "alghy alghih alghyh algheeh yetlghy etlghy alghi yelghy yelghi elgha2",
     "يطلب": "yetlob yetlobo yetlobny talab",
     "مني": "meny menny mny",
     "منه": "meno menno",

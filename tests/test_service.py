@@ -205,3 +205,20 @@ def test_summarize_groups_and_filters():
     s = summarize(recs, exclude_cached=True)
     assert s["groups"]["ALL"]["n"] == 2 and s["groups"]["kb_question"]["n"] == 1
     assert summarize(recs, skip_first=1)["groups"]["ALL"]["n"] == 2
+
+
+def test_messages_with_the_same_conversation_id_share_a_session(tmp_path):
+    seen = []
+
+    class Agent(FakeAgent):
+        async def handle(self, raw_query, session=None):
+            seen.append(session)
+            return self.result
+
+    app = create_app(agent=Agent(make_result()), trace_path=tmp_path / "t.jsonl")
+    with TestClient(app) as client:
+        for conversation in ("chat-0001", "chat-0001", "chat-0002", None):
+            body = {"query": "a question"} | ({"conversation_id": conversation} if conversation else {})
+            assert client.post("/chat", json=body).status_code == 200
+        assert client.post("/chat", json={"query": "a question", "conversation_id": "no spaces!"}).status_code == 422
+    assert seen[0] is seen[1] and seen[0] is not None and seen[2] is not seen[0] and seen[3] is None

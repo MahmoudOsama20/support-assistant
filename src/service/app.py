@@ -15,6 +15,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from agent.memory import SessionStore
 from agent.schemas import (
     RESPONSE_ADAPTER,
     ChatRequest,
@@ -121,6 +122,7 @@ def create_app(
 
     app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan)
     app.state.ready = False
+    app.state.sessions = SessionStore()  # in this process only: it is empty after a restart
 
     app.add_middleware(
         CORSMiddleware,
@@ -155,8 +157,9 @@ def create_app(
         rid = request_id_var.get()
         t0 = time.perf_counter()
         result = None
+        memory = {"session": app.state.sessions.get(body.conversation_id)} if body.conversation_id else {}
         try:
-            result = await asyncio.wait_for(app.state.agent.handle(body.query), timeout=timeout_s)
+            result = await asyncio.wait_for(app.state.agent.handle(body.query, **memory), timeout=timeout_s)
             response = to_response(result, rid)
         except TimeoutError:
             log.warning("request %s hit the global timeout (%.1f s)", rid, timeout_s)

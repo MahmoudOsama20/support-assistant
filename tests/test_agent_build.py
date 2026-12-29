@@ -48,7 +48,7 @@ def test_rag_tool_serializes_retrieval_and_uses_gate_tau(monkeypatch) -> None:
         taus.append(tau)
         return SimpleNamespace(hits=hits)
 
-    async def fake_answer(query, ctx, llm, *, assistant_role):
+    async def fake_answer(query, ctx, llm, *, assistant_role, facts):
         return f"answer:{query}:{ctx.hits}"
 
     monkeypatch.setattr(build, "build_context", fake_ctx)
