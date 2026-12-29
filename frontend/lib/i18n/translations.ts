@@ -48,7 +48,15 @@ export interface TranslationDict {
     no_evidence: string;
     unsafe_request: string;
     policy: string;
+    login_required: string;
   };
+  signIn: string;
+  signOut: string;
+  signInHint: string;
+  accountName: string;
+  password: string;
+  roles: { customer: string; agent: string };
+  loginErrors: { wrong_login: string; too_many_tries: string; backend_unavailable: string };
   errorTitle: string;
   devPanelTitle: string;
   devPanelSubtitle: string;
@@ -73,7 +81,7 @@ export interface TranslationDict {
 
 export const translations: Record<SupportedLanguage, TranslationDict> = {
   en: {
-    appTitle: "Nile Wallet Support",
+    appTitle: "Delta Cart Support",
     appSubtitle: "Multilingual AI Assistant",
     tagline: "Support, powered by evidence.",
     description: "Ask questions in English or Arabic. Get answers grounded in knowledge-base sources and structured business data.",
@@ -93,7 +101,7 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     disconnected: "Backend Offline",
     backendOfflineMessage: "The FastAPI backend is currently unavailable.",
     startBackendHint: "Ensure the backend is running with 'python -m service.serve' on port 8000.",
-    inputPlaceholder: "Ask about transfer limits, KYC verification, transactions, or account balance...",
+    inputPlaceholder: "Ask about an order, delivery, returns, or payment...",
     send: "Send message",
     sending: "Thinking...",
     charCount: "characters",
@@ -116,10 +124,22 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     clarificationDesc: "Your request is too ambiguous or brief. Please provide more details so we can assist you safely.",
     refusalTitle: "Request Not Supported",
     refusalReasons: {
-      out_of_scope: "This question falls outside of Nile Wallet customer support scope.",
+      out_of_scope: "This question falls outside of Delta Cart customer support scope.",
       no_evidence: "No authoritative evidence was found in the official documentation to substantiate this answer safely.",
       unsafe_request: "This request was withheld for security or safety policy compliance.",
       policy: "Restricted by business operations and compliance policy.",
+      login_required: "Order data is shown only to its owner, after signing in.",
+    },
+    signIn: "Sign in",
+    signOut: "Sign out",
+    signInHint: "Sign in to ask about your own orders.",
+    accountName: "Name",
+    password: "Password",
+    roles: { customer: "Customer", agent: "Support agent" },
+    loginErrors: {
+      wrong_login: "The name or the password is wrong.",
+      too_many_tries: "Too many wrong passwords. Please try again in 5 minutes.",
+      backend_unavailable: "The service is not reachable. Please try again.",
     },
     errorTitle: "System Notice",
     devPanelTitle: "Developer Inspection",
@@ -135,27 +155,27 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     examplesSubtitle: "Test the hybrid retrieval, read-only SQL, refusal, and clarification flows directly against the live backend:",
     examples: [
       {
-        category: "RAG • Knowledge Base",
-        label: "Transfer limits by tier",
-        query: "What is the daily transfer limit for Basic accounts?",
+        category: "RAG • Policy",
+        label: "Return policy",
+        query: "How many days do I have to return an item?",
         badge: "RAG",
       },
       {
-        category: "RAG • Policy & KYC",
-        label: "Identity verification procedure",
-        query: "How do I upgrade from Basic to Plus verification?",
+        category: "RAG • Policy (Arabic)",
+        label: "Late delivery",
+        query: "لو الأوردر اتأخر ليا تعويض؟",
         badge: "RAG",
       },
       {
-        category: "SQL • Database (Arabic)",
-        label: "Customer balance lookup",
-        query: "اعرض رصيد منى عادل",
+        category: "SQL • Your account",
+        label: "Newest order (sign in)",
+        query: "Where is my last order?",
         badge: "SQL",
       },
       {
-        category: "SQL • Database (English)",
-        label: "High-value transactions",
-        query: "Show me transactions above 5000 EGP",
+        category: "SQL + RAG • Your account",
+        label: "A rule for your order (sign in)",
+        query: "ينفع أرجع آخر أوردر؟",
         badge: "SQL",
       },
       {
@@ -167,15 +187,15 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       {
         category: "Routing • Short Query",
         label: "Ambiguous query clarification",
-        query: "transfer",
+        query: "refund",
         badge: "Clarify",
       },
     ],
-    disclaimer: "Answers are grounded strictly in Nile Wallet's synthetic knowledge base and SQLite database with zero hallucination guarantee.",
+    disclaimer: "Answers are grounded strictly in Delta Cart's knowledge base and SQLite database.",
     github: "GitHub Repository",
   },
   ar: {
-    appTitle: "المساعد الذكي لنايل واليت",
+    appTitle: "المساعد الذكي لدلتا كارت",
     appSubtitle: "نظام الدعم الفني الذكي ثنائي اللغة",
     tagline: "دعم فني مدعوم بالأدلة والبيانات.",
     description: "اطرح أسئلتك باللغة العربية أو الإنجليزية. إجابات موثقة ومبنية بدقة على مصادر قاعدة المعرفة والبيانات المنظمة.",
@@ -195,7 +215,7 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     disconnected: "الخادم غير متصل",
     backendOfflineMessage: "خادم FastAPI غير متاح حاليًا.",
     startBackendHint: "تأكد من تشغيل الخادم عبر 'python -m service.serve' على المنفذ 8000.",
-    inputPlaceholder: "اطرح سؤالاً عن حدود التحويل، توثيق الهوية، المعاملات، أو رصيد الحساب...",
+    inputPlaceholder: "اسأل عن طلب، أو التوصيل، أو الإرجاع، أو الدفع...",
     send: "إرسال الرسالة",
     sending: "جارٍ المعالجة...",
     charCount: "حرف",
@@ -218,10 +238,22 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     clarificationDesc: "طلبك قصير جداً أو يحتاج لتفاصيل إضافية لنتمكن من مساعدتك بشكل دقيق وآمن.",
     refusalTitle: "تعذر تقديم الإجابة",
     refusalReasons: {
-      out_of_scope: "هذا السؤال خارج نطاق خدمة عملاء نايل واليت.",
+      out_of_scope: "هذا السؤال خارج نطاق خدمة عملاء دلتا كارت.",
       no_evidence: "لا تتوفر أدلة رسمية كافية في قاعدة المعرفة لتوثيق هذه الإجابة بأمان.",
       unsafe_request: "تم حجب هذا الطلب وفقاً لسياسات الأمان والحماية.",
       policy: "مقيد بموجب السياسات التشغيلية والتنظيمية.",
+      login_required: "بيانات الطلب تظهر لصاحبها فقط بعد تسجيل الدخول.",
+    },
+    signIn: "تسجيل الدخول",
+    signOut: "تسجيل الخروج",
+    signInHint: "سجّل الدخول لتسأل عن طلباتك.",
+    accountName: "الاسم",
+    password: "كلمة المرور",
+    roles: { customer: "عميل", agent: "موظف دعم" },
+    loginErrors: {
+      wrong_login: "الاسم أو كلمة المرور غير صحيحة.",
+      too_many_tries: "محاولات كثيرة خاطئة. حاول مرة أخرى بعد 5 دقائق.",
+      backend_unavailable: "الخدمة غير متاحة الآن. حاول مرة أخرى.",
     },
     errorTitle: "تنبيه من النظام",
     devPanelTitle: "لوحة تتبع المطور",
@@ -237,27 +269,27 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
     examplesSubtitle: "جرّب التوجيه التلقائي عبر RAG وقاعدة البيانات واستجابات التوضيح والرفض مباشرة مع الخادم الحي:",
     examples: [
       {
-        category: "RAG • قاعدة المعرفة",
-        label: "حدود التحويل حسب الفئات",
-        query: "What is the daily transfer limit for Basic accounts?",
+        category: "RAG • سياسة",
+        label: "سياسة الإرجاع",
+        query: "How many days do I have to return an item?",
         badge: "RAG",
       },
       {
-        category: "RAG • سياسات التوثيق",
-        label: "إجراءات ترقية الحساب",
-        query: "How do I upgrade from Basic to Plus verification?",
+        category: "RAG • سياسة (عربي)",
+        label: "تأخر التوصيل",
+        query: "لو الأوردر اتأخر ليا تعويض؟",
         badge: "RAG",
       },
       {
-        category: "SQL • قاعدة البيانات (عربي)",
-        label: "الاستعلام عن رصيد عميل",
-        query: "اعرض رصيد منى عادل",
+        category: "SQL • حسابك",
+        label: "أحدث طلب (بعد تسجيل الدخول)",
+        query: "Where is my last order?",
         badge: "SQL",
       },
       {
-        category: "SQL • قاعدة البيانات (إنجليزي)",
-        label: "المعاملات المالية الكبرى",
-        query: "Show me transactions above 5000 EGP",
+        category: "SQL + RAG • حسابك",
+        label: "ما تسمح به السياسة لطلبك (بعد تسجيل الدخول)",
+        query: "ينفع أرجع آخر أوردر؟",
         badge: "SQL",
       },
       {
@@ -269,11 +301,11 @@ export const translations: Record<SupportedLanguage, TranslationDict> = {
       {
         category: "التوجيه • استفسار موجز",
         label: "طلب توضيح للاستفسارات الغامضة",
-        query: "تحويل",
+        query: "استرجاع",
         badge: "توضيح",
       },
     ],
-    disclaimer: "الإجابات مستندة حصريًا إلى قاعدة المعرفة وقاعدة بيانات SQLite لنايل واليت مع ضمان عدم اختلاق أي معلومات.",
+    disclaimer: "الإجابات مستندة حصريًا إلى قاعدة المعرفة وقاعدة بيانات SQLite لدلتا كارت.",
     github: "مستودع GitHub",
   },
 };

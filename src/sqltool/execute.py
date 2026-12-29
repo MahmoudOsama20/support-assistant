@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from sqltool.own_rows import copy_own_rows
 from sqltool.schema import MAX_ROWS, WALLET_SCHEMA, SqlSchema
 
 # SQLite C constants (stable): authorizer return codes and action codes
@@ -50,6 +51,16 @@ def connect_readonly(db_path: str | Path) -> sqlite3.Connection:
     return conn
 
 
+def connect(db_path: str | Path, schema: SqlSchema, customer: int | None) -> sqlite3.Connection:
+    conn = connect_readonly(db_path)
+    if customer is None:
+        return conn
+    try:
+        return copy_own_rows(conn, schema, customer)
+    finally:
+        conn.close()
+
+
 def _make_authorizer(
     denied: list[str], schema: SqlSchema = WALLET_SCHEMA
 ) -> Callable[[int, str | None, str | None, str | None, str | None], int]:
@@ -82,9 +93,10 @@ def _jsonable(value: Any) -> Any:
 
 def execute_readonly(
     db_path: str | Path, sql: str, *, max_rows: int = MAX_ROWS, timeout_s: float = 2.0,
-    schema: SqlSchema = WALLET_SCHEMA,
+    schema: SqlSchema = WALLET_SCHEMA, customer: int | None = None,
 ) -> SqlResult:
-    conn = connect_readonly(db_path)
+    """``customer``: run on a copy that has only the rows of this customer. None is for support agents and evaluations."""
+    conn = connect(db_path, schema, customer)
     denied: list[str] = []
     timed_out = False
     start = time.perf_counter()
@@ -121,9 +133,11 @@ def execute_readonly(
     return SqlResult(columns, rows, len(rows), truncated, round((time.perf_counter() - start) * 1000, 2))
 
 
-def fetch_sample_rows(db_path: str | Path, schema: SqlSchema = WALLET_SCHEMA) -> dict[str, dict[str, Any]]:
-    """First row per allowed table, allowed columns only (used in the schema prompt)."""
-    conn = connect_readonly(db_path)
+def fetch_sample_rows(db_path: str | Path, schema: SqlSchema = WALLET_SCHEMA,
+                      customer: int | None = None) -> dict[str, dict[str, Any]]:
+    """First row per allowed table, allowed columns only (used in the schema prompt). For a customer: of their own rows, so
+    the prompt holds nothing about others either."""
+    conn = connect(db_path, schema, customer)
     out: dict[str, dict[str, Any]] = {}
     try:
         for table, cols in schema.allowed.items():

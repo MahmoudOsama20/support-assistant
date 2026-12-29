@@ -7,7 +7,7 @@ to the LLM. ``WALLET_SCHEMA`` (v1, Nile Wallet) is defined here; the marketplace
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
 
@@ -69,6 +69,9 @@ class SqlSchema:
     blocked_columns: frozenset[str] = BLOCKED_COLUMNS
     forbidden_tables: frozenset[str] = FORBIDDEN_TABLE_NAMES
     secret_marker: str = SECRET_MARKER
+    # For every allowed table the condition that selects the rows of the customer ``:customer`` (sqltool.own_rows).
+    # Empty: customers cannot use this database, only support agents.
+    own_rows: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def all_columns(self) -> frozenset[str]:

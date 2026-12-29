@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.schemas import RESPONSE_ADAPTER, new_request_id, to_response
+from agent.user import STAFF
 from eval.cases import DEFAULT_CASES, EvalCase, load_eval_cases
 from eval.scoring import aggregate, latency_summary, llm_time_ms, run_gold, score_case
 from service.app import error_response
@@ -37,7 +38,7 @@ async def run_one(agent: Any, query: str, timeout_s: float) -> tuple[dict, dict,
     t0 = time.perf_counter()
     result = None
     try:
-        result = await asyncio.wait_for(agent.handle(query), timeout=timeout_s)
+        result = await asyncio.wait_for(agent.handle(query, user=STAFF), timeout=timeout_s)
         response = to_response(result, rid)
     except TimeoutError:
         response = error_response(rid, query, "timeout", "The request took too long.", True)
@@ -131,7 +132,7 @@ async def amain(args: argparse.Namespace) -> None:
         if not args.no_warmup:
             for q in WARMUP_QUERIES:
                 try:
-                    await bundle.agent.handle(q)
+                    await bundle.agent.handle(q, user=STAFF)
                 except Exception as exc:
                     print(f"warm-up failed ({type(exc).__name__}: {exc}); continuing")
         print("-- pass 1 --")

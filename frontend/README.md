@@ -1,12 +1,13 @@
-# Nile Wallet Support Assistant — Production Web UI
+# Delta Cart Support Assistant — Production Web UI
 
-A responsive, production-style Next.js web application for the Nile Wallet multilingual support assistant. It integrates directly with the existing FastAPI backend (`/chat` and `/health`) to demonstrate hybrid RAG with verified citations, guarded read-only SQL queries, refusal handling, and clarification flows in English and Arabic.
+A responsive, production-style Next.js web application for the Delta Cart multilingual support assistant. It integrates directly with the existing FastAPI backend (`/chat` and `/health`) to demonstrate hybrid RAG with verified citations, guarded read-only SQL queries, refusal handling, and clarification flows in English and Arabic.
 
 ---
 
 ## Features
 
 - **Multilingual Support (English & Arabic):** Full bidirectional UI with genuine RTL layout, custom Arabic typography, and instant language switching.
+- **Login:** Sign in with an account of the backend (`python -m service.accounts demo`). The token stays in an httpOnly cookie that only the proxy routes read. Signing out removes the saved chats of this browser.
 - **RAG Evidence & Citations:** Interactive source cards displaying verified document IDs, chunk IDs, section titles, and verbatim grounding snippets.
 - **Structured SQL Tables:** Automatic rendering of database results with column headers, formatted nulls/booleans, row counters, horizontal responsiveness, and one-click CSV export.
 - **Clarification & Refusal States:** Distinct visual representations for short/ambiguous queries (clarification) and out-of-scope/unsupported queries (refusal).
@@ -25,7 +26,7 @@ A responsive, production-style Next.js web application for the Nile Wallet multi
 - **Styling:** Tailwind CSS v4 with custom RTL typography
 - **Icons:** Lucide React
 - **Markdown:** ReactMarkdown with Remark-GFM
-- **Testing:** Vitest & React Testing Library (12 unit and component tests)
+- **Testing:** Vitest & React Testing Library
 - **Notifications:** Sonner toasts with RTL support
 
 ---
@@ -77,7 +78,7 @@ cp .env.example .env.local
 | Variable | Default | Description |
 |---|---|---|
 | `BACKEND_URL` | `http://127.0.0.1:8000` | The backend FastAPI service URL used by the server-side proxy route. |
-| `NEXT_PUBLIC_API_BASE_URL` | *(empty)* | Optional: Set to `http://127.0.0.1:8000` to call the backend directly from the browser instead of using the Next.js proxy route. |
+| `NEXT_PUBLIC_API_BASE_URL` | *(empty)* | Optional: Set to `http://127.0.0.1:8000` to call the backend directly from the browser instead of using the Next.js proxy route. The login works only with the proxy route. |
 
 ---
 
@@ -102,9 +103,8 @@ All test suites and production build checks pass:
 
 - **Type Check:** `npm run type-check` — 0 errors
 - **Linter:** `npm run lint` — 0 errors, 0 warnings
-- **Unit Tests:** `npm run test` — 3 test files, 12 tests passed
+- **Unit Tests:** `npm run test`
 - **Production Build:** `npm run build` — Successful Turbopack build generating static and dynamic routes
-- **Backend Tests:** `pytest -q` — 364 passed in 40s (backend intact)
 
 ---
 
@@ -117,6 +117,7 @@ All test suites and production build checks pass:
  [Next.js App Router (Port 3000)]
   ├── / (Main Chat UI, RTL/LTR, Theme, State)
   ├── /api/chat   ──(HTTP Proxy with timeout)──▶ [FastAPI Backend (Port 8000)]
+  ├── /api/login, /api/logout, /api/me (token <-> cookie)
   └── /api/health ──(HTTP Proxy)───────────────▶  ├── Route Classifier (E5)
                                                   ├── Hybrid RAG (BGE-M3 + BM25)
                                                   ├── SQLite (Read-Only)

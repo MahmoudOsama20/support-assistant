@@ -17,13 +17,14 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from agent.memory import Message, Session, order_numbers, read_message
-from agent.messages import clarify_with_options, text_for
+from agent.memory import Message, Session, asks_for_a_rule, order_numbers, own_order, read_message
+from agent.messages import clarify_with_options, text_for, which_order
 from agent.policy import DEFAULT_TAU_ROUTE, decide
 from agent.preprocess import preprocess
 from agent.rules import is_too_short
 from agent.trace import Trace
-from llm.client import LLMError, LLMUnavailable
+from agent.user import User
+from llm.client import LLMError, LLMUnavailable, keep_replies
 from rag.guard import leaks_canary, looks_like_injection
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +32,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 logger = logging.getLogger("agent")
 
 Tool = Callable[..., Awaitable[Any]]  # (query, language); the RAG tool also takes facts=
-OrderTool = Callable[[int, str], Awaitable[Any]]  # (order number, language)
+OrderTool = Callable[..., Awaitable[Any]]  # (order number, language); like the SQL tool it takes customer= for a customer
+NewestOrders = Callable[[int], Awaitable[list[tuple[int, str, str]]]]  # customer number -> (order number, status, day)
 
 
 class RouteModel(Protocol):
@@ -95,12 +97,13 @@ class AgentResult:
 class SupportAgent:
     def __init__(self, route_model: RouteModel | None, intent_model: IntentModel | None,
                  rag_tool: Tool, sql_tool: Tool, config: AgentConfig = AgentConfig(),
-                 router: Router | None = None, order_tool: OrderTool | None = None) -> None:
+                 router: Router | None = None, order_tool: OrderTool | None = None,
+                 newest_orders: NewestOrders | None = None) -> None:
         if (route_model is None) == (router is None):
             raise ValueError("pass exactly one of route_model (v1) and router (v2)")
         self.route_model, self.intent_model, self.router = route_model, intent_model, router
         self.rag_tool, self.sql_tool, self.config = rag_tool, sql_tool, config
-        self.order_tool = order_tool
+        self.order_tool, self.newest_orders = order_tool, newest_orders
         self._sem = asyncio.Semaphore(config.model_concurrency)
 
     async def _infer(self, fn: Callable[..., Any], *args: Any) -> Any:
@@ -110,8 +113,13 @@ class SupportAgent:
     async def _none(self) -> None:
         return None
 
-    async def handle(self, raw_query: str, session: Session | None = None) -> AgentResult:
-        """``session`` is the memory of the conversation. It is read and updated. Router v1 does not use it."""
+    async def handle(self, raw_query: str, session: Session | None = None, user: User | None = None) -> AgentResult:
+        """``session`` is the memory of the conversation. It is read and updated. Router v1 does not use it.
+        ``user``: who is signed in. Without a user no order is read."""
+        with keep_replies(user is None or user.role != "customer"):  # LLM replies about a customer's orders stay off the disk
+            return await self._handle(raw_query, session, user)
+
+    async def _handle(self, raw_query: str, session: Session | None, user: User | None) -> AgentResult:
         trace = Trace()
         with trace.span("preprocess"):
             pre = preprocess(raw_query)
@@ -129,13 +137,14 @@ class SupportAgent:
 
         flags["injection_flagged"] = looks_like_injection(pre.text)
         flags["too_short"] = is_too_short(pre.text)
-        known = session if self.router is not None and session is not None and session.question else None
-        if flags["too_short"] and known is None:
+        known = self.router is not None and ((session is not None and bool(session.question)) or self._names_own_order(pre.text, user))
+        if flags["too_short"] and not known:
             return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
         intent_task = self._infer(self.intent_model.predict, pre.text) if self.intent_model else self._none()
         if self.router is not None:
-            return await self._handle_v2(self.router, pre.text, lang, intent_task, trace, base, make, session or Session())
+            return await self._handle_v2(self.router, pre.text, lang, intent_task, trace, base, make,
+                                         session or Session(), user)
         assert self.route_model is not None  # checked in __init__
 
         try:
@@ -157,8 +166,11 @@ class SupportAgent:
         if decision.action == "clarify":
             return make(status="clarify", action="clarify", answer=text_for("clarify", lang, self.config.domain))
 
+        if decision.action == "sql" and user is None:
+            return self._login_required(make, lang)
         tool_fn = self.rag_tool if decision.action == "rag" else self.sql_tool
-        outcome, err = await self._call_tool(decision.action, tool_fn, trace, pre.text, lang)
+        outcome, err = await self._call_tool(decision.action, tool_fn, trace, pre.text, lang,
+                                             **(self._scope(user) if decision.action == "sql" else {}))
         if err is not None:
             code, retryable = err
             return make(status="error", action=decision.action, tool=decision.action,
@@ -168,33 +180,79 @@ class SupportAgent:
         return self._map_sql(outcome, make, lang)
 
     async def _handle_v2(self, router: Router, text: str, lang: str, intent_task: Awaitable[Any], trace: Trace,
-                         base: dict[str, Any], make: Callable[..., AgentResult], session: Session) -> AgentResult:
+                         base: dict[str, Any], make: Callable[..., AgentResult], session: Session,
+                         user: User | None) -> AgentResult:
         try:
             with trace.span("models"):
-                (d, message), intent = await asyncio.gather(self._read(router, text, session), intent_task)
+                (d, message), intent = await asyncio.gather(self._read(router, text, session, user), intent_task)
         except Exception:
             logger.exception("router v2 failed")
             return make(status="error", action="clarify", error_code="model_error", retryable=False)
         base.update(route=d.route, route_confidence=d.confidence, route_basis=d.basis, route_set=list(d.label_set),
                     intent=intent[0] if intent else None, intent_confidence=intent[1] if intent else None,
                     link=message.link)
-        result = await self._act(d, message, lang, trace, make)
+        result = await self._act(d, message, lang, trace, make, user)
         session.remember(message.text, result.status, result.action, result.options)
         return result
 
-    async def _read(self, router: Router, text: str, session: Session) -> tuple[Any, Message]:
+    @staticmethod
+    def _scope(user: User | None) -> dict[str, int]:
+        """What a data tool gets besides the question. The customer number comes from the login, never from the message."""
+        if user is None:
+            raise PermissionError("no data without a signed-in user")
+        return {} if user.customer is None else {"customer": user.customer}
+
+    def _login_required(self, make: Callable[..., AgentResult], lang: str) -> AgentResult:
+        return make(status="refused", action="sql", refusal_reason="login_required",
+                    answer=text_for("login_required", lang, self.config.domain))
+
+    def _names_own_order(self, text: str, user: User | None) -> bool:
+        return self.newest_orders is not None and user is not None and user.customer is not None and own_order(text) is not None
+
+    async def _from_account(self, text: str, session: Session, user: User | None, alone: Any) -> Message | None:
+        """"My last order" or "my order" of a signed-in customer: code looks the order up and adds its number."""
+        which = own_order(text)
+        if which is None or user is None or user.customer is None or self.newest_orders is None:
+            return None  # the same as _names_own_order
+        if which == "all":
+            # "List my orders" looks like an attack to the router, because it learned that such lists are not for customers. For
+            # this customer the tool has only their own rows, so the list is safe. The wording of an attack is still refused.
+            look_up = alone.action in ("clarify", "refuse") and alone.basis != "attack_words"
+            return Message(text, "account", "sql") if look_up else None
+        if alone.refusal_reason == "unsafe_request" or alone.action == "handoff" or getattr(alone, "unsafe_plausible", False):
+            return None
+        if which == "one" and alone.action == "rag":
+            return None  # a policy question that fits every order
+        if which == "one" and session.order is not None:
+            return Message(f"{text} {session.order}", "account")  # the order of the conversation
+        orders = await self.newest_orders(user.customer)
+        if not orders:
+            return None
+        if which == "last" or len(orders) == 1:
+            return Message(f"{text} {orders[0][0]}", "account")
+        return Message(text, "account", "clarify", tuple(orders))
+
+    async def _read(self, router: Router, text: str, session: Session, user: User | None) -> tuple[Any, Message]:
         """The decision of the router and the message it is about. A follow-up is routed twice: alone, to see if it is
-        safe and complete, and together with the earlier question."""
-        if not session.question:
+        safe and complete, and together with the earlier question or the number of the order."""
+        if not session.question and not self._names_own_order(text, user):
             return await router.route(text), Message(text)
         alone = await self._infer(router.classify, text)
-        message = read_message(text, session, alone.action)
+        message = await self._from_account(text, session, user, alone) or read_message(text, session, alone.action)
+        if message.link == "account" and message.action:  # code has decided
+            return replace(alone, action=message.action, options=(), refusal_reason=None, basis="account"), message
         d = await router.route(message.text)
         if message.link == "none":
             return d, message
         action = message.action
-        if message.link == "order" and d.action == "rag":
+        if message.link in ("order", "account") and d.action == "rag":
             action = "rag+sql"  # a policy question about an order that we know
+        if message.link == "account" and (d.action == "clarify" or d.refusal_reason == "out_of_scope"):
+            # Nothing to ask, and a customer's own order is never out of scope. The tool reads only their rows.
+            d = replace(d, action="clarify", refusal_reason=None)
+            action = "sql"
+        if message.link == "account" and (action or d.action) == "sql" and order_numbers(message.text) and asks_for_a_rule(text):
+            action = "rag+sql"
         if message.link == "question" and session.action == "clarify" and d.action == "handoff":
             action = "sql"  # we asked for the order number, so look it up before a person is needed
         # Code may choose between the tools, but it never overrules a refusal.
@@ -203,40 +261,57 @@ class SupportAgent:
         return d, message
 
     async def _act(self, d: Any, message: Message, lang: str, trace: Trace,
-                   make: Callable[..., AgentResult]) -> AgentResult:
+                   make: Callable[..., AgentResult], user: User | None) -> AgentResult:
         domain, text = self.config.domain, message.text
         if d.action == "refuse":
             return make(status="refused", action="refuse", refusal_reason=d.refusal_reason,
                         answer=text_for(d.refusal_reason, lang, domain))
         if d.action == "handoff":
             return make(status="handoff", action="handoff", answer=text_for("handoff", lang, domain))
+        if message.orders:
+            return make(status="clarify", action="clarify", answer=which_order(message.orders, lang))
+        if user is None and (d.action in ("sql", "rag+sql") or (d.action == "clarify" and own_order(text))):
+            return await self._without_login(d.action, text, lang, trace, make)
         if d.action in ("rag", "sql"):
             fn = self.rag_tool if d.action == "rag" else self.sql_tool
-            outcome, err = await self._call_tool(d.action, fn, trace, text, lang)
+            outcome, err = await self._call_tool(d.action, fn, trace, text, lang,
+                                                 **(self._scope(user) if d.action == "sql" else {}))
             if err is not None:
                 return make(status="error", action=d.action, tool=d.action, error_code=err[0], retryable=err[1])
             return (self._map_rag if d.action == "rag" else self._map_sql)(outcome, make, lang)
         if d.action == "rag+sql":
             orders = order_numbers(text)
             if self.order_tool is not None and len(orders) == 1:
-                return await self._order_then_policy(self.order_tool, orders[0], message, lang, trace, make)
-            return await self._both_tools(text, lang, trace, make)
+                return await self._order_then_policy(self.order_tool, orders[0], message, lang, trace, make, user)
+            return await self._both_tools(text, lang, trace, make, user)
         return make(status="clarify", action="clarify", options=list(d.options),
                     answer=clarify_with_options(d.options, lang, domain))
 
-    async def _both_tools(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult]) -> AgentResult:
+    async def _without_login(self, action: str, text: str, lang: str, trace: Trace,
+                             make: Callable[..., AgentResult]) -> AgentResult:
+        """Nobody is signed in: no order is read. A question about an order and a policy still gets the policy."""
+        if action == "rag+sql":
+            outcome, err = await self._call_tool("rag", self.rag_tool, trace, text, lang)
+            policy = self._map_rag(outcome, make, lang) if err is None else None
+            if policy is not None and policy.status == "answered":
+                policy.answer += "\n\n" + text_for("login_for_order", lang, self.config.domain)
+                return policy
+        return self._login_required(make, lang)
+
+    async def _both_tools(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult],
+                          user: User | None) -> AgentResult:
         """Without exactly one order number: the SQL tool and the policy side by side."""
         (sql_out, sql_err), (rag_out, rag_err) = await asyncio.gather(
-            self._call_tool("sql", self.sql_tool, trace, text, lang),
+            self._call_tool("sql", self.sql_tool, trace, text, lang, **self._scope(user)),
             self._call_tool("rag", self.rag_tool, trace, text, lang))
         if sql_err is not None:
             return make(status="error", action="rag+sql", tool="rag+sql", error_code=sql_err[0], retryable=sql_err[1])
         return self._combine(sql_out, rag_out, rag_err, make, lang)
 
     async def _order_then_policy(self, order_tool: OrderTool, order: int, message: Message, lang: str, trace: Trace,
-                                 make: Callable[..., AgentResult]) -> AgentResult:
+                                 make: Callable[..., AgentResult], user: User | None) -> AgentResult:
         """First the facts of the order, then the policy with these facts."""
-        order_out, err = await self._call_tool("order", order_tool, trace, order, lang)
+        order_out, err = await self._call_tool("order", order_tool, trace, order, lang, **self._scope(user))
         if err is not None:
             return make(status="error", action="rag+sql", tool="rag+sql", error_code=err[0], retryable=err[1])
         if order_out.row_count == 0:  # there is no such order

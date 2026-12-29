@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,8 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
     "4xl": "max-w-4xl",
   };
 
-  return (
+  // In the body: inside the blurred header "fixed" would mean the header, not the window.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex min-h-screen items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
       <div
@@ -61,7 +63,8 @@ export function Modal({ isOpen, onClose, title, description, children, maxWidth 
 
         <div className="mt-2 max-h-[75vh] overflow-y-auto pr-1">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

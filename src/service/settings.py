@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from domains import DEFAULT_DOMAIN, DOMAINS, Domain, get_domain
@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # "Today" for the SQL prompt. Each dataset has its own reference date, which is the default;
     # set REFERENCE_DATE for a live database.
     reference_date: date | None = None
+    # Login (service.auth). Without a secret every start makes a new one, and a restart signs everybody out.
+    accounts_path: Path = ROOT / "data" / "db" / "accounts.db"
+    auth_secret: SecretStr | None = None
+    login_minutes: int = Field(default=60, ge=1, le=1440)
     # Comma-separated list in the environment, e.g. CORS_ORIGINS=http://localhost:3000,https://demo.example
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
@@ -69,6 +73,15 @@ class Settings(BaseSettings):
     @property
     def resolved_reference_date(self) -> date:
         return self.reference_date or self.domain_pack.reference_date
+
+    @field_validator("auth_secret")
+    @classmethod
+    def _long_secret(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is None or not value.get_secret_value():
+            return None
+        if len(value.get_secret_value()) < 32:
+            raise ValueError("AUTH_SECRET needs at least 32 characters: python -c \"import secrets; print(secrets.token_urlsafe(48))\"")
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod

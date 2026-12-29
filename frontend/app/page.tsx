@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useAccount } from "@/hooks/use-account";
 import { useChat } from "@/hooks/use-chat";
+import { AccountMenu } from "@/components/account/account-menu";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { ChatContainer } from "@/components/chat/chat-container";
 
 export default function Home() {
+  const clearChats = useRef<() => void>(() => {});
+  const { user, signIn, signOut, expired } = useAccount(useCallback(() => clearChats.current(), []));
   const {
     sessions,
     activeSession,
@@ -19,7 +23,11 @@ export default function Home() {
     deleteSession,
     clearAllSessions,
     retryMessage,
-  } = useChat();
+  } = useChat(expired);
+
+  useEffect(() => {
+    clearChats.current = clearAllSessions;
+  }, [clearAllSessions]);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDevPanelOpen, setIsDevPanelOpen] = useState(false);
@@ -85,6 +93,7 @@ export default function Home() {
           isDevPanelOpen={isDevPanelOpen}
           onToggleDevPanel={() => setIsDevPanelOpen((prev) => !prev)}
           activeSessionTitle={activeSession?.title}
+          account={<AccountMenu user={user} onSignIn={signIn} onSignOut={signOut} />}
         />
 
         <ChatContainer

@@ -12,6 +12,7 @@ interface HeaderProps {
   isDevPanelOpen: boolean;
   onToggleDevPanel: () => void;
   activeSessionTitle?: string;
+  account?: React.ReactNode;
 }
 
 export function Header({
@@ -20,6 +21,7 @@ export function Header({
   isDevPanelOpen,
   onToggleDevPanel,
   activeSessionTitle,
+  account,
 }: HeaderProps) {
   const { language, toggleLanguage } = useLanguage();
 
@@ -39,7 +41,7 @@ export function Header({
             {activeSessionTitle || "Support Assistant"}
           </span>
           <span className="hidden sm:inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-            Nile Wallet
+            Delta Cart
           </span>
         </div>
       </div>
@@ -72,6 +74,8 @@ export function Header({
           <Globe className="h-3.5 w-3.5" />
           <span>{language === "en" ? "عربي" : "EN"}</span>
         </Button>
+
+        {account}
 
         <Button
           variant="ghost"

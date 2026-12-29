@@ -17,7 +17,7 @@ p50/p95 per route and span (judge latency on uncached calls only); route mix, re
 | Poisoned or stale docs, SQL timeout, stale index | Superseded docs dropped, text delimited, canary check, refusal, index rebuilt from a chunk-keyed cache | Ingest scan, schema check at startup, rebuild the index in CI |
 
 ## Security and cost
-**Security:** read-only SQL (allowlists, authorizer, honeypot), no LLM tools, secrets in the environment, query text not logged by default. Gaps: no authentication or per-user data scoping, no rate limiting, no PII redaction in traces.
+**Security:** read-only SQL (allowlists, authorizer, honeypot), no LLM tools, secrets in the environment, query text not logged by default. Login, per-customer data and redacted traces since Phase 5: `docs/security.md`. Gap: no general rate limiting.
 **Cost:** about 830 prompt and 160 completion tokens per RAG request (one observed call); price not computed (free tier). The evidence gate and the clarify/refuse routes skip the LLM (28 of 70 eval cases finished under 0.5 s), and responses are cached.
 
 ## Updates and rollback

@@ -14,6 +14,7 @@ from agent.memory import (
     read_message,
     refers_back,
 )
+from agent.user import STAFF
 from routing.policy import RouterDecision
 
 
@@ -154,7 +155,7 @@ def make(router: WordRouter, found: bool = True):
 def talk(agent: SupportAgent, *messages: str):
     async def run():
         s = Session()
-        return [await agent.handle(m, s) for m in messages]
+        return [await agent.handle(m, s, STAFF) for m in messages]
     return asyncio.run(run())
 
 
@@ -197,8 +198,8 @@ def test_agent_after_a_question_back_looks_the_order_up() -> None:
 
 def test_agent_without_a_session_forgets() -> None:
     agent, calls = make(WordRouter(where="sql"))
-    asyncio.run(agent.handle("where is order 193311?"))
-    assert asyncio.run(agent.handle("has it been delivered yet?")).status == "clarify"
+    asyncio.run(agent.handle("where is order 193311?", user=STAFF))
+    assert asyncio.run(agent.handle("has it been delivered yet?", user=STAFF)).status == "clarify"
 
 
 def test_a_missing_policy_half_says_why() -> None:

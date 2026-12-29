@@ -18,7 +18,7 @@ export function WelcomeScreen({ onSelectPrompt }: WelcomeScreenProps) {
       {/* Brand Badge */}
       <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800 shadow-sm dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
         <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-        <span>Nile Wallet AI Support</span>
+        <span>Delta Cart AI Support</span>
       </div>
 
       {/* Main Heading */}

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import contextvars
 import hashlib
 import json
 import os
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -15,6 +17,17 @@ import httpx
 
 DEFAULT_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "llm_cache"
 RETRYABLE = {429, 500, 502, 503, 504}
+_keep: contextvars.ContextVar[bool] = contextvars.ContextVar("keep_llm_replies", default=True)
+
+
+@contextlib.contextmanager
+def keep_replies(keep: bool) -> Iterator[None]:
+    """``keep_replies(False)``: the LLM calls inside neither read nor write the replies on disk (private data)."""
+    token = _keep.set(keep and _keep.get())
+    try:
+        yield
+    finally:
+        _keep.reset(token)
 
 
 class LLMError(RuntimeError):
@@ -113,11 +126,13 @@ class LLMClient:
                        response_format: dict[str, Any] | None = None) -> LLMReply:
         body = self._body(system, user, max_tokens, response_format)
         key = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-        cached = self._cache_read(key)
+        keep = _keep.get()
+        cached = self._cache_read(key) if keep else None
         if cached is not None:
             return cached
         reply = await self._request(body)
-        self._cache_write(key, reply)
+        if keep:
+            self._cache_write(key, reply)
         return reply
 
     # ---- internals ----

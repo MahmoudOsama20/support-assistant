@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from agent.core import AgentConfig, SupportAgent
 from agent.messages import text_for
+from agent.user import STAFF
 from llm.client import LLMUnavailable
 from rag.guard import SYSTEM_CANARY
 
@@ -66,7 +67,7 @@ def make_agent(probs, rag=None, sql=None, cfg=AgentConfig(tau_route=0.95)):
 
 
 def run(agent, q):
-    return asyncio.run(agent.handle(q))
+    return asyncio.run(agent.handle(q, user=STAFF))
 
 
 def test_rag_happy_path():

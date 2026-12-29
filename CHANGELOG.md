@@ -2,6 +2,20 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 5: security and login (unreleased)
+
+- Login: `POST /login`, `GET /me`, and accounts with the role customer or support agent (`python -m service.accounts demo`). The web page
+  has a sign-in window and keeps the token in an httpOnly cookie.
+- `sqltool.own_rows`: SQL for a customer runs on an in-memory copy with only their rows. `eval.access_check` runs 800 hostile statements
+  against it, also in CI: no row of another customer.
+- **Changed:** without a login the service reads no order. It answers policy questions and asks to sign in for the rest. With
+  `DOMAIN=wallet` only support agents get data. The evaluations and `agent.ask_agent` run as a support agent, as before.
+- "Where is my last order?" works for a signed-in customer in all five language varieties: code finds the number of the order. With "my
+  order" and several orders the assistant names them and asks which one. `eval.login_check` measures it.
+- Traces: no names, no emails, no order or phone numbers. LLM replies about a customer are not saved on disk.
+- A guard model (Qwen3Guard 0.6B) was tested with a rule written before the results, and not added: `docs/security.md`.
+- The web page says Delta Cart and has examples for the shop. New dependency: `pyjwt`.
+
 ## Phase 4: agent v2 (unreleased)
 
 - `shopdb.order_facts`: a question about one order and a policy gets the facts of the order from a fixed query, not from SQL that the LLM

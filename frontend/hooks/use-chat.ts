@@ -17,7 +17,8 @@ function createMessageId(): string {
   return "msg_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
 }
 
-export function useChat() {
+/** `onLoginEnded` runs when the backend no longer accepts the login. */
+export function useChat(onLoginEnded?: () => void) {
   const [sessions, setSessions] = useState<ConversationSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -167,6 +168,7 @@ export function useChat() {
       try {
         const response: ChatResponse = await sendChatMessage({ query: cleanQuery, conversation_id: currentId });
         const latencyMs = performance.now() - t0;
+        if (response.type === "error" && response.code === "unauthorized") onLoginEnded?.();
 
         // Update assistant message with live backend result
         setSessions((prev) => {
@@ -231,7 +233,7 @@ export function useChat() {
         setIsLoading(false);
       }
     },
-    [activeSessionId, sessions, isLoading]
+    [activeSessionId, sessions, isLoading, onLoginEnded]
   );
 
   const retryMessage = useCallback(

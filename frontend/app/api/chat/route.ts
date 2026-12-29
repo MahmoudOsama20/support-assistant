@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const BACKEND_URL = process.env.BACKEND_URL || "http://127.0.0.1:8000";
+import { BACKEND_URL, authHeader } from "@/lib/session-cookie";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,12 +9,13 @@ export async function POST(req: NextRequest) {
     const headers: Record<string, string> = {
       "Content-Type": "application/json; charset=utf-8",
       Accept: "application/json",
+      ...authHeader(req),
     };
     if (requestId) {
       headers["X-Request-ID"] = requestId;
     }
 
-    const backendEndpoint = `${BACKEND_URL.replace(/\/$/, "")}/chat`;
+    const backendEndpoint = `${BACKEND_URL}/chat`;
     const backendRes = await fetch(backendEndpoint, {
       method: "POST",
       headers,
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
         type: "error",
         status: "error",
         code: "internal_error",
-        message: "Failed to connect to Nile Wallet backend service. Is FastAPI running on " + BACKEND_URL + "?",
+        message: "Failed to connect to backend service. Is FastAPI running on " + BACKEND_URL + "?",
         retryable: true,
       },
       { status: 503 }

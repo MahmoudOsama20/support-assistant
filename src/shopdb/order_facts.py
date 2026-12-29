@@ -92,9 +92,18 @@ def facts_for_llm(order: int, row: dict[str, Any], today: date) -> str:
     return "\n".join(lines)
 
 
-async def order_facts(order: int, language: str, *, db_path: Path, today: date, timeout_s: float = 2.0) -> OrderFacts:
+async def newest_orders(customer: int, *, db_path: Path, limit: int = 3, timeout_s: float = 2.0) -> list[tuple[int, str, str]]:
+    """The newest orders of a customer: number, status, day of the purchase."""
+    sql = f"SELECT order_id, status, purchased_at FROM orders ORDER BY purchased_at DESC, order_id DESC LIMIT {int(limit)}"
+    result = await asyncio.to_thread(execute_readonly, db_path, sql, timeout_s=timeout_s, schema=SHOP_SCHEMA, customer=customer)
+    return [(number, status, bought[:10]) for number, status, bought in result.rows]
+
+
+async def order_facts(order: int, language: str, *, db_path: Path, today: date, timeout_s: float = 2.0,
+                      customer: int | None = None) -> OrderFacts:
+    """``customer``: an order of somebody else gives the same answer as an order that does not exist."""
     sql = QUERY.format(order=int(order))
-    result = await asyncio.to_thread(execute_readonly, db_path, sql, timeout_s=timeout_s, schema=SHOP_SCHEMA)
+    result = await asyncio.to_thread(execute_readonly, db_path, sql, timeout_s=timeout_s, schema=SHOP_SCHEMA, customer=customer)
     if not result.rows:
         return OrderFacts("answered", refusal_text("no_evidence", language), sql, result.columns)
     row = dict(zip(result.columns, result.rows[0]))

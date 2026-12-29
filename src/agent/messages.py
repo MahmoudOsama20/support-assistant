@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from shopdb.order_facts import STATUS_AR
+
 MESSAGES: dict[str, dict[str, str]] = {
     "clarify": {
         "en": "Could you clarify your question? For example: are you asking about a Nile Wallet policy or service, or about a specific account or transaction?",
@@ -29,6 +31,10 @@ MESSAGES: dict[str, dict[str, str]] = {
         "en": "I found no records matching that request.",
         "ar": "لم أجد سجلات مطابقة لهذا الطلب.",
     },
+    "login_required": {
+        "en": "Please sign in first. Account data is only for signed-in support agents.",
+        "ar": "من فضلك سجّل الدخول أولاً. بيانات الحسابات متاحة لموظفي الدعم فقط.",
+    },
 }
 
 
@@ -53,6 +59,15 @@ SHOP_MESSAGES["policy_missing"] = {
     "ar": "لم أجد في سياسات المتجر ما يجيب عن باقي سؤالك.",
 }
 
+SHOP_MESSAGES["login_required"] = {
+    "en": "Please sign in first. Then I can look up your orders. I can answer questions about our policies without it.",
+    "ar": "من فضلك سجّل الدخول أولاً حتى أستطيع الاطلاع على طلباتك. ويمكنني الإجابة عن أسئلة السياسات بدون تسجيل الدخول.",
+}
+SHOP_MESSAGES["login_for_order"] = {
+    "en": "This is the general rule. To check it for your order, please sign in.",
+    "ar": "هذه هي القاعدة العامة. لمعرفة ما ينطبق على طلبك، من فضلك سجّل الدخول.",
+}
+
 # Router v2: what a clarifying question offers, by router label.
 OPTION_TEXT: dict[str, dict[str, str]] = {
     "sql": {"en": "look up a specific order (please send the order number)",
@@ -69,6 +84,14 @@ MESSAGES_BY_DOMAIN: dict[str, dict[str, dict[str, str]]] = {"wallet": MESSAGES, 
 def text_for(key: str, language: str, domain: str = "wallet") -> str:
     entry = MESSAGES_BY_DOMAIN[domain][key]  # unknown domain or key -> KeyError, loudly
     return entry.get(language, entry["en"])
+
+
+def which_order(orders: Sequence[tuple[int, str, str]], language: str) -> str:
+    """One question that names the newest orders of the customer: (number, status, day of the purchase)."""
+    if language == "ar":
+        return "أي طلب تقصد؟ أحدث طلباتك:\n" + "\n".join(
+            f"- {n}: {STATUS_AR.get(status, status)}، بتاريخ {day}" for n, status, day in orders)
+    return "Which order do you mean? Your newest orders:\n" + "\n".join(f"- {n}: {status}, from {day}" for n, status, day in orders)
 
 
 def clarify_with_options(options: Sequence[str], language: str, domain: str) -> str:

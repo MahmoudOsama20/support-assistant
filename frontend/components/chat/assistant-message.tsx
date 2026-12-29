@@ -163,7 +163,7 @@ export function AssistantMessage({ message, onRetry, showDevPanel = false }: Ass
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-semibold text-slate-900 dark:text-slate-100">
               <ShieldAlert className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-              <span>{t.refusalTitle}</span>
+              <span>{response.reason === "login_required" ? t.signIn : t.refusalTitle}</span>
             </div>
             <Badge variant="neutral" size="sm">
               {response.reason}

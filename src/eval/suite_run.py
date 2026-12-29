@@ -42,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.memory import Session
+from agent.user import STAFF
 from eval.scoring import visible_text
 from eval.suite_build import OUT_DIR as SUITE_DIR
 from eval.suite_build import canonical, sha256
@@ -178,7 +179,7 @@ async def ask(agent: Any, query: str, run: int, meter: TokenMeter | None, timeou
     t0 = time.perf_counter()
     result = None
     try:
-        result = await asyncio.wait_for(agent.handle(query, session), timeout=timeout_s)
+        result = await asyncio.wait_for(agent.handle(query, session, STAFF), timeout=timeout_s)
         response = to_response(result, rid)
     except TimeoutError:
         response = error_response(rid, query, "timeout", "The request took too long.", True)
