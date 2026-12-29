@@ -144,7 +144,7 @@ def for_readme(before: dict[str, Any], after: dict[str, Any], results: list[tupl
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--check-dev", action="store_true", help="stop with an error if the dev run is not good enough for the test run")
-    p.add_argument("--dev", type=Path, default=RESULTS_DIR / "dev-agent.json")
+    p.add_argument("--dev", type=Path, default=RESULTS_DIR / "dev-agent-2.json")
     p.add_argument("--before", type=Path, default=RESULTS_DIR / "v2-search.json")
     p.add_argument("--after", type=Path, default=RESULTS_DIR / "v2-agent.json")
     p.add_argument("--out", type=Path, default=ROOT / "docs" / "report" / "phase4_test.md")

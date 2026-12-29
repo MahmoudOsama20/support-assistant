@@ -21,9 +21,12 @@ The combined questions and the conversations of dev run first. The test run star
 least 7 of 12 conversations are right.
 
 ```
-python -m eval.suite_run --name dev-agent --split dev --categories compound,conversation
+python -m eval.suite_run --name dev-agent-2 --split dev --categories compound,conversation
 python -m eval.phase4_report --check-dev
 ```
+
+The first dev run, `dev-agent`, had 7 of 10 combined questions and 7 of 12 conversations right, so the test run did not start. The cause was
+repaired (see `phase4_agent.md`) and the second dev run is called `dev-agent-2`. The limits of this rule were not changed.
 
 ## 3. The test run
 

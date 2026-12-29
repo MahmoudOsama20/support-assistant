@@ -256,6 +256,7 @@ class SupportAgent:
         if policy is None or policy.status != "answered":
             facts.degraded = True  # a plain sql answer; the policy half is missing
             facts.answer += "\n\n" + text_for("policy_missing", lang, self.config.domain)
+            facts.detail = {**facts.detail, **(policy.detail if policy else {})}  # why there is no policy: dropped claims, gate
             facts.detail["policy_missing"] = rag_err[0] if rag_err else "no_evidence"
             return facts
         facts.tool = "rag+sql"

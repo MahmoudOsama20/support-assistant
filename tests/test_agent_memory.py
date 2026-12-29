@@ -199,3 +199,16 @@ def test_agent_without_a_session_forgets() -> None:
     agent, calls = make(WordRouter(where="sql"))
     asyncio.run(agent.handle("where is order 193311?"))
     assert asyncio.run(agent.handle("has it been delivered yet?")).status == "clarify"
+
+
+def test_a_missing_policy_half_says_why() -> None:
+    agent, _ = make(WordRouter(compensation="both"))
+    dropped = [{"reason": "number_not_in_quote", "claim": {}}]
+
+    async def rag(query: str, language: str, *, facts: str = ""):
+        return SimpleNamespace(status="refused", answer="", citations=[], refusal_reason="no_evidence", degraded=False,
+                               degraded_reason=None, gate_prob=0.9, context_ids=["kb_005#c2"], dropped_claims=dropped, llm={})
+
+    agent.rag_tool = rag
+    (r,) = talk(agent, "compensation for order 193311?")
+    assert (r.tool, r.degraded, r.detail["dropped_claims"], r.detail["policy_missing"]) == ("sql", True, dropped, "no_evidence")

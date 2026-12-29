@@ -11,7 +11,9 @@ the first version of this check dropped correct answers because of that. So thes
   of the quote.
 * A number of the question inside a range of the quote: 18 months for "from 11 to 24 installments". Other numbers of the
   question do not count, because a customer can write any number there and the answer must not confirm it.
-* A number of the order facts, which come from the database. The claim must still have every number of the quote.
+* A number of the order facts, which come from the database: "it came 25 days late, so you get 10%, up to 500 EGP". The claim must
+  also have a number of the quote, and the number of the order may not stand where the rule has another one: "within 48 days"
+  for "within 14 days". Numbers of the rule that are left out are shown by rag.answer.with_limits.
 """
 from __future__ import annotations
 
@@ -94,11 +96,20 @@ def _evidence(parts: list[str], chunk: Chunk) -> str | None:
     return " ".join([chunk.title, *(s for _, s in sentences[first:last + 1])])
 
 
+def _around(text: str, numbers: set[str]) -> set[tuple[str, str]]:
+    """The word before and the word after each of these numbers."""
+    words = ["", *_words(text).split(), ""]
+    return {(words[i - 1], words[i + 1]) for i, w in enumerate(words) if w in numbers}
+
+
 def _numbers_ok(claim: str, quote: str, evidence: str, question: str, facts: str) -> bool:
-    claimed, quoted, asked = claim_numbers(claim), claim_numbers(quote), claim_numbers(question)
+    claimed, quoted, order = claim_numbers(claim), claim_numbers(quote), claim_numbers(facts)
+    asked = claim_numbers(question) | order
     ranges = [(float(low), float(high)) for low, high in _RANGE.findall(_words(quote))]
     extra = {n for n in claimed - quoted if not (n in asked and any(low < float(n) < high for low, high in ranges))}
-    return not extra or (quoted <= claimed and extra <= claim_numbers(evidence) | claim_numbers(facts))
+    if not extra or (quoted <= claimed and extra <= claim_numbers(evidence) | order):
+        return True
+    return extra <= order and bool(quoted & claimed) and not _around(claim, extra) & _around(quote, quoted - claimed)
 
 
 def _check(raw: object, by_id: dict[str, Chunk], question: str, facts: str) -> tuple[tuple[Claim, Chunk] | None, str | None]:

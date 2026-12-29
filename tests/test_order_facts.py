@@ -95,3 +95,29 @@ def test_the_limit_of_the_rule_is_always_shown() -> None:
     assert with_limits("No, the 14 days are over.", [QUOTE]) == "No, the 14 days are over."
     assert with_limits("No, it is too late.", [QUOTE, QUOTE]) == f"No, it is too late. («{QUOTE}»)"
     assert with_limits("Yes, you can cancel it.", ["cancel an order free of charge"]) == "Yes, you can cancel it."
+
+
+LATE = Chunk("kb_005#c2", "kb_005", "Late and Lost Deliveries", "Compensation for late delivery",
+             "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% "
+             "of the order value, up to a maximum of 500 EGP.", "en", "late", "active", "2026-01-01", "1.0")
+PLAN = Chunk("kb_015#c2", "kb_015", "Paying in Installments", "Interest",
+             "For 11 to 24 installments, the interest rate of the bank that issued your card applies.", "en", "pay", "active",
+             "2026-01-01", "1.0")
+
+
+@pytest.mark.parametrize(("chunk", "text", "ok"), [
+    (LATE, "Your order came 25 days late, so you get a voucher worth 10% of the order value, up to 500 EGP.", True),
+    (LATE, "وصل الطلب متأخرًا 25 يومًا، لذلك تحصل على قسيمة بقيمة 10% بحد أقصى 500 جنيه.", True),
+    (LATE, "Your order came 25 days late, which is more than 7 days, so you get a voucher.", True),
+    (LATE, "You get a voucher worth 10% when an order is delivered more than 25 days after the date.", False),  # 25 in place of 7
+    (LATE, "Your order came 25 days late, so you get a voucher worth 20% of the order value.", False),
+    (LATE, "Your order came 24 days late, so you get a voucher worth 10% of the order value.", False),
+    (LATE, "You have 25 days to ask for a voucher.", False),  # no number of the rule
+    (PLAN, "Yes, your plan has 12 installments, so the interest rate of your bank applies.", True),
+    (PLAN, "Yes, your plan has 25 installments, so the interest rate of your bank applies.", False),
+])
+def test_claims_that_compare_an_order_with_a_rule(chunk: Chunk, text: str, ok: bool) -> None:
+    facts = "It came 25 days late. Paid with credit_card, installments: 12"
+    raw = {"text": text, "chunk_id": chunk.chunk_id, "quote": chunk.text}
+    assert bool(verify_claims([raw], [chunk], "", facts)[0]) is ok
+    assert text.startswith("Yes, your plan has 12") or not verify_claims([raw], [chunk], "", "")[0]

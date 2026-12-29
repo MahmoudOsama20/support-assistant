@@ -50,7 +50,7 @@ conversations, one hour each, and it is empty after a restart. It is not a login
 
 ## Results without an LLM
 
-`python -m eval.followup_check --search`, 60 conversations with two messages, written for this phase by Claude
+`python -m eval.followup_check --search`, 60 conversations with two messages, written for this phase by an AI assistant
 (`data/eval/shop_followups.jsonl`, not checked by a person). "Right" means the right action and the right order number.
 
 | Second message right | Conversations | Without memory | With memory |
@@ -69,6 +69,18 @@ first message, which the memory cannot change. Single questions and attacks are 
 Qwen3 4B, a small local model, answered the 10 combined dev questions while the prompt was written. In the last answer to each question, 8 have
 both halves with a document cited, and for 2 it found no policy, although the passages had the rule. One of its conclusions gives a wrong
 reason. This only shows that the parts work together. The model of the assistant is gpt-oss-120b, and `phase4_test_rule.md` tests it.
+
+## Real answers on dev
+
+The run `dev-agent` (gpt-oss-120b): 7 of 10 combined questions and 7 of 12 conversations right. In all 3 wrong combined questions, and in 2 of the 5
+wrong conversations, the user got the order facts and "I could not find a store policy", although the search finds the right document. The other
+3 conversations fail in the first message: the router (2) and "delivered: Yes" without the date (1).
+
+The run did not store why the policy was missing. The likely cause is the check of the numbers in `rag.verify`. A claim with a
+number of the order had to repeat every number of the rule, so "your order came 25 days late, so you get 10%, up to 500 EGP" was dropped
+because "7 days" is not in it. Now such a claim is kept, and the answer shows the quoted rule with the missing number. "12 installments" is
+also accepted for the rule "11 to 24 installments" when the 12 comes from the order. The prompt was not changed. From now on a run stores the
+dropped claims of combined answers too.
 
 ## Not in this phase
 
