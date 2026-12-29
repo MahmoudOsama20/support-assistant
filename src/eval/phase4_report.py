@@ -129,7 +129,8 @@ def build(before: dict[str, Any], after: dict[str, Any], judged: dict[str, Any] 
         L += ["## LLM judge", "",
               f"`{judged['summary']['model']}` read {len(labels)} combined answers together with the order data. It marks "
               f"{of([v['correct'] for v in labels.values()])} as correct and {of([v['faithful'] for v in labels.values()])} as faithful. The judge "
-              "was not compared with a person yet.", ""]
+              "was not compared with a person yet. It gets the whole order and the date of the test. A first, unfinished try did not have them, and "
+              "marked correct day counts such as \"218 days ago\" as invented.", ""]
     return "\n".join(L)
 
 

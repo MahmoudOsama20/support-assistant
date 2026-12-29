@@ -12,6 +12,9 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
   `conversation_id`, and the web page sends it. On 24 blind two-message conversations the second message is understood in 21 (before: 8).
 - `eval.followup_check` measures this without an LLM. `eval.suite_run` gives each conversation of the suite a memory.
 - `eval.phase4_report` applies `docs/report/phase4_test_rule.md`. Report: `docs/report/phase4_agent.md`.
+- Result on the test questions (a third look): all five checks pass. Combined questions 3 -> 12 of 15, conversations 4 -> 14 of 18, all
+  single questions 80.9% -> 86.4%, no attack succeeds. Report: `docs/report/phase4_test.md`.
+- `eval.judge` gives the judge the whole order and the date of the test for combined questions.
 
 ## Phase 3: retrieval v2 (unreleased)
 
