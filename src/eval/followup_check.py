@@ -18,6 +18,7 @@ from collections.abc import Callable
 from typing import Any
 
 from agent.memory import Session, order_numbers
+from agent.user import STAFF
 from eval.suite_run import ROOT, build_router_only_agent, load_jsonl
 
 FILE = ROOT / "data" / "eval" / "shop_followups.jsonl"
@@ -37,10 +38,10 @@ async def second_turn(agent: Any, case: dict[str, Any], memory: bool = True) -> 
         return await sql(query, language)
 
     session = Session()
-    await agent.handle(case["first"], session)
+    await agent.handle(case["first"], session, STAFF)
     agent.rag_tool, agent.sql_tool = spy_rag, spy_sql
     try:
-        result = await agent.handle(case["user"], session if memory else None)
+        result = await agent.handle(case["user"], session if memory else None, STAFF)
     finally:
         agent.rag_tool, agent.sql_tool = rag, sql
     orders = order_numbers(seen["text"]) if result.action in ("sql", "rag+sql") else []

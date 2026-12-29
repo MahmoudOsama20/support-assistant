@@ -4,7 +4,7 @@ import { AppToaster } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Nile Wallet Support Assistant | Multilingual AI Customer Support",
+  title: "Delta Cart Support Assistant | Multilingual AI Customer Support",
   description:
     "Production-grade customer support assistant powered by hybrid RAG with verified citations and guarded read-only SQL queries.",
   keywords: [
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     "FastAPI",
     "Next.js",
     "SQL Agent",
-    "Nile Wallet",
+    "Delta Cart",
   ],
   authors: [{ name: "Mahmoud Osama" }],
 };

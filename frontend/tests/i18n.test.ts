@@ -10,7 +10,7 @@ describe("i18n Translations Dictionary", () => {
   });
 
   it("has valid refusal reasons for both languages", () => {
-    const reasons = ["out_of_scope", "no_evidence", "unsafe_request", "policy"] as const;
+    const reasons = ["out_of_scope", "no_evidence", "unsafe_request", "policy", "login_required"] as const;
 
     for (const r of reasons) {
       expect(translations.en.refusalReasons[r]).toBeTruthy();

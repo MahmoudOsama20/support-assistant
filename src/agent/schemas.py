@@ -14,11 +14,13 @@ logger = logging.getLogger("agent.schemas")
 Language = Literal["ar", "en"]
 Tool = Literal["rag", "sql", "rag+sql"]
 Option = Literal["rag", "sql", "rag+sql", "handoff"]
-RefusalReason = Literal["no_evidence", "out_of_scope", "unsafe_request", "policy"]
-ErrorCode = Literal["timeout", "llm_unavailable", "llm_error", "internal_error", "model_error", "invalid_response"]
+RefusalReason = Literal["no_evidence", "out_of_scope", "unsafe_request", "policy", "login_required"]
+ErrorCode = Literal["timeout", "llm_unavailable", "llm_error", "internal_error", "model_error", "invalid_response",
+                    "unauthorized"]
 
 ERROR_MESSAGES: dict[str, str] = {
     "timeout": "The request timed out. Please try again.",
+    "unauthorized": "Please sign in again.",
     "llm_unavailable": "The language model is temporarily unavailable. Please try again shortly.",
     "llm_error": "The language model returned an error.",
     "internal_error": "Internal error.",
@@ -52,7 +54,7 @@ class Citation(BaseModel):
 
 
 class _Base(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)  # a validation error in the log shows no order data
     request_id: str
     language: Language
     intent: str | None = None            # Part A model output: logged only, never used for routing

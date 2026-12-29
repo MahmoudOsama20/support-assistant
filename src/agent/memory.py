@@ -42,6 +42,22 @@ _RULE = re.compile(
     r"\b(cancel\w*|return\w*|refund\w*|compensation|voucher|interest|fees?|money back|do i get|exchange\w*)\b|"
     r"(الغا[ءويه]|الغي|ارجع|ارجاع|استرجاع|استرداد|تعويض|فوايد|فايده|استبدال)|"
     r"\b(ta3wid|fawayed|faydet|alghi\w*|araga3\w*)\b")
+# "my last order", for a signed-in customer. Not "my last two orders" or "my last orders".
+_THING = r"(order|purchase|package|parcel|shipment)"
+_LAST_ORDER = re.compile(
+    rf"\bmy (very )?(last|latest|newest|(most )?recent) {_THING}\b|"
+    rf"\b(last|latest|newest|most recent) ({_THING}|thing) (that )?i (made|placed|bought|ordered)\b|"
+    r"\b(last|latest) order (بتاعي|ليا|لي|beta3y|bta3y|leya)\b|\b(ال|el) (last|latest) order\b|"
+    r"\b(اخر|احدث) (طلب|طلبي|طلبيه|اوردر|اوردري|شحنه|order|حاجه (طلبتها|اشتريتها))\b|"
+    r"\b(ال)?(طلب|طلبي|طلبيه|طلبيتي|اوردر|اوردري|شحنه|شحنتي|order)( بتاعي)? (الاخير|الاخيره|الاخراني|الاحدث)\b|"
+    r"\b(a+[k5]+[hi]*[ei]?r|akher|a5er) (order|ordar|talab|talabeya|7aga (talabtaha|eshtaretha))y?\b|"
+    r"\b(el ?)?(order|talab)(y| beta3y| bta3y)? el ?(a[k5]h?[ei]+r|akhrany|a5rany)\b")
+_MY_ORDER = re.compile(
+    rf"\bmy {_THING}\b|\b(طلبي|طلبيتي|اوردري|شحنتي|طردي)\b|\b(ال)?(طلب|طلبيه|اوردر|شحنه|order) (بتاعي|بتاعتي|الخاص بي|الخاصه بي)\b|"
+    r"\b(el ?)?(order|talab|sho7na)( beta3y| bta3y| beta3i| beta3ty)\b|\b(ordery|talaby)\b")
+_MY_ORDERS = re.compile(
+    r"\bmy( \w+){0,2} orders\b|\bhow many orders\b|\b(طلباتي|اوردراتي)\b|\b(كم|كام) (طلب|طلبا|طلبيه|اوردر|order)\b|"
+    r"\b(orderaty|talabaty)\b|\bkam (order|ordar|talab)\b")
 _CHOICES: tuple[frozenset[str], ...] = tuple(frozenset(x.split()) for x in (
     "1 first الاول الاولي اول awel", "2 second التاني الثاني التانيه الثانيه tany", "3 third التالت الثالث التالته الثالثه talet"))
 
@@ -73,7 +89,9 @@ class Session:
 class Message:
     text: str                  # for the router and the tools
     link: str = "none"         # none | order (about the known order) | question (an order for the last question) | choice
+    #                            | account (code found the order in the account of the signed-in customer)
     action: str | None = None  # set when the action is known without the router
+    orders: tuple[tuple[int, str, str], ...] = ()  # "my order" can be any of these: (number, status, day)
 
 
 def is_only_an_order(text: str) -> bool:
@@ -86,6 +104,14 @@ def refers_back(text: str) -> bool:
 
 def asks_for_a_rule(text: str) -> bool:
     return bool(_RULE.search(plain(text)))
+
+
+def own_order(text: str) -> str | None:
+    """Which of their orders a customer means without a number: "last", "one" ("my order"), "all" ("my orders"), or None."""
+    words = plain(text)
+    if order_numbers(text):
+        return None
+    return "last" if _LAST_ORDER.search(words) else "one" if _MY_ORDER.search(words) else "all" if _MY_ORDERS.search(words) else None
 
 
 def _choice(text: str, options: Sequence[str]) -> str | None:

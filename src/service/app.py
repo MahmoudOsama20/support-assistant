@@ -9,9 +9,9 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Header, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -24,6 +24,8 @@ from agent.schemas import (
     to_response,
 )
 from rag.dialect import reply_language
+from service.accounts import AccountStore
+from service.auth import Auth, LoginRefused, LoginRequest, NotSignedIn
 from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
 
@@ -33,7 +35,9 @@ log = logging.getLogger("support.service")
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
 request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id", default="-")
 
+SIGN_IN_AGAIN = "Your login has ended. Please sign in again."
 ERROR_HTTP_STATUS = {
+    "unauthorized": 401,
     "timeout": 504,
     "llm_unavailable": 503,
     "llm_error": 502,
@@ -102,6 +106,8 @@ def create_app(
     timeout_s = request_timeout_s if request_timeout_s is not None else settings.request_timeout_s
     trace = TraceWriter(trace_path or settings.trace_path)
     log_query = settings.trace_log_query
+    auth = Auth(AccountStore(settings.accounts_path), settings.auth_secret.get_secret_value() if settings.auth_secret else None,
+                settings.login_minutes * 60)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -129,7 +135,7 @@ def create_app(
         allow_origins=settings.cors_origins,  # explicit list; never "*"
         allow_credentials=False,  # the API uses no cookies
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "X-Request-ID"],
+        allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID"],
     )
 
@@ -152,15 +158,41 @@ def create_app(
     async def health() -> dict[str, Any]:
         return {"status": "ok" if app.state.ready else "starting", "model_ready": bool(app.state.ready), "mode": mode}
 
+    @app.post("/login")
+    async def login(body: LoginRequest) -> JSONResponse:
+        try:
+            token, user = await auth.login(body.name, body.password)
+        except LoginRefused as exc:
+            if exc.wait_s:
+                return JSONResponse({"code": "too_many_tries", "message": "Too many wrong passwords. Please try again later."},
+                                    status_code=429, headers={"Retry-After": str(exc.wait_s)})
+            return JSONResponse({"code": "wrong_login", "message": "The name or the password is wrong."}, status_code=401)
+        return JSONResponse({"token": token, "expires_in": auth.ttl_s, "user": {"name": user.name, "role": user.role}},
+                            headers={"Cache-Control": "no-store"})
+
+    @app.get("/me")
+    async def me(authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
+        try:
+            user = auth.user_of(authorization)
+        except NotSignedIn:
+            return JSONResponse({"code": "unauthorized", "message": SIGN_IN_AGAIN}, status_code=401)
+        return JSONResponse({"user": user and {"name": user.name, "role": user.role}}, headers={"Cache-Control": "no-store"})
+
     @app.post("/chat")
-    async def chat(body: ChatRequest) -> JSONResponse:
+    async def chat(body: ChatRequest, authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
         rid = request_id_var.get()
         t0 = time.perf_counter()
         result = None
-        memory = {"session": app.state.sessions.get(body.conversation_id)} if body.conversation_id else {}
+        user = None
         try:
-            result = await asyncio.wait_for(app.state.agent.handle(body.query, **memory), timeout=timeout_s)
+            user = auth.user_of(authorization)
+            who: dict[str, Any] = {"user": user} if user else {}
+            if body.conversation_id:  # each user has their own conversations, also when somebody else sends the same id
+                who["session"] = app.state.sessions.get(f"{user.name if user else ''}:{body.conversation_id}")
+            result = await asyncio.wait_for(app.state.agent.handle(body.query, **who), timeout=timeout_s)
             response = to_response(result, rid)
+        except NotSignedIn:
+            response = error_response(rid, body.query, "unauthorized", SIGN_IN_AGAIN, False)
         except TimeoutError:
             log.warning("request %s hit the global timeout (%.1f s)", rid, timeout_s)
             response = error_response(rid, body.query, "timeout", "The request took too long. Please try again.", True)
@@ -182,6 +214,8 @@ def create_app(
                     payload=payload,
                     result=result,
                     log_query=log_query,
+                    role=user.role if user else None,
+                    user=auth.log_id(user),
                 )
             )
         except Exception:

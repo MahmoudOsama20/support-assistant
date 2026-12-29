@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from agent.core import AgentConfig, OrderTool, SupportAgent, Tool
+from agent.core import AgentConfig, NewestOrders, OrderTool, SupportAgent, Tool
 from domains import DEFAULT_DOMAIN, get_domain
 from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
 from llm.env import load_dotenv_file
@@ -16,8 +16,10 @@ from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
 from rag.dates import name_last_year
 from routing.llm_router import LLMRouter
 from routing.router import DEFAULT_RUN, RUNS, load_router
-from shopdb.order_facts import OrderFacts, order_facts
+from shopdb.order_facts import OrderFacts, newest_orders, order_facts
+from shopdb.sql_schema import SHOP_CUSTOMER_SCHEMA
 from sqltool.execute import fetch_sample_rows
+from sqltool.format import refusal_text
 from sqltool.generate import SqlOutcome, answer_sql_question
 from sqltool.llm_adapter import Complete, make_complete_from
 from sqltool.schema import WALLET_SCHEMA, SqlSchema, build_schema_prompt
@@ -53,9 +55,19 @@ def build_rag_tool(retriever: HybridRetriever, llm: LLMClient, *, tau: float = D
 
 
 def build_sql_tool(db_path: Path, complete: Complete, schema_prompt: str, *, timeout_s: float = 2.0,
-                   schema: SqlSchema = WALLET_SCHEMA) -> Tool:
-    async def sql_tool(query: str, language: str) -> SqlOutcome:
+                   schema: SqlSchema = WALLET_SCHEMA, customer_schema: SqlSchema | None = None,
+                   today: date | None = None) -> Tool:
+    """``schema_prompt`` and ``schema`` are for support agents. A customer gets ``customer_schema`` and only their own rows;
+    without it (the wallet) customers get no data."""
+    async def sql_tool(query: str, language: str, *, customer: int | None = None) -> SqlOutcome:
         lang = "ar" if language == "ar" else "en"
+        if customer is not None:
+            if customer_schema is None or today is None:
+                return SqlOutcome("refused", refusal_text("policy", lang), refusal_reason="policy")
+            examples = await asyncio.to_thread(fetch_sample_rows, db_path, customer_schema, customer)
+            prompt = build_schema_prompt(examples, today=today, schema=customer_schema)
+            return await answer_sql_question(query, prompt, db_path, complete, language=lang, timeout_s=timeout_s,
+                                             schema=customer_schema, customer=customer)
         return await answer_sql_question(query, schema_prompt, db_path, complete,
                                          language=lang, timeout_s=timeout_s, schema=schema)
 
@@ -63,10 +75,17 @@ def build_sql_tool(db_path: Path, complete: Complete, schema_prompt: str, *, tim
 
 
 def build_order_tool(db_path: Path, today: date) -> OrderTool:
-    async def order_tool(order: int, language: str) -> OrderFacts:
-        return await order_facts(order, language, db_path=db_path, today=today)
+    async def order_tool(order: int, language: str, *, customer: int | None = None) -> OrderFacts:
+        return await order_facts(order, language, db_path=db_path, today=today, customer=customer)
 
     return order_tool
+
+
+def build_newest_orders(db_path: Path) -> NewestOrders:
+    async def newest(customer: int) -> list[tuple[int, str, str]]:
+        return await newest_orders(customer, db_path=db_path)
+
+    return newest
 
 
 @dataclass
@@ -132,9 +151,11 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
     agent = SupportAgent(
         route, intent,
         build_rag_tool(retriever, llm, assistant_role=pack.assistant_role, today=today),
-        build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema),
+        build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema,
+                       customer_schema=SHOP_CUSTOMER_SCHEMA if pack.name == "shop" else None, today=today),
         config,
         router=v2,
         order_tool=build_order_tool(db_path, today) if pack.name == "shop" else None,
+        newest_orders=build_newest_orders(db_path) if pack.name == "shop" else None,
     )
     return AgentBundle(agent=agent, llm=llm)

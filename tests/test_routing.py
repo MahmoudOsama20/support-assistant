@@ -12,6 +12,7 @@ import pytest
 
 from agent.core import AgentConfig, SupportAgent
 from agent.schemas import to_response
+from agent.user import STAFF
 from llm.client import LLMUnavailable
 from routing import data as rd
 from routing.augment import ARABIZI_STYLES, STYLES, everyday_arabic, no_punctuation, other_arabizi, training_copies
@@ -422,7 +423,7 @@ def ask(p: list[float], rag=None, sql=None, llm=None, query: str = "can I still 
     rag, sql = Tool(rag or rag_out()), Tool(sql or sql_out())
     agent = SupportAgent(None, None, rag, sql, AgentConfig(domain="shop"),
                          router=RouterV2(FakeEncoder(p), identity, CFG, llm))
-    result = asyncio.run(agent.handle(query))
+    result = asyncio.run(agent.handle(query, user=STAFF))
     return result, to_response(result, "r" * 12), rag.calls, sql.calls
 
 

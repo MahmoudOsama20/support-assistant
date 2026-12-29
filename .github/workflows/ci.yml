@@ -57,6 +57,9 @@ jobs:
       - name: Eval suite gate (frozen test split, gold rows, SQL attack replay)
         run: uv run python -m eval.suite_check
 
+      - name: Access gate (hostile SQL reads no order of another customer)
+        run: uv run python -m eval.access_check
+
       - name: Tests (no model download, no API key)
         env:
           HF_HUB_OFFLINE: "1"

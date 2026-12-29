@@ -1,14 +1,15 @@
 export type Language = "ar" | "en";
 export type Tool = "rag" | "sql" | "rag+sql";
 export type ClarifyOption = Tool | "handoff";
-export type RefusalReason = "no_evidence" | "out_of_scope" | "unsafe_request" | "policy";
+export type RefusalReason = "no_evidence" | "out_of_scope" | "unsafe_request" | "policy" | "login_required";
 export type ErrorCode =
   | "timeout"
   | "llm_unavailable"
   | "llm_error"
   | "internal_error"
   | "model_error"
-  | "invalid_response";
+  | "invalid_response"
+  | "unauthorized";
 
 export interface Citation {
   doc_id: string;

@@ -19,7 +19,7 @@ class DemoAgent:
     def __init__(self, db_path: Path | str = DB_PATH):
         self.db_path = Path(db_path)
 
-    async def handle(self, query: str, session: object = None) -> SimpleNamespace:
+    async def handle(self, query: str, session: object = None, user: object = None) -> SimpleNamespace:
         q = query.strip().lower()
         t0 = time.perf_counter()
 

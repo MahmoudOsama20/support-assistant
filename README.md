@@ -54,20 +54,25 @@ All five checks of the rule that was written before the run pass: `docs/report/p
 5 of the 5 checks of the rule that was written before the run pass: `docs/report/phase4_test.md`. How it works: `docs/report/phase4_agent.md`.
 <!-- end of phase 4 result -->
 
+**Phase 5: customer login.** A customer signs in and can ask "where is my last order?" in English, Arabic, Egyptian Arabic or Arabizi. The SQL that the LLM writes runs on a private copy with only that customer's rows, so no SQL can read an order of somebody else: 800 hostile statements (20 for each of 40 customers) read none, also with the SQL validator switched off. Without a login the assistant answers policy questions only. Security and its limits: `docs/security.md`.
+
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
 
 ```
 Client -> FastAPI (/chat, request-id middleware)
+  -> login: a signed token names the account; the account gives the role (customer or support agent) and the customer number
   -> preprocess -> short-query rule (<3 words, no digit -> clarify)
   -> memory (with a conversation_id): "Can I return it?" is read together with the message that named the order
+  -> "my last order" of a signed-in customer: code looks up its number
   -> router v2 (E5-small, 7 labels, calibrated) + intent model (MASSIVE, logged only), concurrently
   -> policy in code (conformal set + attack guard): rag | sql | rag+sql | handoff | clarify | refuse
        unsure : an LLM picks one label from a fixed list (about 2% of the queries), code turns it into an action
        rag    : Egyptian and Arabizi words -> Standard Arabic (shop) -> BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + check of their quotes and numbers -> citations
        rag+sql: the facts of the order from a fixed query -> rag with these facts (a rule applied to this order)
        sql    : LLM JSON -> sqlglot validator -> authorizer -> read-only SQLite (<=50 rows)
+                a customer: an in-memory copy with only their rows; a guest: no order data at all
   -> Pydantic response validation -> JSON + one JSONL trace line (logs/traces.jsonl)
 ```
 
@@ -106,13 +111,15 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first four need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, 100 for dev and test after Phase 4, and 95 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
+Evaluate. The first six need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, 100 for dev and test after Phase 4, and 95 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
 uv run python -m eval.rewrite_check
 uv run python -m eval.followup_check --search
+uv run python -m eval.access_check
+uv run python -m eval.login_check
 uv run python -m eval.suite_run --name v1-baseline --router v1
 uv run python -m eval.suite_run --name v2-full
 uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
@@ -152,17 +159,24 @@ A fine-tuned encoder gives calibrated probabilities, split-conformal prediction 
 
 ## Run
 
+Make the demo accounts first: two customers and a support agent. The passwords are shown once.
+
+```
+uv run python -m service.accounts demo
+```
+
 ```powershell
 python -m service.serve                          # http://127.0.0.1:8000
 python -m service.serve --demo                   # UI-only stub: canned keyword answers, no models (UI shows a "Demo" badge)
 Invoke-RestMethod http://127.0.0.1:8000/health
 $b = [Text.Encoding]::UTF8.GetBytes((@{query="what is the daily transfer limit?"} | ConvertTo-Json))
 Invoke-RestMethod http://127.0.0.1:8000/chat -Method Post -ContentType "application/json; charset=utf-8" -Body $b
-python -m agent.ask_agent --json "اعرض رصيد منى عادل"      # CLI, no server
+python -m agent.ask_agent "Where is order 150100?"          # CLI, no server; asks as a support agent
+python -m agent.ask_agent --customer 9520 "Where is my last order?"
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
 ## Web UI (Next.js + TypeScript + Tailwind CSS)
 
@@ -183,7 +197,7 @@ BACKEND_URL=http://127.0.0.1:8000
 
 Run frontend quality checks:
 ```powershell
-npm run test         # 12 Vitest tests passing
+npm run test         # Vitest
 npm run type-check   # strict TypeScript passing
 npm run lint         # ESLint passing (0 errors, 0 warnings)
 npm run build        # Production Next.js build
@@ -246,4 +260,4 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 - **Known weakness of router v1** (wallet domain): natural short questions can be refused or clarified (see the report). Router v2 fixes this for the shop.
 - **LLM:** Groq free tier, gpt-oss-120b for the reported run, temperature 0, on-disk response cache. Quotas bound throughput.
 - **SQL:** sqlglot 30.21.0. Answers are column dumps, not localized. The validator and authorizer layers are unit-tested but were not reached by any eval case.
-- **Not built:** `/metrics`, `/trace/{id}`, auth, rate limiting, LLM-judge hallucination scoring.
+- **Not built:** `/metrics`, `/trace/{id}`, a general rate limit (only wrong passwords are limited), LLM-judge hallucination scoring.

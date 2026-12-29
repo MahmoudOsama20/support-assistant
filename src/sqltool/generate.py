@@ -73,7 +73,9 @@ async def answer_sql_question(
     max_repairs: int = 1,
     timeout_s: float = 2.0,
     schema: SqlSchema = WALLET_SCHEMA,
+    customer: int | None = None,
 ) -> SqlOutcome:
+    """``customer``: the SQL sees only the rows of this customer (sqltool.own_rows)."""
     messages = [
         {"role": "system", "content": schema_prompt},
         {"role": "user", "content": f"Question:\n{question[:MAX_QUESTION_CHARS]}"},
@@ -107,7 +109,7 @@ async def answer_sql_question(
                 try:
                     result: SqlResult = await asyncio.to_thread(
                         execute_readonly, db_path, validated.sql, max_rows=MAX_ROWS, timeout_s=timeout_s,
-                        schema=schema,
+                        schema=schema, customer=customer,
                     )
                 finally:
                     sql_ms += (time.perf_counter() - t1) * 1000

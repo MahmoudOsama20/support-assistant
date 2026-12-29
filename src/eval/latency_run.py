@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from agent.user import STAFF
 from eval.cases import DEFAULT_CASES, load_eval_cases
 from eval.run_eval import DEFAULT_DB, RESULTS_DIR, WARMUP_QUERIES, run_one
 from eval.scoring import latency_summary
@@ -55,7 +56,7 @@ async def amain(args: argparse.Namespace) -> None:
     bundle = build_agent(domain="wallet", db_path=args.db, device=pick_device(), with_intent=True)
     try:
         for q in WARMUP_QUERIES:
-            await bundle.agent.handle(q)
+            await bundle.agent.handle(q, user=STAFF)
         await measure(bundle.agent, cases, args.timeout)  # pass 1: warm-up, discarded
         rows = await measure(bundle.agent, cases, args.timeout)
     finally:
