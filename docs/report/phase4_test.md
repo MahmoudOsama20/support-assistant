@@ -70,3 +70,7 @@ Each question is counted once, at the first step that goes wrong.
 | Combined question: only the order half is answered | 2 | 1 |
 | The SQL query returns other rows than the right query | 8 | 6 |
 | **All** | **31** | **22** |
+
+## LLM judge
+
+`qwen/qwen3.8-27b` read 15 combined answers together with the order data. It marks 12 of 15 as correct and 13 of 15 as faithful. The judge was not compared with a person yet. It gets the whole order and the date of the test. A first, unfinished try did not have them, and marked correct day counts such as "218 days ago" as invented.
