@@ -42,7 +42,16 @@ All five checks of the rule that was written before the run pass: `docs/report/p
 <!-- end of phase 3 result -->
 
 <!-- phase 4 result, written by eval.phase4_report -->
-**Phase 4: orders and policies together, and memory.** Not tested on the test questions yet. How it works: `docs/report/phase4_agent.md`.
+**Phase 4: orders and policies together, and memory.** The same test again (the third look at the test questions):
+
+| Right answers | Before Phase 4 | After |
+|---|---|---|
+| **Questions about an order and a policy** | 3 of 15 | 12 of 15 |
+| **Conversations with every message right** | 4 of 18 | 14 of 18 |
+| Second and later messages | 4 of 19 | 16 of 19 |
+| All single questions | 80.9% | 86.4% |
+
+5 of the 5 checks of the rule that was written before the run pass: `docs/report/phase4_test.md`. How it works: `docs/report/phase4_agent.md`.
 <!-- end of phase 4 result -->
 
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
