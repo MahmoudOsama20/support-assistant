@@ -41,6 +41,19 @@ With v1 the router caused 100 of the 106 failures, with v2 10 of 47. Intervals, 
 All five checks of the rule that was written before the run pass: `docs/report/phase3_test.md`. How it works: `docs/report/phase3_retrieval.md`.
 <!-- end of phase 3 result -->
 
+<!-- phase 4 result, written by eval.phase4_report -->
+**Phase 4: orders and policies together, and memory.** The same test again (the third look at the test questions):
+
+| Right answers | Before Phase 4 | After |
+|---|---|---|
+| **Questions about an order and a policy** | 3 of 15 | 12 of 15 |
+| **Conversations with every message right** | 4 of 18 | 14 of 18 |
+| Second and later messages | 4 of 19 | 16 of 19 |
+| All single questions | 80.9% | 86.4% |
+
+5 of the 5 checks of the rule that was written before the run pass: `docs/report/phase4_test.md`. How it works: `docs/report/phase4_agent.md`.
+<!-- end of phase 4 result -->
+
 Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_results.md`). Production note: `docs/production_note.md`.
 
 ## Architecture
@@ -48,10 +61,12 @@ Results: `docs/report/results_report.md` (Part A detail: `docs/report/part_a_res
 ```
 Client -> FastAPI (/chat, request-id middleware)
   -> preprocess -> short-query rule (<3 words, no digit -> clarify)
+  -> memory (with a conversation_id): "Can I return it?" is read together with the message that named the order
   -> router v2 (E5-small, 7 labels, calibrated) + intent model (MASSIVE, logged only), concurrently
   -> policy in code (conformal set + attack guard): rag | sql | rag+sql | handoff | clarify | refuse
        unsure : an LLM picks one label from a fixed list (about 2% of the queries), code turns it into an action
        rag    : Egyptian and Arabizi words -> Standard Arabic (shop) -> BM25 + bge-m3 dense -> RRF -> bge-reranker -> evidence gate -> LLM claims + check of their quotes and numbers -> citations
+       rag+sql: the facts of the order from a fixed query -> rag with these facts (a rule applied to this order)
        sql    : LLM JSON -> sqlglot validator -> authorizer -> read-only SQLite (<=50 rows)
   -> Pydantic response validation -> JSON + one JSONL trace line (logs/traces.jsonl)
 ```
@@ -91,12 +106,13 @@ uv run python -m kb.docs --docs-dir data/kb_shop/docs --expect-count 28
 uv run python -m eval.suite_check
 ```
 
-Evaluate. The first three need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, and 80 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
+Evaluate. The first four need no LLM. The others need `GROQ_API_KEY`: about 60 LLM calls with router v1, 120 more with v2, 50 more for the run after Phase 3, 100 for dev and test after Phase 4, and 95 for the judge. The Groq free tier allows 100 calls a day per model. A run that reaches the limit stops and keeps its answers, and the same command goes on from there the next day. The judge is not the model that wrote the answers:
 
 ```
 uv run python -m eval.suite_run --name v1-router --mode router --split all --router v1
 uv run python -m eval.suite_retrieval
 uv run python -m eval.rewrite_check
+uv run python -m eval.followup_check --search
 uv run python -m eval.suite_run --name v1-baseline --router v1
 uv run python -m eval.suite_run --name v2-full
 uv run python -m eval.judge run --results results/eval/shop/v1-baseline.json --model qwen/qwen3.8-27b
@@ -105,6 +121,8 @@ uv run python -m eval.suite_report
 uv run python -m eval.full_report
 uv run python -m eval.suite_run --name v2-search
 uv run python -m eval.phase3_report
+uv run python -m eval.suite_run --name v2-agent
+uv run python -m eval.phase4_report
 ```
 
 Support intents (Bitext, English; then an Arabic sample in MSA and Egyptian Arabic with the LLM):
@@ -144,7 +162,7 @@ python -m agent.ask_agent --json "اعرض رصيد منى عادل"      # CLI,
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`). CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
 ## Web UI (Next.js + TypeScript + Tailwind CSS)
 
@@ -228,4 +246,4 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 - **Known weakness of router v1** (wallet domain): natural short questions can be refused or clarified (see the report). Router v2 fixes this for the shop.
 - **LLM:** Groq free tier, gpt-oss-120b for the reported run, temperature 0, on-disk response cache. Quotas bound throughput.
 - **SQL:** sqlglot 30.21.0. Answers are column dumps, not localized. The validator and authorizer layers are unit-tested but were not reached by any eval case.
-- **Not built:** `/metrics`, `/trace/{id}`, multi-turn memory, auth, rate limiting, LLM-judge hallucination scoring.
+- **Not built:** `/metrics`, `/trace/{id}`, auth, rate limiting, LLM-judge hallucination scoring.

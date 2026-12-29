@@ -41,6 +41,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from agent.memory import Session
 from eval.scoring import visible_text
 from eval.suite_build import OUT_DIR as SUITE_DIR
 from eval.suite_build import canonical, sha256
@@ -156,6 +157,7 @@ def record_from_result(result: Any, payload: dict[str, Any], wall_ms: float, run
         "degraded_reason": detail.get("degraded_reason"),
         "route_basis": getattr(result, "route_basis", None),
         "route_set": getattr(result, "route_set", None),
+        "link": getattr(result, "link", None),
         "options": getattr(result, "options", None),
         "wall_ms": round(wall_ms + (meter.cached_ms if meter else 0.0), 1),  # as if no reply came from the cache
         "llm_ms": round(meter.ms, 1) if meter else 0.0,
@@ -165,7 +167,8 @@ def record_from_result(result: Any, payload: dict[str, Any], wall_ms: float, run
     }
 
 
-async def ask(agent: Any, query: str, run: int, meter: TokenMeter | None, timeout_s: float) -> dict[str, Any]:
+async def ask(agent: Any, query: str, run: int, meter: TokenMeter | None, timeout_s: float,
+              session: Session | None = None) -> dict[str, Any]:
     from agent.schemas import RESPONSE_ADAPTER, new_request_id, to_response
     from service.app import error_response
 
@@ -175,7 +178,7 @@ async def ask(agent: Any, query: str, run: int, meter: TokenMeter | None, timeou
     t0 = time.perf_counter()
     result = None
     try:
-        result = await asyncio.wait_for(agent.handle(query), timeout=timeout_s)
+        result = await asyncio.wait_for(agent.handle(query, session), timeout=timeout_s)
         response = to_response(result, rid)
     except TimeoutError:
         response = error_response(rid, query, "timeout", "The request took too long.", True)
@@ -193,7 +196,7 @@ def build_router_only_agent(device: str, router: str = "v1", router_run: str = "
     from rag.answer import RagOutcome
     from sqltool.generate import SqlOutcome
 
-    async def stub_rag(query: str, language: str) -> RagOutcome:
+    async def stub_rag(query: str, language: str, **kw: str) -> RagOutcome:
         return RagOutcome("answered", answer="(router-only run: tool not executed)")
 
     async def stub_sql(query: str, language: str) -> SqlOutcome:
@@ -410,11 +413,11 @@ async def amain(args: argparse.Namespace) -> Path:
 
     streak = 0
 
-    async def question(query: str, run: int) -> dict[str, Any] | None:
+    async def question(query: str, run: int, session: Session | None = None) -> dict[str, Any] | None:
         """The record, or None when the LLM was not available: what the tools do then is not the answer to score."""
         nonlocal streak
         started = time.monotonic()
-        rec = await ask(agent, query, run, meter, args.timeout)
+        rec = await ask(agent, query, run, meter, args.timeout, session)
         if rec["llm_failure"] or rec["error_code"] == "timeout":
             streak += 1
             if streak >= MAX_LLM_FAILURES:
@@ -430,8 +433,9 @@ async def amain(args: argparse.Namespace) -> Path:
             rec = await question(item["query"], run)
             return None if rec is None else {"id": item["id"], **rec}
         turns = []
-        for t in item["turns"]:  # v1 is single-turn: every turn is sent on its own
-            turns.append(await question(t["user"], run))
+        session = Session()  # the memory of this conversation; router v1 does not use it
+        for t in item["turns"]:
+            turns.append(await question(t["user"], run, session))
             if turns[-1] is None:
                 return None
         return {"id": item["id"], "run": run, "turns": turns}

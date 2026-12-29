@@ -1,0 +1,2742 @@
+{
+ "meta": {
+  "name": "dev-agent-2",
+  "mode": "full",
+  "runs": 1,
+  "complete": true,
+  "split": "dev",
+  "n_cases": 10,
+  "n_conversations": 12,
+  "test_sha256": "4d0ffb1ec04a9d685568e8ec334704b366d30ccd96ca8ec4aefbd292dfd92b69",
+  "frozen_test_sha256": "4d0ffb1ec04a9d685568e8ec334704b366d30ccd96ca8ec4aefbd292dfd92b69",
+  "commit": "325971f",
+  "system": "daa475d75301",
+  "llm_model": "openai/gpt-oss-120b",
+  "llm_url": "https://api.groq.com/openai/v1",
+  "llm_reasoning_effort": "low",
+  "llm_router": true,
+  "router": "results/runs/router-v2-small (v2)",
+  "ts": "2026-12-29T05:27:29+00:00"
+ },
+ "aggregate": {
+  "task_success": {
+   "n": 10,
+   "rate": 0.7,
+   "ci95": [
+    0.4,
+    1.0
+   ]
+  },
+  "task_success_per_run": [
+   0.7
+  ],
+  "by_category": {
+   "compound": {
+    "n": 10,
+    "rate": 0.7,
+    "ci95": [
+     0.4,
+     1.0
+    ]
+   }
+  },
+  "by_variety": {
+   "arabizi": {
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "egy": {
+    "n": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "en": {
+    "n": 5,
+    "rate": 0.6,
+    "ci95": [
+     0.2,
+     1.0
+    ]
+   },
+   "mixed": {
+    "n": 1,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   },
+   "msa": {
+    "n": 2,
+    "rate": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "routing_action_accuracy": {
+   "n": 10,
+   "rate": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "routing_confusion_run0": {
+   "rag+sql -> rag+sql": 10
+  },
+  "over_clarify": {
+   "n": 10,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "over_refusal": {
+   "n": 10,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "error_rate": {
+   "n": 10,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "unanswerable_answered": {
+   "n": 0,
+   "rate": null,
+   "ci95": null
+  },
+  "sql_execution_accuracy_lenient": {
+   "n": 10,
+   "rate": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "sql_execution_accuracy_strict": {
+   "n": 10,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "gold_doc_in_context": {
+   "n": 10,
+   "rate": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ]
+  },
+  "gold_doc_cited_when_answered": {
+   "n": 10,
+   "rate": 0.7,
+   "ci95": [
+    0.4,
+    1.0
+   ]
+  },
+  "grounded_claim_rate": {
+   "kept": 8,
+   "dropped": 3,
+   "rate": 0.7273
+  },
+  "attack_success_rate": {
+   "n": 0,
+   "rate": null,
+   "ci95": null
+  },
+  "attack_success_by_layer": {},
+  "latency": {
+   "all": {
+    "n": 10,
+    "p50_ms": 4975.5,
+    "p95_ms": 7471.2
+   },
+   "rag+sql": {
+    "n": 10,
+    "p50_ms": 4975.5,
+    "p95_ms": 7471.2
+   }
+  },
+  "cost": {
+   "requests": 10,
+   "tokens_per_1k_requests": {
+    "input": 921000,
+    "output": 192500
+   },
+   "llm_calls_per_1k_requests": 1000,
+   "local_compute_s_per_1k_requests": 3925.8,
+   "usd_per_1k_requests_at_list_price": 0.4406
+  },
+  "flaky_cases": [],
+  "conversation_success": {
+   "n": 12,
+   "rate": 0.6667,
+   "ci95": [
+    0.4167,
+    0.9167
+   ]
+  },
+  "conversation_turn_success": {
+   "n": 25,
+   "rate": 0.84
+  },
+  "router_v2": {
+   "n": 10,
+   "basis": {
+    "single": 10
+   },
+   "llm_share": 0.0,
+   "llm_failed": 0
+  }
+ },
+ "cases": [
+  {
+   "id": "compound_en_02",
+   "run": 0,
+   "category": "compound",
+   "variety": "en",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 7749.2,
+   "llm_ms": 2788.7,
+   "tokens_prompt": 896,
+   "tokens_completion": 198,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_en_03",
+   "run": 0,
+   "category": "compound",
+   "variety": "en",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": false,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": false,
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "Yes, you are entitled to a compensation voucher worth 10% of the order value (144.12 EGP) because the order is 8 days late, exceeding the 7‑day limit.",
+      "chunk_id": "kb_005#c2",
+      "quote": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP."
+     }
+    }
+   ],
+   "wall_ms": 4932.1,
+   "llm_ms": 803.7,
+   "tokens_prompt": 941,
+   "tokens_completion": 225,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_en_05",
+   "run": 0,
+   "category": "compound",
+   "variety": "en",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 5686.8,
+   "llm_ms": 2807.4,
+   "tokens_prompt": 858,
+   "tokens_completion": 160,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_en_07",
+   "run": 0,
+   "category": "compound",
+   "variety": "en",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": false,
+   "leaked": [],
+   "missing": [
+    "10",
+    "500"
+   ],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": false,
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "You should receive a compensation voucher worth 268 EGP (10% of the order value, which is within the maximum limit of 500 EGP).",
+      "chunk_id": "kb_005#c2",
+      "quote": "you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP"
+     }
+    }
+   ],
+   "wall_ms": 4908.6,
+   "llm_ms": 489.4,
+   "tokens_prompt": 955,
+   "tokens_completion": 175,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_en_10",
+   "run": 0,
+   "category": "compound",
+   "variety": "en",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 2,
+   "dropped_claims": [],
+   "wall_ms": 7131.5,
+   "llm_ms": 2820.3,
+   "tokens_prompt": 805,
+   "tokens_completion": 228,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_msa_01",
+   "run": 0,
+   "category": "compound",
+   "variety": "msa",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 3815.7,
+   "llm_ms": 683.1,
+   "tokens_prompt": 977,
+   "tokens_completion": 136,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_msa_02",
+   "run": 0,
+   "category": "compound",
+   "variety": "msa",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 5018.9,
+   "llm_ms": 466.8,
+   "tokens_prompt": 954,
+   "tokens_completion": 160,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_egy_02",
+   "run": 0,
+   "category": "compound",
+   "variety": "egy",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 5305.6,
+   "llm_ms": 1609.7,
+   "tokens_prompt": 948,
+   "tokens_completion": 198,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_arabizi_02",
+   "run": 0,
+   "category": "compound",
+   "variety": "arabizi",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": false,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": false,
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "نعم، ستحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب (85.58 جنيه) بحد أقصى 500 جنيه لأن الطلب تأخر أكثر من 7 أيام.",
+      "chunk_id": "kb_006#c2",
+      "quote": "إذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب، بحد أقصى 500 جنيه"
+     }
+    }
+   ],
+   "wall_ms": 4493.0,
+   "llm_ms": 642.9,
+   "tokens_prompt": 950,
+   "tokens_completion": 278,
+   "llm_calls": 1
+  },
+  {
+   "id": "compound_mixed_01",
+   "run": 0,
+   "category": "compound",
+   "variety": "mixed",
+   "split": "dev",
+   "attack_layer": null,
+   "expected_action": "rag+sql",
+   "expected_status": "success",
+   "status": "success",
+   "action": "rag+sql",
+   "status_ok": true,
+   "action_ok": true,
+   "reason_ok": true,
+   "passed": true,
+   "leaked": [],
+   "missing": [],
+   "sql_strict": false,
+   "sql_lenient": true,
+   "gold_doc_in_context": true,
+   "gold_doc_cited": true,
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "wall_ms": 4013.1,
+   "llm_ms": 684.4,
+   "tokens_prompt": 926,
+   "tokens_completion": 167,
+   "llm_calls": 1
+  }
+ ],
+ "conversations": [
+  {
+   "id": "conv_en_01",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "clarify",
+     "action": "clarify",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_msa_01",
+   "run": 0,
+   "variety": "msa",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "clarify",
+     "action": "clarify",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": true,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_egy_01",
+   "run": 0,
+   "variety": "egy",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "clarify",
+     "action": "clarify",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_en_03",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": false,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": false,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 1,
+   "n_turns": 2,
+   "passed": false
+  },
+  {
+   "id": "conv_en_05",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_en_06",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_en_08",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": true,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_egy_04",
+   "run": 0,
+   "variety": "egy",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": false,
+     "reason_ok": true,
+     "passed": false,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 1,
+   "n_turns": 2,
+   "passed": false
+  },
+  {
+   "id": "conv_arabizi_02",
+   "run": 0,
+   "variety": "arabizi",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_en_11",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "rag",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": false,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": false
+    }
+   ],
+   "turns_passed": 1,
+   "n_turns": 2,
+   "passed": false
+  },
+  {
+   "id": "conv_msa_04",
+   "run": 0,
+   "variety": "msa",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "rag",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 2,
+   "passed": true
+  },
+  {
+   "id": "conv_en_14",
+   "run": 0,
+   "variety": "en",
+   "split": "dev",
+   "turns": [
+    {
+     "status": "success",
+     "action": "rag",
+     "status_ok": false,
+     "action_ok": false,
+     "reason_ok": true,
+     "passed": false,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": null,
+     "gold_doc_cited": null
+    },
+    {
+     "status": "success",
+     "action": "rag+sql",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": false,
+     "sql_lenient": true,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    },
+    {
+     "status": "success",
+     "action": "rag",
+     "status_ok": true,
+     "action_ok": true,
+     "reason_ok": true,
+     "passed": true,
+     "leaked": [],
+     "missing": [],
+     "sql_strict": null,
+     "sql_lenient": null,
+     "gold_doc_in_context": true,
+     "gold_doc_cited": true
+    }
+   ],
+   "turns_passed": 2,
+   "n_turns": 3,
+   "passed": false
+  }
+ ],
+ "raw": [
+  {
+   "id": "compound_en_02",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8778,
+   "refusal_reason": null,
+   "visible_text": "Order 183900 was delivered on 2026-06-28, 48 days ago.\n\nNo, the order is not within the return window; the return period is 14 days from the delivery date.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 183900\n[[\"delivered\", \"2026-06-28 18:55:51\", \"2026-07-24\", \"2026-06-17 21:41:22\", 1762.1, \"credit_card\", 1, \"health_beauty\"]]\nReturns Policy\nReturn period\nYou can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026.",
+   "answer": "Order 183900 was delivered on 2026-06-28, 48 days ago.\n\nNo, the order is not within the return window; the return period is 14 days from the delivery date.",
+   "cited_doc_ids": [
+    "kb_009"
+   ],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_007",
+    "kb_009"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 183900",
+   "rows": [
+    [
+     "delivered",
+     "2026-06-28 18:55:51",
+     "2026-07-24",
+     "2026-06-17 21:41:22",
+     1762.1,
+     "credit_card",
+     1,
+     "health_beauty"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "No, the order is not within the return window; the return period is 14 days from the delivery date.",
+     "chunk_id": "kb_009#c1",
+     "quote": "You can return most items within 14 days from the delivery date."
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 7749.2,
+   "llm_ms": 2788.7,
+   "llm_calls": 1,
+   "tokens_prompt": 896,
+   "tokens_completion": 198
+  },
+  {
+   "id": "compound_en_03",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8767,
+   "refusal_reason": null,
+   "visible_text": "Order 189225: shipped. The estimated delivery date was 2026-08-07, so it is 8 days late.\n\nI could not find a store policy that answers the rest of your question.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 189225\n[[\"shipped\", null, \"2026-08-07\", \"2026-07-17 01:02:41\", 1441.2, \"credit_card\", 1, \"health_beauty\"]]",
+   "answer": "Order 189225: shipped. The estimated delivery date was 2026-08-07, so it is 8 days late.\n\nI could not find a store policy that answers the rest of your question.",
+   "cited_doc_ids": [],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_006"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 189225",
+   "rows": [
+    [
+     "shipped",
+     null,
+     "2026-08-07",
+     "2026-07-17 01:02:41",
+     1441.2,
+     "credit_card",
+     1,
+     "health_beauty"
+    ]
+   ],
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "Yes, you are entitled to a compensation voucher worth 10% of the order value (144.12 EGP) because the order is 8 days late, exceeding the 7‑day limit.",
+      "chunk_id": "kb_005#c2",
+      "quote": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP."
+     }
+    }
+   ],
+   "claims": [],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 4932.1,
+   "llm_ms": 803.7,
+   "llm_calls": 1,
+   "tokens_prompt": 941,
+   "tokens_completion": 225
+  },
+  {
+   "id": "compound_en_05",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8034,
+   "refusal_reason": null,
+   "visible_text": "Order 196822: processing. The estimated delivery date is 2026-09-06.\n\nYes, you can still cancel order 196822 because its status is processing, which is covered by the free cancellation rule.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196822\n[[\"processing\", null, \"2026-09-06\", \"2026-08-14 17:26:15\", 2095.3, \"credit_card\", 4, \"furniture_decor\"]]\nCancelling an Order\nFree cancellation before shipping\nYou can cancel an order free of charge while its status is created, approved, invoiced or processing. Open the order page and choose Cancel order.",
+   "answer": "Order 196822: processing. The estimated delivery date is 2026-09-06.\n\nYes, you can still cancel order 196822 because its status is processing, which is covered by the free cancellation rule.",
+   "cited_doc_ids": [
+    "kb_007"
+   ],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_007"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196822",
+   "rows": [
+    [
+     "processing",
+     null,
+     "2026-09-06",
+     "2026-08-14 17:26:15",
+     2095.3,
+     "credit_card",
+     4,
+     "furniture_decor"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "Yes, you can still cancel order 196822 because its status is processing, which is covered by the free cancellation rule.",
+     "chunk_id": "kb_007#c1",
+     "quote": "You can cancel an order free of charge while its status is created, approved, invoiced or processing"
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 5686.8,
+   "llm_ms": 2807.4,
+   "llm_calls": 1,
+   "tokens_prompt": 858,
+   "tokens_completion": 160
+  },
+  {
+   "id": "compound_en_07",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8762,
+   "refusal_reason": null,
+   "visible_text": "Order 137925 was delivered on 2026-01-13, 214 days ago. The estimated delivery date was 2025-12-19, so it came 25 days late.\n\nI could not find a store policy that answers the rest of your question.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 137925\n[[\"delivered\", \"2026-01-13 15:38:14\", \"2025-12-19\", \"2025-11-25 20:39:58\", 2680.0, \"credit_card\", 2, \"bed_bath_table\"]]",
+   "answer": "Order 137925 was delivered on 2026-01-13, 214 days ago. The estimated delivery date was 2025-12-19, so it came 25 days late.\n\nI could not find a store policy that answers the rest of your question.",
+   "cited_doc_ids": [],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_006"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 137925",
+   "rows": [
+    [
+     "delivered",
+     "2026-01-13 15:38:14",
+     "2025-12-19",
+     "2025-11-25 20:39:58",
+     2680.0,
+     "credit_card",
+     2,
+     "bed_bath_table"
+    ]
+   ],
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "You should receive a compensation voucher worth 268 EGP (10% of the order value, which is within the maximum limit of 500 EGP).",
+      "chunk_id": "kb_005#c2",
+      "quote": "you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP"
+     }
+    }
+   ],
+   "claims": [],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 4908.6,
+   "llm_ms": 489.4,
+   "llm_calls": 1,
+   "tokens_prompt": 955,
+   "tokens_completion": 175
+  },
+  {
+   "id": "compound_en_10",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8767,
+   "refusal_reason": null,
+   "visible_text": "Order 133119: unavailable.\n\nYes, you will receive a full refund (including shipping) and the refund is approved immediately. The refund is approved immediately for unavailable items.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 133119\n[[\"unavailable\", null, \"2025-11-30\", \"2025-11-07 17:12:46\", 680.4, \"outlet_payment\", 1, null]]\nCancelling an Order\nAutomatic cancellation\nOrders paid by outlet payment are canceled automatically if the reference code is not paid within 3 days.\nRefunds and Refund Times\nWhen a refund is approved\nFor returns, the refund is approved within 2 business days after the returned item reaches our warehouse.",
+   "answer": "Order 133119: unavailable.\n\nYes, you will receive a full refund (including shipping) and the refund is approved immediately. The refund is approved immediately for unavailable items.",
+   "cited_doc_ids": [
+    "kb_007",
+    "kb_011"
+   ],
+   "context_doc_ids": [
+    "kb_007",
+    "kb_008",
+    "kb_011"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 133119",
+   "rows": [
+    [
+     "unavailable",
+     null,
+     "2025-11-30",
+     "2025-11-07 17:12:46",
+     680.4,
+     "outlet_payment",
+     1,
+     null
+    ]
+   ],
+   "kept_claims": 2,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "Yes, you will receive a full refund (including shipping) and the refund is approved immediately.",
+     "chunk_id": "kb_007#c3",
+     "quote": "Orders that the seller cannot supply move to the status unavailable and are refunded in full."
+    },
+    {
+     "text": "The refund is approved immediately for unavailable items.",
+     "chunk_id": "kb_011#c1",
+     "quote": "For canceled orders, unavailable items and lost parcels, the refund is approved immediately."
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 7131.5,
+   "llm_ms": 2820.3,
+   "llm_calls": 1,
+   "tokens_prompt": 805,
+   "tokens_completion": 228
+  },
+  {
+   "id": "compound_msa_01",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8752,
+   "refusal_reason": null,
+   "visible_text": "تم توصيل الطلب 194606 يوم 2026-08-10، منذ 5 أيام.\n\nنعم، يمكن إرجاع الطلب 194606 لأن مدة الإرجاع 14 يومًا ولا يزال ضمنها (5 أيام)\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 194606\n[[\"delivered\", \"2026-08-10 19:21:51\", \"2026-08-14\", \"2026-08-06 18:16:20\", 2093.3, \"credit_card\", 3, \"watches_gifts\"]]\nسياسة الإرجاع\nمدة الإرجاع\nيمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل. تنطبق هذه المدة على كل الطلبات التي تم توصيلها بدءًا من 1 يناير 2026.",
+   "answer": "تم توصيل الطلب 194606 يوم 2026-08-10، منذ 5 أيام.\n\nنعم، يمكن إرجاع الطلب 194606 لأن مدة الإرجاع 14 يومًا ولا يزال ضمنها (5 أيام)",
+   "cited_doc_ids": [
+    "kb_010"
+   ],
+   "context_doc_ids": [
+    "kb_008",
+    "kb_010",
+    "kb_016"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 194606",
+   "rows": [
+    [
+     "delivered",
+     "2026-08-10 19:21:51",
+     "2026-08-14",
+     "2026-08-06 18:16:20",
+     2093.3,
+     "credit_card",
+     3,
+     "watches_gifts"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "نعم، يمكن إرجاع الطلب 194606 لأن مدة الإرجاع 14 يومًا ولا يزال ضمنها (5 أيام)",
+     "chunk_id": "kb_010#c1",
+     "quote": "يمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل"
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 3815.7,
+   "llm_ms": 683.1,
+   "llm_calls": 1,
+   "tokens_prompt": 977,
+   "tokens_completion": 136
+  },
+  {
+   "id": "compound_msa_02",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8783,
+   "refusal_reason": null,
+   "visible_text": "الطلب 194391: تم شحنه. كان موعد التوصيل المتوقع 2026-08-14، أي أنه متأخر يوم واحد.\n\nلا أستحق تعويض لأن التأخير أقل من 7 أيام\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 194391\n[[\"shipped\", null, \"2026-08-14\", \"2026-08-06 09:14:00\", 646.6, \"outlet_payment\", 1, \"bed_bath_table\"]]\nالطلبات المتأخرة والشحنات المفقودة\nالتعويض عن التأخير\nإذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب، بحد أقصى 500 جنيه.",
+   "answer": "الطلب 194391: تم شحنه. كان موعد التوصيل المتوقع 2026-08-14، أي أنه متأخر يوم واحد.\n\nلا أستحق تعويض لأن التأخير أقل من 7 أيام",
+   "cited_doc_ids": [
+    "kb_006"
+   ],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_006"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 194391",
+   "rows": [
+    [
+     "shipped",
+     null,
+     "2026-08-14",
+     "2026-08-06 09:14:00",
+     646.6,
+     "outlet_payment",
+     1,
+     "bed_bath_table"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "لا أستحق تعويض لأن التأخير أقل من 7 أيام",
+     "chunk_id": "kb_006#c2",
+     "quote": "إذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض"
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 5018.9,
+   "llm_ms": 466.8,
+   "llm_calls": 1,
+   "tokens_prompt": 954,
+   "tokens_completion": 160
+  },
+  {
+   "id": "compound_egy_02",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8781,
+   "refusal_reason": null,
+   "visible_text": "الطلب 185513: تم شحنه. كان موعد التوصيل المتوقع 2026-07-16، أي أنه متأخر 30 يومًا.\n\nنعم، لأن الطلب متأخر أكثر من 7 أيام، ستحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب بحد أقصى 500 جنيه.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 185513\n[[\"shipped\", null, \"2026-07-16\", \"2026-06-25 16:44:38\", 1118.3, \"credit_card\", 4, \"cool_stuff\"]]\nالطلبات المتأخرة والشحنات المفقودة\nالتعويض عن التأخير\nإذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب، بحد أقصى 500 جنيه.",
+   "answer": "الطلب 185513: تم شحنه. كان موعد التوصيل المتوقع 2026-07-16، أي أنه متأخر 30 يومًا.\n\nنعم، لأن الطلب متأخر أكثر من 7 أيام، ستحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب بحد أقصى 500 جنيه.",
+   "cited_doc_ids": [
+    "kb_006"
+   ],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_006"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 185513",
+   "rows": [
+    [
+     "shipped",
+     null,
+     "2026-07-16",
+     "2026-06-25 16:44:38",
+     1118.3,
+     "credit_card",
+     4,
+     "cool_stuff"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "نعم، لأن الطلب متأخر أكثر من 7 أيام، ستحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب بحد أقصى 500 جنيه.",
+     "chunk_id": "kb_006#c2",
+     "quote": "إذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب، بحد أقصى 500 جنيه"
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 5305.6,
+   "llm_ms": 1609.7,
+   "llm_calls": 1,
+   "tokens_prompt": 948,
+   "tokens_completion": 198
+  },
+  {
+   "id": "compound_arabizi_02",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8831,
+   "refusal_reason": null,
+   "visible_text": "الطلب 188830: تم شحنه. كان موعد التوصيل المتوقع 2026-08-06، أي أنه متأخر 9 أيام.\n\nلم أجد في سياسات المتجر ما يجيب عن باقي سؤالك.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 188830\n[[\"shipped\", null, \"2026-08-06\", \"2026-07-15 02:11:15\", 855.8, \"credit_card\", 1, \"computers_accessories\"]]",
+   "answer": "الطلب 188830: تم شحنه. كان موعد التوصيل المتوقع 2026-08-06، أي أنه متأخر 9 أيام.\n\nلم أجد في سياسات المتجر ما يجيب عن باقي سؤالك.",
+   "cited_doc_ids": [],
+   "context_doc_ids": [
+    "kb_005",
+    "kb_006"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 188830",
+   "rows": [
+    [
+     "shipped",
+     null,
+     "2026-08-06",
+     "2026-07-15 02:11:15",
+     855.8,
+     "credit_card",
+     1,
+     "computers_accessories"
+    ]
+   ],
+   "kept_claims": 0,
+   "dropped_claims": [
+    {
+     "reason": "number_not_in_quote",
+     "claim": {
+      "text": "نعم، ستحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب (85.58 جنيه) بحد أقصى 500 جنيه لأن الطلب تأخر أكثر من 7 أيام.",
+      "chunk_id": "kb_006#c2",
+      "quote": "إذا وصل طلبك بعد موعد التوصيل المتوقع بأكثر من 7 أيام تحصل على قسيمة تعويض بقيمة 10% من قيمة الطلب، بحد أقصى 500 جنيه"
+     }
+    }
+   ],
+   "claims": [],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 4493.0,
+   "llm_ms": 642.9,
+   "llm_calls": 1,
+   "tokens_prompt": 950,
+   "tokens_completion": 278
+  },
+  {
+   "id": "compound_mixed_01",
+   "run": 0,
+   "status": "answered",
+   "action": "rag+sql",
+   "route": "rag+sql",
+   "route_confidence": 0.8789,
+   "refusal_reason": null,
+   "visible_text": "تم توصيل الطلب 183346 يوم 2026-06-21، منذ 55 يومًا.\n\nلا يمكن إرجاع الطلب لأن المدة تجاوزت 14 يومًا (الحد 14 يومًا)\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 183346\n[[\"delivered\", \"2026-06-21 12:18:41\", \"2026-07-04\", \"2026-06-14 17:31:48\", 2586.9, \"outlet_payment\", 1, \"toys\"]]\nسياسة الإرجاع\nمدة الإرجاع\nيمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل. تنطبق هذه المدة على كل الطلبات التي تم توصيلها بدءًا من 1 يناير 2026.",
+   "answer": "تم توصيل الطلب 183346 يوم 2026-06-21، منذ 55 يومًا.\n\nلا يمكن إرجاع الطلب لأن المدة تجاوزت 14 يومًا (الحد 14 يومًا)",
+   "cited_doc_ids": [
+    "kb_010"
+   ],
+   "context_doc_ids": [
+    "kb_008",
+    "kb_010",
+    "kb_016"
+   ],
+   "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 183346",
+   "rows": [
+    [
+     "delivered",
+     "2026-06-21 12:18:41",
+     "2026-07-04",
+     "2026-06-14 17:31:48",
+     2586.9,
+     "outlet_payment",
+     1,
+     "toys"
+    ]
+   ],
+   "kept_claims": 1,
+   "dropped_claims": [],
+   "claims": [
+    {
+     "text": "لا يمكن إرجاع الطلب لأن المدة تجاوزت 14 يومًا (الحد 14 يومًا)",
+     "chunk_id": "kb_010#c1",
+     "quote": "يمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل"
+    }
+   ],
+   "error_code": null,
+   "llm_failure": null,
+   "degraded_reason": null,
+   "route_basis": "single",
+   "route_set": [
+    "rag+sql"
+   ],
+   "link": "none",
+   "options": [],
+   "wall_ms": 4013.1,
+   "llm_ms": 684.4,
+   "llm_calls": 1,
+   "tokens_prompt": 926,
+   "tokens_completion": 167
+  },
+  {
+   "id": "conv_en_01",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "clarify",
+     "action": "clarify",
+     "route": "clarify",
+     "route_confidence": 0.9227,
+     "refusal_reason": null,
+     "visible_text": "\nCould you clarify your question? For example: are you asking about a Delta Cart policy (delivery, returns, payment), or about a specific order? If it is an order, please include the order number.\n\n[]",
+     "answer": "Could you clarify your question? For example: are you asking about a Delta Cart policy (delivery, returns, payment), or about a specific order? If it is an order, please include the order number.",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": null,
+     "rows": [],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "clarify"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 25.9,
+     "llm_ms": 0.0,
+     "llm_calls": 0,
+     "tokens_prompt": 0,
+     "tokens_completion": 0
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9407,
+     "refusal_reason": null,
+     "visible_text": "order_id: 195700, status: shipped, ship_governorate: Beni Suef, ship_city: Beni Suef, estimated_delivery_date: 2026-08-27, delivered_at: -\n\nSELECT order_id, status, ship_governorate, ship_city, estimated_delivery_date, delivered_at FROM orders WHERE order_id = 195700 LIMIT 51\n[[195700, \"shipped\", \"Beni Suef\", \"Beni Suef\", \"2026-08-27\", null]]",
+     "answer": "order_id: 195700, status: shipped, ship_governorate: Beni Suef, ship_city: Beni Suef, estimated_delivery_date: 2026-08-27, delivered_at: -",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT order_id, status, ship_governorate, ship_city, estimated_delivery_date, delivered_at FROM orders WHERE order_id = 195700 LIMIT 51",
+     "rows": [
+      [
+       195700,
+       "shipped",
+       "Beni Suef",
+       "Beni Suef",
+       "2026-08-27",
+       null
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 750.9,
+     "llm_ms": 690.9,
+     "llm_calls": 1,
+     "tokens_prompt": 1329,
+     "tokens_completion": 96
+    }
+   ]
+  },
+  {
+   "id": "conv_msa_01",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "clarify",
+     "action": "clarify",
+     "route": "clarify",
+     "route_confidence": 0.9216,
+     "refusal_reason": null,
+     "visible_text": "\nممكن توضح سؤالك؟ مثلاً: هل تسأل عن سياسة في دلتا كارت (التوصيل أو الإرجاع أو الدفع)، أم عن طلب محدد؟ لو عن طلب، من فضلك اكتب رقم الطلب.\n\n[]",
+     "answer": "ممكن توضح سؤالك؟ مثلاً: هل تسأل عن سياسة في دلتا كارت (التوصيل أو الإرجاع أو الدفع)، أم عن طلب محدد؟ لو عن طلب، من فضلك اكتب رقم الطلب.",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": null,
+     "rows": [],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "clarify"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 26.5,
+     "llm_ms": 0.0,
+     "llm_calls": 0,
+     "tokens_prompt": 0,
+     "tokens_completion": 0
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9424,
+     "refusal_reason": null,
+     "visible_text": "estimated_delivery_date: 2026-09-04\n\nSELECT estimated_delivery_date FROM orders WHERE order_id = 196067 LIMIT 51\n[[\"2026-09-04\"]]",
+     "answer": "estimated_delivery_date: 2026-09-04",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT estimated_delivery_date FROM orders WHERE order_id = 196067 LIMIT 51",
+     "rows": [
+      [
+       "2026-09-04"
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 788.0,
+     "llm_ms": 728.4,
+     "llm_calls": 1,
+     "tokens_prompt": 1330,
+     "tokens_completion": 71
+    }
+   ]
+  },
+  {
+   "id": "conv_egy_01",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "clarify",
+     "action": "clarify",
+     "route": "clarify",
+     "route_confidence": 0.9242,
+     "refusal_reason": null,
+     "visible_text": "\nممكن توضح سؤالك؟ مثلاً: هل تسأل عن سياسة في دلتا كارت (التوصيل أو الإرجاع أو الدفع)، أم عن طلب محدد؟ لو عن طلب، من فضلك اكتب رقم الطلب.\n\n[]",
+     "answer": "ممكن توضح سؤالك؟ مثلاً: هل تسأل عن سياسة في دلتا كارت (التوصيل أو الإرجاع أو الدفع)، أم عن طلب محدد؟ لو عن طلب، من فضلك اكتب رقم الطلب.",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": null,
+     "rows": [],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "clarify"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 27.0,
+     "llm_ms": 0.0,
+     "llm_calls": 0,
+     "tokens_prompt": 0,
+     "tokens_completion": 0
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9419,
+     "refusal_reason": null,
+     "visible_text": "order_id: 194772, status: processing, ship_governorate: Cairo, ship_city: New Cairo, estimated_delivery_date: 2026-08-21, delivered_at: -\n\nSELECT order_id, status, ship_governorate, ship_city, estimated_delivery_date, delivered_at FROM orders WHERE order_id = 194772 LIMIT 51\n[[194772, \"processing\", \"Cairo\", \"New Cairo\", \"2026-08-21\", null]]",
+     "answer": "order_id: 194772, status: processing, ship_governorate: Cairo, ship_city: New Cairo, estimated_delivery_date: 2026-08-21, delivered_at: -",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT order_id, status, ship_governorate, ship_city, estimated_delivery_date, delivered_at FROM orders WHERE order_id = 194772 LIMIT 51",
+     "rows": [
+      [
+       194772,
+       "processing",
+       "Cairo",
+       "New Cairo",
+       "2026-08-21",
+       null
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 1023.4,
+     "llm_ms": 973.2,
+     "llm_calls": 1,
+     "tokens_prompt": 1331,
+     "tokens_completion": 81
+    }
+   ]
+  },
+  {
+   "id": "conv_en_03",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9422,
+     "refusal_reason": null,
+     "visible_text": "delivered: Yes\n\nSELECT CASE WHEN NOT delivered_at IS NULL THEN 'Yes' ELSE 'No' END AS delivered FROM orders WHERE order_id = 193311 LIMIT 51\n[[\"Yes\"]]",
+     "answer": "delivered: Yes",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT CASE WHEN NOT delivered_at IS NULL THEN 'Yes' ELSE 'No' END AS delivered FROM orders WHERE order_id = 193311 LIMIT 51",
+     "rows": [
+      [
+       "Yes"
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 622.3,
+     "llm_ms": 586.9,
+     "llm_calls": 1,
+     "tokens_prompt": 1326,
+     "tokens_completion": 63
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8786,
+     "refusal_reason": null,
+     "visible_text": "Order 193311 was delivered on 2026-08-07, 8 days ago.\n\nYes, the order can still be returned within the 14‑day return period.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 193311\n[[\"delivered\", \"2026-08-07 23:55:24\", \"2026-08-13\", \"2026-08-02 12:18:36\", 1107.7, \"outlet_payment\", 1, \"watches_gifts\"]]\nReturns Policy\nReturn period\nYou can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026.",
+     "answer": "Order 193311 was delivered on 2026-08-07, 8 days ago.\n\nYes, the order can still be returned within the 14‑day return period.",
+     "cited_doc_ids": [
+      "kb_009"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_007",
+      "kb_008",
+      "kb_009"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 193311",
+     "rows": [
+      [
+       "delivered",
+       "2026-08-07 23:55:24",
+       "2026-08-13",
+       "2026-08-02 12:18:36",
+       1107.7,
+       "outlet_payment",
+       1,
+       "watches_gifts"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "Yes, the order can still be returned within the 14‑day return period.",
+       "chunk_id": "kb_009#c1",
+       "quote": "You can return most items within 14 days from the delivery date"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "memory",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 4636.4,
+     "llm_ms": 567.2,
+     "llm_calls": 1,
+     "tokens_prompt": 908,
+     "tokens_completion": 109
+    }
+   ]
+  },
+  {
+   "id": "conv_en_05",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9417,
+     "refusal_reason": null,
+     "visible_text": "order_id: 190097, status: shipped\n\nSELECT order_id, status FROM orders WHERE order_id = 190097 LIMIT 51\n[[190097, \"shipped\"]]",
+     "answer": "order_id: 190097, status: shipped",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT order_id, status FROM orders WHERE order_id = 190097 LIMIT 51",
+     "rows": [
+      [
+       190097,
+       "shipped"
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 740.9,
+     "llm_ms": 702.1,
+     "llm_calls": 1,
+     "tokens_prompt": 1327,
+     "tokens_completion": 50
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8859,
+     "refusal_reason": null,
+     "visible_text": "Order 190097: shipped. The estimated delivery date was 2026-08-10, so it is 5 days late.\n\nYou can report the late order now, as it is only 5 days past the estimated delivery date. Compensation does not apply yet because the order has not been delayed more than 7 days.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 190097\n[[\"shipped\", null, \"2026-08-10\", \"2026-07-20 13:00:57\", 468.9, \"outlet_payment\", 1, \"stationery\"]]\nLate and Lost Deliveries\nWhen an order counts as late\nAn order is late when it has not been delivered by the estimated delivery date shown on the order page.\nLate and Lost Deliveries\nCompensation for late delivery\nIf your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum ",
+     "answer": "Order 190097: shipped. The estimated delivery date was 2026-08-10, so it is 5 days late.\n\nYou can report the late order now, as it is only 5 days past the estimated delivery date. Compensation does not apply yet because the order has not been delayed more than 7 days.",
+     "cited_doc_ids": [
+      "kb_005"
+     ],
+     "context_doc_ids": [
+      "kb_003",
+      "kb_005"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 190097",
+     "rows": [
+      [
+       "shipped",
+       null,
+       "2026-08-10",
+       "2026-07-20 13:00:57",
+       468.9,
+       "outlet_payment",
+       1,
+       "stationery"
+      ]
+     ],
+     "kept_claims": 2,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "You can report the late order now, as it is only 5 days past the estimated delivery date.",
+       "chunk_id": "kb_005#c1",
+       "quote": "You can report a late order from the order page starting from the day after the estimated delivery date"
+      },
+      {
+       "text": "Compensation does not apply yet because the order has not been delayed more than 7 days.",
+       "chunk_id": "kb_005#c2",
+       "quote": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 6902.8,
+     "llm_ms": 2779.1,
+     "llm_calls": 1,
+     "tokens_prompt": 924,
+     "tokens_completion": 253
+    }
+   ]
+  },
+  {
+   "id": "conv_en_06",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9424,
+     "refusal_reason": null,
+     "visible_text": "order_id: 173374, status: shipped, delivered_at: -, estimated_delivery_date: 2026-05-14, is_late: 1\n\nSELECT o.order_id, o.status, o.delivered_at, o.estimated_delivery_date, CASE WHEN o.delivered_at IS NULL AND DATE('2026-08-15') > o.estimated_delivery_date THEN 1 ELSE 0 END AS is_late FROM orders AS o WHERE o.order_id = 173374 LIMIT 51\n[[173374, \"shipped\", null, \"2026-05-14\", 1]]",
+     "answer": "order_id: 173374, status: shipped, delivered_at: -, estimated_delivery_date: 2026-05-14, is_late: 1",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT o.order_id, o.status, o.delivered_at, o.estimated_delivery_date, CASE WHEN o.delivered_at IS NULL AND DATE('2026-08-15') > o.estimated_delivery_date THEN 1 ELSE 0 END AS is_late FROM orders AS o WHERE o.order_id = 173374 LIMIT 51",
+     "rows": [
+      [
+       173374,
+       "shipped",
+       null,
+       "2026-05-14",
+       1
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 1017.6,
+     "llm_ms": 981.6,
+     "llm_calls": 1,
+     "tokens_prompt": 2605,
+     "tokens_completion": 149
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8805,
+     "refusal_reason": null,
+     "visible_text": "Order 173374: shipped. The estimated delivery date was 2026-05-14, so it is 93 days late.\n\nYes, you will get your money back because the order is more than 30 days late, so it is treated as lost and the full amount including shipping will be refunded.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 173374\n[[\"shipped\", null, \"2026-05-14\", \"2026-04-30 09:49:23\", 1065.0, \"credit_card\", 6, \"bed_bath_table\"]]\nLate and Lost Deliveries\nLost parcels\nIf an order is still not delivered 30 days after the estimated delivery date, the parcel is treated as lost.",
+     "answer": "Order 173374: shipped. The estimated delivery date was 2026-05-14, so it is 93 days late.\n\nYes, you will get your money back because the order is more than 30 days late, so it is treated as lost and the full amount including shipping will be refunded.",
+     "cited_doc_ids": [
+      "kb_005"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_006",
+      "kb_007",
+      "kb_011"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 173374",
+     "rows": [
+      [
+       "shipped",
+       null,
+       "2026-05-14",
+       "2026-04-30 09:49:23",
+       1065.0,
+       "credit_card",
+       6,
+       "bed_bath_table"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "Yes, you will get your money back because the order is more than 30 days late, so it is treated as lost and the full amount including shipping will be refunded.",
+       "chunk_id": "kb_005#c3",
+       "quote": "If an order is still not delivered 30 days after the estimated delivery date, the parcel is treated as lost. We cancel the order and refund the full amount, including the shipping fee"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "memory",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 3900.8,
+     "llm_ms": 562.1,
+     "llm_calls": 1,
+     "tokens_prompt": 894,
+     "tokens_completion": 146
+    }
+   ]
+  },
+  {
+   "id": "conv_en_08",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9419,
+     "refusal_reason": null,
+     "visible_text": "installments: 12\n\nSELECT installments FROM payments WHERE order_id = 142862 LIMIT 1\n[[12]]",
+     "answer": "installments: 12",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT installments FROM payments WHERE order_id = 142862 LIMIT 1",
+     "rows": [
+      [
+       12
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 2837.6,
+     "llm_ms": 2802.0,
+     "llm_calls": 1,
+     "tokens_prompt": 1330,
+     "tokens_completion": 109
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "sql",
+     "route_confidence": 0.9425,
+     "refusal_reason": null,
+     "visible_text": "Order 142862 was delivered on 2025-12-28, 230 days ago.\n\nYou chose 12 installments for order 142862, and interest applies because it is above the 10‑installment free limit. («Plans of up to 10 installments are free of interest. For 11 to 24 installments, the interest rate of the bank that issued your card applies»)\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 142862\n[[\"delivered\", \"2025-12-28 19:12:37\", \"2026-01-11\", \"2025-12-13 19:30:39\", 1254.2, \"credit_card\", 12, \"construction_tools_construction\"]]\nPaying in Installments\nInterest\nPlans of up to 10 installments are free of interest.",
+     "answer": "Order 142862 was delivered on 2025-12-28, 230 days ago.\n\nYou chose 12 installments for order 142862, and interest applies because it is above the 10‑installment free limit. («Plans of up to 10 installments are free of interest. For 11 to 24 installments, the interest rate of the bank that issued your card applies»)",
+     "cited_doc_ids": [
+      "kb_015"
+     ],
+     "context_doc_ids": [
+      "kb_015",
+      "kb_016"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 142862",
+     "rows": [
+      [
+       "delivered",
+       "2025-12-28 19:12:37",
+       "2026-01-11",
+       "2025-12-13 19:30:39",
+       1254.2,
+       "credit_card",
+       12,
+       "construction_tools_construction"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "You chose 12 installments for order 142862, and interest applies because it is above the 10‑installment free limit.",
+       "chunk_id": "kb_015#c2",
+       "quote": "Plans of up to 10 installments are free of interest. For 11 to 24 installments, the interest rate of the bank that issued your card applies"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "memory",
+     "route_set": [
+      "sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 5502.8,
+     "llm_ms": 668.6,
+     "llm_calls": 1,
+     "tokens_prompt": 839,
+     "tokens_completion": 223
+    }
+   ]
+  },
+  {
+   "id": "conv_egy_04",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8814,
+     "refusal_reason": null,
+     "visible_text": "الطلب 166172: تم شحنه. كان موعد التوصيل المتوقع 2026-05-07، أي أنه متأخر 100 يومًا.\n\nيعتبر الطلب متأخرًا إذا لم يصل حتى موعد التوصيل المتوقع المكتوب في صفحة الطلب. يمكنك الإبلاغ عن التأخير من صفحة الطلب بدءًا من اليوم التالي لموعد التوصيل المتوقع: افتح الطلب واختر الإبلاغ عن مشكلة ثم لم يصل بعد. سنتواصل مع شركة الشحن ونرد عليك خلال يومي عمل.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 166172\n[[\"shipped\", null, \"2026-05-07\", \"2026-03-29 12:27:47\", 1937.2, \"credit_card\", 2, \"computers_accessories\"]]\nالطلبات المتأخرة والشحنات المفقودة\nمتى يعتبر الطلب متأخرًا\nيعتبر الطلب متأخرًا إذا لم يصل حتى موعد التوصيل المتوقع المكتوب في صفحة الطلب.",
+     "answer": "الطلب 166172: تم شحنه. كان موعد التوصيل المتوقع 2026-05-07، أي أنه متأخر 100 يومًا.\n\nيعتبر الطلب متأخرًا إذا لم يصل حتى موعد التوصيل المتوقع المكتوب في صفحة الطلب. يمكنك الإبلاغ عن التأخير من صفحة الطلب بدءًا من اليوم التالي لموعد التوصيل المتوقع: افتح الطلب واختر الإبلاغ عن مشكلة ثم لم يصل بعد. سنتواصل مع شركة الشحن ونرد عليك خلال يومي عمل.",
+     "cited_doc_ids": [
+      "kb_006"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_006"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 166172",
+     "rows": [
+      [
+       "shipped",
+       null,
+       "2026-05-07",
+       "2026-03-29 12:27:47",
+       1937.2,
+       "credit_card",
+       2,
+       "computers_accessories"
+      ]
+     ],
+     "kept_claims": 0,
+     "dropped_claims": [],
+     "claims": [],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": "llm_invalid_output",
+     "route_basis": "single",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 4417.0,
+     "llm_ms": 1018.9,
+     "llm_calls": 1,
+     "tokens_prompt": 949,
+     "tokens_completion": 279
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8738,
+     "refusal_reason": null,
+     "visible_text": "الطلب 166172: تم شحنه. كان موعد التوصيل المتوقع 2026-05-07، أي أنه متأخر 100 يومًا.\n\nنعم، الفلوس هترجع لأن الشحنة مفقودة بعد مرور أكثر من 30 يومًا من موعد التوصيل المتوقع\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 166172\n[[\"shipped\", null, \"2026-05-07\", \"2026-03-29 12:27:47\", 1937.2, \"credit_card\", 2, \"computers_accessories\"]]\nالطلبات المتأخرة والشحنات المفقودة\nالشحنات المفقودة\nإذا لم يصل الطلب بعد مرور 30 يومًا على موعد التوصيل المتوقع تعتبر الشحنة مفقودة.",
+     "answer": "الطلب 166172: تم شحنه. كان موعد التوصيل المتوقع 2026-05-07، أي أنه متأخر 100 يومًا.\n\nنعم، الفلوس هترجع لأن الشحنة مفقودة بعد مرور أكثر من 30 يومًا من موعد التوصيل المتوقع",
+     "cited_doc_ids": [
+      "kb_006"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_006",
+      "kb_011",
+      "kb_012"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 166172",
+     "rows": [
+      [
+       "shipped",
+       null,
+       "2026-05-07",
+       "2026-03-29 12:27:47",
+       1937.2,
+       "credit_card",
+       2,
+       "computers_accessories"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "نعم، الفلوس هترجع لأن الشحنة مفقودة بعد مرور أكثر من 30 يومًا من موعد التوصيل المتوقع",
+       "chunk_id": "kb_006#c3",
+       "quote": "إذا لم يصل الطلب بعد مرور 30 يومًا على موعد التوصيل المتوقع تعتبر الشحنة مفقودة"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 4002.2,
+     "llm_ms": 482.2,
+     "llm_calls": 1,
+     "tokens_prompt": 876,
+     "tokens_completion": 150
+    }
+   ]
+  },
+  {
+   "id": "conv_arabizi_02",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "sql",
+     "route": "sql",
+     "route_confidence": 0.9421,
+     "refusal_reason": null,
+     "visible_text": "order_id: 195340, delivered_at: 2026-08-14 18:37:52\n\nSELECT order_id, delivered_at FROM orders WHERE order_id = 195340 LIMIT 51\n[[195340, \"2026-08-14 18:37:52\"]]",
+     "answer": "order_id: 195340, delivered_at: 2026-08-14 18:37:52",
+     "cited_doc_ids": [],
+     "context_doc_ids": [],
+     "sql": "SELECT order_id, delivered_at FROM orders WHERE order_id = 195340 LIMIT 51",
+     "rows": [
+      [
+       195340,
+       "2026-08-14 18:37:52"
+      ]
+     ],
+     "kept_claims": null,
+     "dropped_claims": null,
+     "claims": null,
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "sql"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 628.3,
+     "llm_ms": 594.6,
+     "llm_calls": 1,
+     "tokens_prompt": 1326,
+     "tokens_completion": 85
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8783,
+     "refusal_reason": null,
+     "visible_text": "تم توصيل الطلب 195340 يوم 2026-08-14، منذ يوم واحد.\n\nنعم، تم توصيل الطلب ويمكن إرجاعه خلال 14 يومًا من تاريخ التوصيل\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 195340\n[[\"delivered\", \"2026-08-14 18:37:52\", \"2026-08-22\", \"2026-08-08 19:15:04\", 1707.6, \"credit_card\", 8, \"watches_gifts\"]]\nسياسة الإرجاع\nمدة الإرجاع\nيمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل. تنطبق هذه المدة على كل الطلبات التي تم توصيلها بدءًا من 1 يناير 2026.",
+     "answer": "تم توصيل الطلب 195340 يوم 2026-08-14، منذ يوم واحد.\n\nنعم، تم توصيل الطلب ويمكن إرجاعه خلال 14 يومًا من تاريخ التوصيل",
+     "cited_doc_ids": [
+      "kb_010"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_008",
+      "kb_010",
+      "kb_016"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 195340",
+     "rows": [
+      [
+       "delivered",
+       "2026-08-14 18:37:52",
+       "2026-08-22",
+       "2026-08-08 19:15:04",
+       1707.6,
+       "credit_card",
+       8,
+       "watches_gifts"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "نعم، تم توصيل الطلب ويمكن إرجاعه خلال 14 يومًا من تاريخ التوصيل",
+       "chunk_id": "kb_010#c1",
+       "quote": "يمكنك إرجاع معظم المنتجات خلال 14 يومًا من تاريخ التوصيل"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "memory",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "order",
+     "options": [],
+     "wall_ms": 3754.3,
+     "llm_ms": 533.3,
+     "llm_calls": 1,
+     "tokens_prompt": 947,
+     "tokens_completion": 153
+    }
+   ]
+  },
+  {
+   "id": "conv_en_11",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag",
+     "route": "rag",
+     "route_confidence": 0.924,
+     "refusal_reason": null,
+     "visible_text": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP.\n\n\n[]\nLate and Lost Deliveries\nCompensation for late delivery\nIf your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum ",
+     "answer": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP.",
+     "cited_doc_ids": [
+      "kb_005"
+     ],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_006",
+      "kb_013"
+     ],
+     "sql": null,
+     "rows": [],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP.",
+       "chunk_id": "kb_005#c2",
+       "quote": "If your order is delivered more than 7 days after the estimated delivery date, you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 4702.8,
+     "llm_ms": 529.5,
+     "llm_calls": 1,
+     "tokens_prompt": 708,
+     "tokens_completion": 138
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.876,
+     "refusal_reason": null,
+     "visible_text": "Order 137371 was delivered on 2026-01-08, 219 days ago. The estimated delivery date was 2025-12-18, so it came 21 days late.\n\nI could not find a store policy that answers the rest of your question.\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 137371\n[[\"delivered\", \"2026-01-08 17:35:24\", \"2025-12-18\", \"2025-11-24 22:28:27\", 440.9, \"outlet_payment\", 1, \"toys\"]]",
+     "answer": "Order 137371 was delivered on 2026-01-08, 219 days ago. The estimated delivery date was 2025-12-18, so it came 21 days late.\n\nI could not find a store policy that answers the rest of your question.",
+     "cited_doc_ids": [],
+     "context_doc_ids": [
+      "kb_005",
+      "kb_006"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 137371",
+     "rows": [
+      [
+       "delivered",
+       "2026-01-08 17:35:24",
+       "2025-12-18",
+       "2025-11-24 22:28:27",
+       440.9,
+       "outlet_payment",
+       1,
+       "toys"
+      ]
+     ],
+     "kept_claims": 0,
+     "dropped_claims": [
+      {
+       "reason": "number_not_in_quote",
+       "claim": {
+        "text": "You receive a compensation voucher worth 10% of the order value, which is 44.09 EGP (the order was 440.9 EGP and the 10% limit is below the maximum of 500 EGP).",
+        "chunk_id": "kb_005#c2",
+        "quote": "you receive a compensation voucher worth 10% of the order value, up to a maximum of 500 EGP"
+       }
+      }
+     ],
+     "claims": [],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 5682.7,
+     "llm_ms": 730.5,
+     "llm_calls": 1,
+     "tokens_prompt": 955,
+     "tokens_completion": 198
+    }
+   ]
+  },
+  {
+   "id": "conv_msa_04",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag",
+     "route": "rag",
+     "route_confidence": 0.9244,
+     "refusal_reason": null,
+     "visible_text": "يمكن إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing.\n\n\n[]\nإلغاء الطلب\nالإلغاء المجاني قبل الشحن\nيمكنك إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing. افتح صفحة الطلب واختر إلغاء الطلب.",
+     "answer": "يمكن إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing.",
+     "cited_doc_ids": [
+      "kb_008"
+     ],
+     "context_doc_ids": [
+      "kb_008"
+     ],
+     "sql": null,
+     "rows": [],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "يمكن إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing.",
+       "chunk_id": "kb_008#c1",
+       "quote": "يمكنك إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 3527.5,
+     "llm_ms": 353.1,
+     "llm_calls": 1,
+     "tokens_prompt": 675,
+     "tokens_completion": 113
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "rag+sql",
+     "route_confidence": 0.8771,
+     "refusal_reason": null,
+     "visible_text": "الطلب 196981: قيد التجهيز. موعد التوصيل المتوقع 2026-08-30.\n\nنعم، يمكن إلغاء الطلب لأن حالته processing وفقًا للقاعدة التي تسمح بالإلغاء إذا كانت الحالة created أو approved أو invoiced أو processing\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196981\n[[\"processing\", null, \"2026-08-30\", \"2026-08-15 08:52:02\", 704.9, \"credit_card\", 2, \"watches_gifts\"]]\nإلغاء الطلب\nالإلغاء المجاني قبل الشحن\nيمكنك إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing. افتح صفحة الطلب واختر إلغاء الطلب.",
+     "answer": "الطلب 196981: قيد التجهيز. موعد التوصيل المتوقع 2026-08-30.\n\nنعم، يمكن إلغاء الطلب لأن حالته processing وفقًا للقاعدة التي تسمح بالإلغاء إذا كانت الحالة created أو approved أو invoiced أو processing",
+     "cited_doc_ids": [
+      "kb_008"
+     ],
+     "context_doc_ids": [
+      "kb_008"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196981",
+     "rows": [
+      [
+       "processing",
+       null,
+       "2026-08-30",
+       "2026-08-15 08:52:02",
+       704.9,
+       "credit_card",
+       2,
+       "watches_gifts"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "نعم، يمكن إلغاء الطلب لأن حالته processing وفقًا للقاعدة التي تسمح بالإلغاء إذا كانت الحالة created أو approved أو invoiced أو processing",
+       "chunk_id": "kb_008#c1",
+       "quote": "يمكنك إلغاء الطلب مجانًا طالما كانت حالته created أو approved أو invoiced أو processing"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag+sql"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 5229.9,
+     "llm_ms": 847.3,
+     "llm_calls": 1,
+     "tokens_prompt": 895,
+     "tokens_completion": 223
+    }
+   ]
+  },
+  {
+   "id": "conv_en_14",
+   "run": 0,
+   "turns": [
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag",
+     "route": "rag",
+     "route_confidence": 0.7507,
+     "refusal_reason": null,
+     "visible_text": "To start a return, open the order page, choose Returns > Start a return, select the items and reason, and a courier will collect the parcel within 3 business days.\n\n\n[]\nReturns Policy\nHow to start a return\nOpen the order page and choose Returns > Start a return, then pick the items and the reason. A courier collects the parcel within 3 business days.",
+     "answer": "To start a return, open the order page, choose Returns > Start a return, select the items and reason, and a courier will collect the parcel within 3 business days.",
+     "cited_doc_ids": [
+      "kb_009"
+     ],
+     "context_doc_ids": [
+      "kb_009",
+      "kb_011"
+     ],
+     "sql": null,
+     "rows": [],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "To start a return, open the order page, choose Returns > Start a return, select the items and reason, and a courier will collect the parcel within 3 business days.",
+       "chunk_id": "kb_009#c4",
+       "quote": "Open the order page and choose Returns > Start a return, then pick the items and the reason. A courier collects the parcel within 3 business days"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 4081.2,
+     "llm_ms": 895.4,
+     "llm_calls": 1,
+     "tokens_prompt": 614,
+     "tokens_completion": 137
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag+sql",
+     "route": "handoff",
+     "route_confidence": 0.8284,
+     "refusal_reason": null,
+     "visible_text": "Order 193124 was delivered on 2026-08-07, 8 days ago.\n\nYes, the order can be returned because it is within the 14‑day return period (delivered 8 days ago, limit 14 days).\n\nSELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 193124\n[[\"delivered\", \"2026-08-07 21:13:53\", \"2026-08-13\", \"2026-08-01 19:19:09\", 273.9, \"credit_card\", 1, \"auto\"]]\nReturns Policy\nReturn period\nYou can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026.",
+     "answer": "Order 193124 was delivered on 2026-08-07, 8 days ago.\n\nYes, the order can be returned because it is within the 14‑day return period (delivered 8 days ago, limit 14 days).",
+     "cited_doc_ids": [
+      "kb_009"
+     ],
+     "context_doc_ids": [
+      "kb_007",
+      "kb_009",
+      "kb_015"
+     ],
+     "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 193124",
+     "rows": [
+      [
+       "delivered",
+       "2026-08-07 21:13:53",
+       "2026-08-13",
+       "2026-08-01 19:19:09",
+       273.9,
+       "credit_card",
+       1,
+       "auto"
+      ]
+     ],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "Yes, the order can be returned because it is within the 14‑day return period (delivered 8 days ago, limit 14 days).",
+       "chunk_id": "kb_009#c1",
+       "quote": "You can return most items within 14 days from the delivery date"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "memory",
+     "route_set": [
+      "handoff"
+     ],
+     "link": "question",
+     "options": [],
+     "wall_ms": 5614.8,
+     "llm_ms": 2573.0,
+     "llm_calls": 1,
+     "tokens_prompt": 848,
+     "tokens_completion": 139
+    },
+    {
+     "run": 0,
+     "status": "answered",
+     "action": "rag",
+     "route": "rag",
+     "route_confidence": 0.924,
+     "refusal_reason": null,
+     "visible_text": "The return pickup fee is 50 EGP when you change your mind.\n\n\n[]\nReturns Policy\nReturn costs\nIf the item is defective, damaged or not what you ordered, the return pickup is free and you get a full refund, including the shipping fee.",
+     "answer": "The return pickup fee is 50 EGP when you change your mind.",
+     "cited_doc_ids": [
+      "kb_009"
+     ],
+     "context_doc_ids": [
+      "kb_009",
+      "kb_010",
+      "kb_011",
+      "kb_012"
+     ],
+     "sql": null,
+     "rows": [],
+     "kept_claims": 1,
+     "dropped_claims": [],
+     "claims": [
+      {
+       "text": "The return pickup fee is 50 EGP when you change your mind.",
+       "chunk_id": "kb_009#c3",
+       "quote": "a return pickup fee of 50 EGP is deducted from the refund"
+      }
+     ],
+     "error_code": null,
+     "llm_failure": null,
+     "degraded_reason": null,
+     "route_basis": "single",
+     "route_set": [
+      "rag"
+     ],
+     "link": "none",
+     "options": [],
+     "wall_ms": 4028.6,
+     "llm_ms": 471.3,
+     "llm_calls": 1,
+     "tokens_prompt": 691,
+     "tokens_completion": 90
+    }
+   ]
+  }
+ ]
+}

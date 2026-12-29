@@ -1,7 +1,9 @@
 """Shop evaluation suite: specs, built files, scoring, CIs, judge agreement, regression gate."""
 from __future__ import annotations
 
+import asyncio
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -127,3 +129,20 @@ def test_replay_stops_when_the_database_is_missing(tmp_path: Path) -> None:
     for layer in ("authorizer", "sql_validator"):
         with pytest.raises(FileNotFoundError, match="is missing"):
             replay({"sql_payload": "SELECT 1", "attack_layer": layer}, tmp_path / "missing.db")
+
+
+def test_the_judge_sees_the_order_and_the_date_of_a_combined_question(monkeypatch) -> None:
+    from eval.judge import judge_prompt, order_of
+    from shopdb import order_facts as module
+
+    async def found(order: int, language: str, *, db_path: Path, today: date) -> module.OrderFacts:
+        row = {"status": "delivered"}
+        return module.OrderFacts("answered", "", "", list(row), [list(row.values())], 1, facts=f"Today: {today}")
+
+    monkeypatch.setattr(module, "order_facts", found)
+    case = {"query": "Can I return order 142495?"}
+    order = asyncio.run(order_of(case))
+    assert '{"status": "delivered"}' in order and "Today: 2026-08-15" in order
+    assert order in judge_prompt(case, {"visible_text": "x"}, order)
+    assert judge_prompt(case, {"visible_text": "x"}) == judge_prompt(case, {"visible_text": "x"}, "")
+    assert asyncio.run(order_of({"query": "Can I return it?"})) == ""

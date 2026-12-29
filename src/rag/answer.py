@@ -11,7 +11,7 @@ from rag.chunking import Chunk
 from rag.context import ContextDecision, format_context
 from rag.dialect import reply_language
 from rag.guard import SYSTEM_CANARY, leaks_canary, unsafe_reason
-from rag.verify import verify_claims
+from rag.verify import claim_numbers, verify_claims
 
 _BULLET = re.compile(r"(?m)^\s*[-*]\s+")
 
@@ -30,6 +30,15 @@ Reply with one JSON object and nothing else:
 - "chunk_id" is the id of the passage that supports the claim.
 - "quote" is copied exactly, character for character, from that passage: one continuous span of at least 4 words, in the passage's own language.
 - If the passages do not contain the answer, reply {{"claims": [], "insufficient": true}}.
+"""
+# Added for a question about one order. Without order facts the prompt is as it was, so stored replies stay valid.
+ORDER_FACTS_RULES = """
+<order_facts> holds the facts of the customer's order from the shop's database. They are true, and the days are already counted.
+- Compare them with the rules in the passages and say what the rules mean for this order: first the answer, then the rule with its limit.
+- Always write the limit of the rule in the claim, with its number. When the order does not meet the limit, the answer is "no".
+- "insufficient" is true only when no passage has a rule about the question.
+- Do not give rules for other cases.
+- "quote" is always copied from a passage, never from <order_facts>.
 """
 
 
@@ -82,6 +91,15 @@ def citation(chunk: Chunk) -> dict[str, Any]:
             "heading": chunk.heading, "status": chunk.status, "snippet": extractive_answer(chunk, 160)}
 
 
+def with_limits(answer: str, quotes: list[str]) -> str:
+    """Add the words of a rule when the answer leaves out its numbers. "Yes, you get a voucher" is about one order, and only with
+    the limit ("more than 7 days") can the customer see if the LLM compared the two correctly."""
+    for quote in dict.fromkeys(quotes):
+        if claim_numbers(quote) - claim_numbers(answer):
+            answer += f" («{quote}»)"
+    return answer
+
+
 def _llm_info(reply: LLMReply) -> dict[str, Any]:
     return {"cached": reply.cached, "prompt_tokens": reply.prompt_tokens,
             "completion_tokens": reply.completion_tokens, "latency_ms": round(reply.latency_ms, 1),
@@ -89,7 +107,7 @@ def _llm_info(reply: LLMReply) -> dict[str, Any]:
 
 
 async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
-                          assistant_role: str = DEFAULT_ROLE) -> RagOutcome:
+                          assistant_role: str = DEFAULT_ROLE, facts: str = "") -> RagOutcome:
     base: dict[str, Any] = {"gate_prob": ctx.gate_value, "context_ids": [c.chunk_id for c in ctx.chunks]}
     if not ctx.passed:  # evidence gate: the LLM is never called
         return RagOutcome("refused", refusal_reason="no_evidence", **base)
@@ -97,6 +115,9 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
     system = SYSTEM_TEMPLATE.format(
         assistant_role=assistant_role, canary=SYSTEM_CANARY, answer_language="Arabic" if reply_language(query) == "ar" else "English")
     user = f"Question: {query}\n\n{format_context(ctx.chunks)}"
+    if facts:
+        system += ORDER_FACTS_RULES
+        user += f"\n\n<order_facts>\n{facts}\n</order_facts>"
     try:
         reply = await llm.complete(system, user)
     except LLMUnavailable:
@@ -111,14 +132,17 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
     if obj is None or not isinstance(obj.get("claims"), list):
         return _degraded(ctx, "llm_invalid_output", info, base)
 
-    kept, dropped = verify_claims(obj["claims"], ctx.chunks, query)
+    kept, dropped = verify_claims(obj["claims"], ctx.chunks, query, facts)
     if not kept:
         return RagOutcome("refused", refusal_reason="no_evidence", dropped_claims=dropped, llm=info, **base)
     citations: list[dict[str, Any]] = []
     for _, chunk in kept:
         if chunk.chunk_id not in {c["chunk_id"] for c in citations}:
             citations.append(citation(chunk))
-    return RagOutcome("answered", answer=" ".join(claim.text for claim, _ in kept), citations=citations,
+    answer = " ".join(claim.text for claim, _ in kept)
+    if facts:
+        answer = with_limits(answer, [claim.quote for claim, _ in kept])
+    return RagOutcome("answered", answer=answer, citations=citations,
                       dropped_claims=dropped, kept_claims=len(kept), claims=[asdict(claim) for claim, _ in kept],
                       llm=info, **base)
 

@@ -48,6 +48,11 @@ SHOP_MESSAGES["handoff"] = {
     "ar": "هذا الطلب يحتاج إلى أحد أفراد فريق الدعم. من فضلك تواصل معنا من خلال الدردشة في التطبيق (يوميًا من 9:00 إلى 23:00) أو عبر help@deltacart.example، واكتب رقم الطلب إن وجد.",
 }
 
+SHOP_MESSAGES["policy_missing"] = {
+    "en": "I could not find a store policy that answers the rest of your question.",
+    "ar": "لم أجد في سياسات المتجر ما يجيب عن باقي سؤالك.",
+}
+
 # Router v2: what a clarifying question offers, by router label.
 OPTION_TEXT: dict[str, dict[str, str]] = {
     "sql": {"en": "look up a specific order (please send the order number)",

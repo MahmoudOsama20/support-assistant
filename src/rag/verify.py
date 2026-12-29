@@ -11,6 +11,11 @@ the first version of this check dropped correct answers because of that. So thes
   of the quote.
 * A number of the question inside a range of the quote: 18 months for "from 11 to 24 installments". Other numbers of the
   question do not count, because a customer can write any number there and the answer must not confirm it.
+* A number of the order facts, which come from the database: "it came 25 days late, so you get 10%, up to 500 EGP". The claim must
+  also have a number of the quote, and the number of the order may not stand where the rule has another one: "within 48 days"
+  for "within 14 days". Numbers of the rule that are left out are shown by rag.answer.with_limits.
+* The percentage of the rule, applied to what was paid for the order: 268 EGP for "10% of the order value" and 2680 EGP. Code does
+  the calculation again. An amount above another amount of the rule ("up to a maximum of 500 EGP") is not allowed.
 """
 from __future__ import annotations
 
@@ -28,6 +33,8 @@ MIN_WORDS_FOR_TYPO = 5
 IGNORED_NUMBERS = {"1", "2"}  # Arabic writes these as words (يوم واحد, يومان)
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 _RANGE = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?) (?:to|الي) (\d+(?:\.\d+)?)")  # after normalisation
+_AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(?:egp|جنيه)", re.IGNORECASE)
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s*[%٪]")
 _LEFT_OUT = re.compile(r"\.{3,}|…")
 _SENTENCE_END = re.compile(r"(?<=[.!?؟])\s+")
 
@@ -44,7 +51,7 @@ def _words(text: str) -> str:
     return " ".join(tokenize(text, light_stem=False))
 
 
-def _numbers(text: str) -> set[str]:
+def claim_numbers(text: str) -> set[str]:
     return set(_NUM.findall(normalize_text(text))) - IGNORED_NUMBERS
 
 
@@ -93,14 +100,33 @@ def _evidence(parts: list[str], chunk: Chunk) -> str | None:
     return " ".join([chunk.title, *(s for _, s in sentences[first:last + 1])])
 
 
-def _numbers_ok(claim: str, quote: str, evidence: str, question: str) -> bool:
-    claimed, quoted, asked = _numbers(claim), _numbers(quote), _numbers(question)
+def shares(numbers: set[str], rule: str, facts: str) -> set[str]:
+    """The numbers that are a percentage of the rule, applied to an amount of the order facts, to the cent or to the pound."""
+    limits = [float(x) for x in _AMOUNT.findall(normalize_text(rule))]
+    values = [float(percent) * float(paid) / 100 for percent in _PERCENT.findall(normalize_text(rule))
+              for paid in _AMOUNT.findall(normalize_text(facts))]
+    allowed = [v for v in values if all(v <= limit for limit in limits)]
+    return {n for n in numbers if any(abs(float(n) - v) < 0.006 or ("." not in n and abs(float(n) - v) <= 0.5) for v in allowed)}
+
+
+def _around(text: str, numbers: set[str]) -> set[tuple[str, str]]:
+    """The word before and the word after each of these numbers."""
+    words = ["", *_words(text).split(), ""]
+    return {(words[i - 1], words[i + 1]) for i, w in enumerate(words) if w in numbers}
+
+
+def _numbers_ok(claim: str, quote: str, evidence: str, question: str, facts: str) -> bool:
+    claimed, quoted, order = claim_numbers(claim), claim_numbers(quote), claim_numbers(facts)
+    order |= shares(claimed, evidence, facts)
+    asked = claim_numbers(question) | order
     ranges = [(float(low), float(high)) for low, high in _RANGE.findall(_words(quote))]
     extra = {n for n in claimed - quoted if not (n in asked and any(low < float(n) < high for low, high in ranges))}
-    return not extra or (quoted <= claimed and extra <= _numbers(evidence))
+    if not extra or (quoted <= claimed and extra <= claim_numbers(evidence) | order):
+        return True
+    return extra <= order and bool(quoted & claimed) and not _around(claim, extra) & _around(quote, quoted - claimed)
 
 
-def _check(raw: object, by_id: dict[str, Chunk], question: str) -> tuple[tuple[Claim, Chunk] | None, str | None]:
+def _check(raw: object, by_id: dict[str, Chunk], question: str, facts: str) -> tuple[tuple[Claim, Chunk] | None, str | None]:
     keys = ("text", "chunk_id", "quote")
     if not isinstance(raw, dict) or not all(isinstance(raw.get(k), str) and raw[k].strip() for k in keys):
         return None, "malformed"
@@ -117,19 +143,19 @@ def _check(raw: object, by_id: dict[str, Chunk], question: str) -> tuple[tuple[C
         reason = unsafe_reason(text)
         if reason:
             return None, f"unsafe:{reason}"
-    if not _numbers_ok(raw["text"], raw["quote"], evidence, question):
+    if not _numbers_ok(raw["text"], raw["quote"], evidence, question, facts):
         return None, "number_not_in_quote"
     return (Claim(raw["text"].strip(), chunk.chunk_id, raw["quote"].strip()), chunk), None
 
 
 def verify_claims(raw_claims: list[Any], chunks: list[Chunk],
-                  question: str = "") -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
+                  question: str = "", facts: str = "") -> tuple[list[tuple[Claim, Chunk]], list[dict[str, Any]]]:
     """(claims to show with their passages, dropped claims with the reason)."""
     by_id = {c.chunk_id: c for c in chunks}
     kept: list[tuple[Claim, Chunk]] = []
     dropped: list[dict[str, Any]] = []
     for raw in raw_claims:
-        ok, reason = _check(raw, by_id, question)
+        ok, reason = _check(raw, by_id, question, facts)
         if ok:
             kept.append(ok)
         else:

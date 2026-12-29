@@ -107,6 +107,8 @@ export type ChatResponse =
 
 export interface ChatRequest {
   query: string;
+  /** The same id in every message of a chat: the backend then uses the earlier messages. */
+  conversation_id?: string;
 }
 
 export interface HealthResponse {

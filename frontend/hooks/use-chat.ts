@@ -165,7 +165,7 @@ export function useChat() {
       const t0 = performance.now();
 
       try {
-        const response: ChatResponse = await sendChatMessage({ query: cleanQuery });
+        const response: ChatResponse = await sendChatMessage({ query: cleanQuery, conversation_id: currentId });
         const latencyMs = performance.now() - t0;
 
         // Update assistant message with live backend result

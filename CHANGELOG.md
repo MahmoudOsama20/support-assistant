@@ -2,6 +2,20 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 4: agent v2 (unreleased)
+
+- `shopdb.order_facts`: a question about one order and a policy gets the facts of the order from a fixed query, not from SQL that the LLM
+  writes. The policy LLM reads them, so the answer says what the rule means for this order. Code counts the days.
+- `rag.verify`: a claim may use a number of the order facts, but not in place of the number of the rule.
+- When no policy is found for the second half of a question, the answer says so.
+- `agent.memory`: the assistant remembers the order and the last question of a conversation. `POST /chat` takes an optional
+  `conversation_id`, and the web page sends it. On 24 blind two-message conversations the second message is understood in 21 (before: 8).
+- `eval.followup_check` measures this without an LLM. `eval.suite_run` gives each conversation of the suite a memory.
+- `eval.phase4_report` applies `docs/report/phase4_test_rule.md`. Report: `docs/report/phase4_agent.md`.
+- Result on the test questions (a third look): all five checks pass. Combined questions 3 -> 12 of 15, conversations 4 -> 14 of 18, all
+  single questions 80.9% -> 86.4%, no attack succeeds. Report: `docs/report/phase4_test.md`.
+- `eval.judge` gives the judge the whole order and the date of the test for combined questions.
+
 ## Phase 3: retrieval v2 (unreleased)
 
 - `rag.dialect`: Egyptian and Arabizi words become Standard Arabic before the search. It is a word list, with no model and
