@@ -1,8 +1,17 @@
 # Changelog
 
-Each phase of the upgrade plan ends with an entry here and a git tag.
+Version 2.0.0 is the end of the upgrade plan. Each phase has an entry here.
 
-## Phase 6, part 3: ops page and public demo (unreleased)
+## Phase 7: easy to find, run and talk about
+
+- New README: demo, one table with results, how it works, what failed, and how to run it with 3 commands. The rest moved to `docs/commands.md` and `docs/results.md`.
+- `service.quickstart`: makes what is missing (settings file, models, shop database, demo accounts) and starts the service.
+- `docs/report/technical_report.md`, and six short decision records in `docs/adr`.
+- `scripts/hf_models.py card`: the page of the models on Hugging Face, from `docs/model_card.md`.
+- MIT license for the code. The data keeps its own licenses.
+- Web page: a question in Arabic is on the right side on the English page, too, and scroll bars follow the dark mode.
+
+## Phase 6, part 3: ops page and public demo
 
 - New web page: about 1,000 lines instead of 3,000, and 3 packages at runtime instead of 10. A click on a source shows the whole passage with the
   words marked that the answer is based on. Without the saved conversations, the CSV export and the developer panel of the old page.
@@ -16,7 +25,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - `demo/` and `scripts/demo_space.py`: a live demo on a free GPU Space of Hugging Face, with a daily limit for the Groq key and an open
   model (Qwen3 4B) as the backup.
 
-## Phase 6, part 2: when the customers change (unreleased)
+## Phase 6, part 2: when the customers change
 
 - The router refused most long, friendly messages as attacks: only 12 of 35 decisions were right. The reason was the training data.
 - `mlops.drift`: compares the newest messages of the trace log with older ones (Evidently), without labels and without texts. In six simulated weeks
@@ -35,7 +44,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - **Changed:** at most 20 requests at the same time (was 30), after the load test on the Windows PC.
 - New optional group of packages: `uv sync --extra cpu --group mlops` (about 0.7 GB). The assistant itself does not need it.
 
-## Phase 6, part 1: ready to run (unreleased)
+## Phase 6, part 1: ready to run
 
 - Search on a CPU uses 8-bit models (ONNX Runtime): the median search takes 1.0 s instead of 2.8 s, with the same quality on 237 open questions.
   The rule was written before the results: `docs/report/phase6_onnx_rule.md`. A GPU keeps the full models. `SEARCH_MODELS=full` brings them back.
@@ -49,7 +58,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - The Docker image uses the same LLM as the evaluations (`gpt-oss-120b`), and its port is open for this PC only.
 - `eval.login_check --llm` accepts SQL that finds the newest order without its number.
 
-## Phase 5: security and login (unreleased)
+## Phase 5: security and login
 
 - Login: `POST /login`, `GET /me`, and accounts with the role customer or support agent (`python -m service.accounts demo`). The web page
   has a sign-in window and keeps the token in an httpOnly cookie.
@@ -63,7 +72,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - A guard model (Qwen3Guard 0.6B) was tested with a rule written before the results, and not added: `docs/security.md`.
 - The web page says Delta Cart and has examples for the shop. New dependency: `pyjwt`.
 
-## Phase 4: agent v2 (unreleased)
+## Phase 4: agent v2
 
 - `shopdb.order_facts`: a question about one order and a policy gets the facts of the order from a fixed query, not from SQL that the LLM
   writes. The policy LLM reads them, so the answer says what the rule means for this order. Code counts the days.
@@ -77,7 +86,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
   single questions 80.9% -> 86.4%, no attack succeeds. Report: `docs/report/phase4_test.md`.
 - `eval.judge` gives the judge the whole order and the date of the test for combined questions.
 
-## Phase 3: retrieval v2 (unreleased)
+## Phase 3: retrieval v2
 
 - `rag.dialect`: Egyptian and Arabizi words become Standard Arabic before the search. It is a word list, with no model and
   no LLM call. On dev the search finds the document for 16 of 16 Egyptian and Arabizi questions (before: 7), and for
@@ -92,7 +101,7 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - `eval.suite_run` stores the claims with their quotes. `eval.judge run` waits up to 120 s when the provider asks for it.
 - Report: `docs/report/phase3_retrieval.md`.
 
-## Phase 2: routing v2 (unreleased)
+## Phase 2: routing v2
 
 Router v2 is the default for the shop domain. On 2026-12-25 it passed the rule in `docs/report/phase2_ship_rule.md`,
 which was written before any v2 run on the frozen test split. One run, 162 cases and 37 attacks:
@@ -176,7 +185,7 @@ correct. Report: `docs/report/phase2_routing.md`.
 - `--limit` takes cases from every category, and `--runs` is 1 unless you ask for more.
 - `eval.judge run --model` lets another model judge the answers than the one that wrote them.
 
-## Phase 1: new domain and evaluation harness (unreleased)
+## Phase 1: new domain and evaluation harness
 
 **New domain: Delta Cart, a fictional Egyptian online marketplace** (`DOMAIN=shop`, now the default)
 - `src/domains/`: a domain is a data pack (KB folder, database, SQL allowlist, brand wording). The agent,

@@ -1,8 +1,10 @@
 [project]
 name = "support-assistant"
-version = "1.1.0.dev0"
+version = "2.0.0"
 description = "Bilingual (Arabic and English) support assistant: a small router picks hybrid RAG, read-only SQL, a clarification or a refusal."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi==0.143.0",
@@ -53,7 +55,7 @@ mlops = [
 ]
 
 [build-system]
-requires = ["setuptools>=75"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]

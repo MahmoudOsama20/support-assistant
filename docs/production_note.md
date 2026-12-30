@@ -1,5 +1,7 @@
 # Production note
 
+> Written for the first version. How the assistant runs today: [operations.md](operations.md), [security.md](security.md).
+
 ## Deployment and scaling
 - One uvicorn worker per container; models load once at startup (about 17 s on the GPU host, longer on CPU), then a warm-up request runs. Scale horizontally; each replica holds its own models (about 2 GB for the retrieval models plus 2 x 0.5 GB classifiers). Retrieval is serialized (encoder thread-safety UNVERIFIED), and CPU retrieval took about 5.5 s in a single Docker sample versus about 0.3 s on the GPU host, so size replicas for the reranker.
 - The LLM dominates cost and latency. Free-tier quotas (30 requests/min, 200K tokens/day per model) are a hard ceiling: production needs a paid tier or a self-hosted model.

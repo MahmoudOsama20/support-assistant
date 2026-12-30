@@ -75,7 +75,7 @@ def test_the_result_goes_into_the_readme(tmp_path, monkeypatch) -> None:
     before, after, readme = tmp_path / "a.json", tmp_path / "b.json", tmp_path / "README.md"
     before.write_text(json.dumps(stored()), encoding="utf-8")
     after.write_text(json.dumps(improved(stored())), encoding="utf-8")
-    old = (ROOT / "README.md").read_text(encoding="utf-8")
+    old = (ROOT / "docs" / "results.md").read_text(encoding="utf-8")
     readme.write_text(old, encoding="utf-8")
     monkeypatch.setattr("sys.argv", ["x", "--before", str(before), "--after", str(after), "--out", str(tmp_path / "out.md"),
                                      "--readme", str(readme)])
