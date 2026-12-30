@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml)
 
+**[Look at the recorded demo](https://mahmoudosama20.github.io/support-assistant/)**: real answers in English, Arabic, Egyptian Arabic and Arabizi, with their sources. To ask your own questions, [run it live](#run-it-live).
+
 <!-- the link to the live demo comes here -->
 
 > `main` is being upgraded in phases; see `CHANGELOG.md`.
@@ -99,6 +101,27 @@ The test suite needs no model download: without MASSIVE the 23 `data`-marked tes
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
 **Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and the released router v2, whose folder under `results/runs` is named in `src/routing/release.json`, and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
+
+## Run it live
+
+After the setup above, this builds the shop database, makes the demo accounts and starts the assistant:
+
+```cmd
+uv run python -m shopdb.fetch
+uv run python -m shopdb.build
+uv run python -m service.accounts demo
+uv run python -m service.serve
+```
+
+The accounts and their passwords are printed by the third command. Then, in a second window, the web page:
+
+```cmd
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000.
 
 ## Delta Cart data and the evaluation suite (Phase 1)
 
@@ -218,7 +241,11 @@ The ops page after 226 practice questions, a third of them long. The router, the
 
 ## Public demo
 
-`demo/` is a page for a free GPU Space of Hugging Face ("ZeroGPU") with the same assistant. The free Groq key answers 60 calls a day there. After
+https://mahmoudosama20.github.io/support-assistant/ shows recorded answers with the parts of the real page. It needs no server, so it is always
+there. `uv run python -m service.record_demo` records them again with the real models and the real LLM, about 20 calls. After a merge,
+`.github/workflows/pages.yml` publishes the page.
+
+The live version needs about 3 GB of memory. `demo/` is a page for a free GPU Space of Hugging Face ("ZeroGPU") with the same assistant. The free Groq key answers 60 calls a day there. After
 that an open model writes the policy answers on a GPU that Hugging Face lends for some seconds, and it never writes SQL. One command makes or
 updates the Space: `uv run python scripts/demo_space.py`. More: `docs/operations.md`.
 

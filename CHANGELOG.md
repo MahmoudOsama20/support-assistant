@@ -9,7 +9,9 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - `/ops`, for support agents: requests, errors and times, the decisions of the router, the newest requests with the time of each step, and the
   last drift check. `GET /ops` gives the numbers. No texts and no names.
 - `POST /chat`: each citation also has the `passage` and the `quotes` that the answer uses.
-- `demo/` and `scripts/demo_space.py`: the public demo on a free GPU Space of Hugging Face, with a daily limit for the Groq key and an open
+- `service.record_demo` and `.github/workflows/pages.yml`: a demo page on GitHub Pages with recorded answers, because a free Hugging Face account
+  can have only two GPU Spaces.
+- `demo/` and `scripts/demo_space.py`: a live demo on a free GPU Space of Hugging Face, with a daily limit for the Groq key and an open
   model (Qwen3 4B) as the backup.
 
 ## Phase 6, part 2: when the customers change (unreleased)

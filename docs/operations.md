@@ -77,7 +77,14 @@ uv run --group mlops python -m mlops.track                  # all trainings and 
 
 A release works after the next start of the service. Upload the model first (`scripts/hf_models.py upload --run NAME`), then commit `release.json`.
 
-## The public demo
+## The recorded demo
+
+`uv run python -m service.record_demo` asks the questions in `src/service/record_demo.py` and writes `frontend/demo/answers.json`. Record again after
+a new router or a change of the documents. When the free limit of the LLM is reached, it keeps what it has, and the same command goes on later. To see
+the page before a merge: `cd frontend && set "RECORDED_DEMO=1" && npm run build`, the files are in `frontend/out`. GitHub publishes it after each merge
+that changes `frontend/` (once before: Settings > Pages > Source: GitHub Actions).
+
+## The live demo on Hugging Face
 
 `uv run python scripts/demo_space.py` makes the Space, or updates it after a change: it uploads the code, the documents, the shop database and the
 search index, and waits until the page runs. It needs `HF_TOKEN` (a write token) and `GROQ_API_KEY` in `.env`. The key becomes a secret of the
