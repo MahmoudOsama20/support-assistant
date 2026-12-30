@@ -86,3 +86,31 @@ def test_load_dotenv_file_sets_missing_but_keeps_existing(tmp_path, monkeypatch)
         assert os.environ["A_TEST_KEY"] == "abc" and os.environ["B_TEST_KEY"] == "keep"
     finally:
         os.environ.pop("A_TEST_KEY", None)
+
+
+def test_a_request_that_gives_up_does_not_start_a_second_search_beside_the_first(monkeypatch) -> None:
+    """Under load the searches of timed-out requests ran side by side, took all threads, and the service stopped to answer."""
+    async def fake_answer(query, ctx, llm, *, assistant_role, facts):
+        return "answer"
+
+    monkeypatch.setattr(build, "build_context", lambda hits, query, tau: None)
+    monkeypatch.setattr(build, "answer_question", fake_answer)
+    seen: list[str] = []
+
+    class Counting(SlowRetriever):
+        def retrieve(self, query: str, final_k: int):
+            seen.append(query)
+            return super().retrieve(query, final_k)
+
+    retriever = Counting()
+    tool = build.build_rag_tool(retriever, llm=None)
+
+    async def go():
+        tasks = [asyncio.create_task(tool(f"q{i}", "en")) for i in range(10)]
+        await asyncio.sleep(0.01)
+        for t in tasks[:9]:
+            t.cancel()
+        return await tasks[9]
+
+    assert asyncio.run(go()) == "answer"
+    assert retriever.peak == 1 and seen == ["q0", "q9"]  # q0 was at work already, the others left the queue

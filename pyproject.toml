@@ -21,6 +21,10 @@ dependencies = [
     "tqdm>=4.66",
     "transformers==5.19.0",
     "uvicorn==0.54.0",
+    "onnxruntime>=1.23",
+    "prometheus-client>=0.22",
+    "opentelemetry-sdk>=1.30",
+    "opentelemetry-exporter-otlp-proto-http>=1.30",
 ]
 
 [project.optional-dependencies]

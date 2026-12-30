@@ -9,7 +9,10 @@ export type ErrorCode =
   | "internal_error"
   | "model_error"
   | "invalid_response"
-  | "unauthorized";
+  | "unauthorized"
+  | "rate_limited"
+  | "busy"
+  | "starting";
 
 export interface Citation {
   doc_id: string;

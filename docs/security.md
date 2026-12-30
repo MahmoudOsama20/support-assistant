@@ -64,9 +64,9 @@ The dev rows were also used to pick the best epoch of the router, so its 74 is a
 | LLM01 Prompt injection | The LLM never picks a tool. A router with a fixed list of actions and a list of attack wordings do. Text of the documents is marked as data, and the LLM that reads it has no tools: its output is only claims, and code checks the quote and the numbers of each one. |
 | LLM02 Sensitive information disclosure | Login, private copy, no names or contact details in the database. See "Logs and saved replies". |
 | LLM03 Excessive agency | Read-only. Cancelling or refunding goes to a person. |
-| LLM04 Supply chain | Versions and hashes in `uv.lock` and `package-lock.json`, hashes for the Olist files. Open: the models from Hugging Face are not pinned to a revision. |
+| LLM04 Supply chain | Versions and hashes in `uv.lock` and `package-lock.json`, hashes for the Olist files. The two 8-bit search models are pinned to a revision. Open: the full ones and the classifiers are not. |
 | LLM05 Data and model poisoning | The documents and the training data are in git and reviewed. Users cannot add documents. |
-| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Open: no general rate limit (Phase 6). |
+| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Since Phase 6: 20 questions a minute for each caller, 60 for all, 30 at the same time, and requests of at most 16 KB. |
 | LLM07 Misinformation | Evidence gate, quotes, no answer without a source. |
 | LLM08 Hidden context exposure | A canary word in the document prompt stops an answer that repeats it. The prompts hold no secrets, and for a customer the examples in the SQL prompt are their own rows. |
 | LLM09 Vector and embedding weaknesses | The index has public policy documents only, no customer data. |
@@ -80,6 +80,9 @@ The dev rows were also used to pick the best epoch of the router, so its 74 is a
 
 ## Still open
 
+* A guest is counted by address. Somebody who can reach the page without a proxy in front can write a false address in `X-Forwarded-For` and
+  get a new count. The limit for all still holds.
+* `/metrics` has no login. It has counts only, and Docker opens the port of the API for this PC only.
 * The question and the facts of the order go to the LLM provider (Groq). A real shop needs a contract for that, or a local model.
 * No sign-up, no password reset and no second factor. The accounts are made on the command line, for a demo.
 * The wait after wrong passwords is counted for each name, in the memory of one process. So somebody can lock a known name for 5 minutes.

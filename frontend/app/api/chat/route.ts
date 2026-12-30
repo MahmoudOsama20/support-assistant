@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BACKEND_URL, authHeader } from "@/lib/session-cookie";
+import { BACKEND_URL, authHeader, visitorHeader } from "@/lib/session-cookie";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +10,7 @@ export async function POST(req: NextRequest) {
       "Content-Type": "application/json; charset=utf-8",
       Accept: "application/json",
       ...authHeader(req),
+      ...visitorHeader(req),
     };
     if (requestId) {
       headers["X-Request-ID"] = requestId;

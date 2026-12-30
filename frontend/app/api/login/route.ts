@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { BACKEND_URL, setSession } from "@/lib/session-cookie";
+import { BACKEND_URL, setSession, visitorHeader } from "@/lib/session-cookie";
 
 export async function POST(req: NextRequest) {
   try {
     const { name, password } = await req.json();
     const backendRes = await fetch(`${BACKEND_URL}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json; charset=utf-8" },
+      headers: { "Content-Type": "application/json; charset=utf-8", ...visitorHeader(req) },
       body: JSON.stringify({ name, password }),
       signal: AbortSignal.timeout(10000),
       cache: "no-store",

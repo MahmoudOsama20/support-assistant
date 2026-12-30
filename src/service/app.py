@@ -14,9 +14,11 @@ from typing import Annotated, Any
 from fastapi import FastAPI, Header, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from opentelemetry import trace as otel
 
 from agent.memory import SessionStore
 from agent.schemas import (
+    ERROR_MESSAGES,
     RESPONSE_ADAPTER,
     ChatRequest,
     ErrorResponse,
@@ -26,10 +28,16 @@ from agent.schemas import (
 from rag.dialect import reply_language
 from service.accounts import AccountStore
 from service.auth import Auth, LoginRefused, LoginRequest, NotSignedIn
+from service.limits import Limits
+from service.metrics import Metrics
 from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
+from service.tracing import start_tracing
 
 log = logging.getLogger("support.service")
+tracer = otel.get_tracer("support_assistant")
+
+MAX_BODY_BYTES = 16_384  # a question has at most 2,000 characters
 
 
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
@@ -38,6 +46,9 @@ request_id_var: contextvars.ContextVar[str] = contextvars.ContextVar("request_id
 SIGN_IN_AGAIN = "Your login has ended. Please sign in again."
 ERROR_HTTP_STATUS = {
     "unauthorized": 401,
+    "rate_limited": 429,
+    "busy": 503,
+    "starting": 503,
     "timeout": 504,
     "llm_unavailable": 503,
     "llm_error": 502,
@@ -67,7 +78,7 @@ def error_response(request_id: str, query: str, code: str, message: str, retryab
     )
 
 
-def _build_real_agent(settings: Settings) -> Any:
+def _build_real_agent(settings: Settings, metrics: Metrics) -> Any:
     # Heavy imports stay here so importing this module never loads torch.
     from agent.build import build_agent, pick_device
     from agent.core import AgentConfig
@@ -81,6 +92,9 @@ def _build_real_agent(settings: Settings) -> Any:
         with_intent=True,
         router=settings.resolved_router,
         router_run=settings.router_run,
+        search_models=settings.search_models,
+        resilient=True,
+        observe=metrics.llm_call,
     )
 
 
@@ -100,34 +114,62 @@ def create_app(
     request_timeout_s: float | None = None,
     settings: Settings | None = None,
     mode: str = "full",
+    on_load_failed: Callable[[], None] | None = None,
 ) -> FastAPI:
-    """Build the API. ``mode`` is reported by /health; "demo-stub" marks the canned-answer demo agent."""
+    """Build the API. ``mode`` is reported by /health; "demo-stub" marks the canned-answer demo agent. The models load while the server
+    already answers /livez and /readyz. ``on_load_failed`` is called when they cannot be loaded."""
     settings = settings or get_settings()
     timeout_s = request_timeout_s if request_timeout_s is not None else settings.request_timeout_s
     trace = TraceWriter(trace_path or settings.trace_path)
     log_query = settings.trace_log_query
     auth = Auth(AccountStore(settings.accounts_path), settings.auth_secret.get_secret_value() if settings.auth_secret else None,
                 settings.login_minutes * 60)
+    metrics = Metrics()
+    limits = Limits(settings.rate_limit_caller, settings.rate_limit_total, settings.max_active_requests)
+
+    async def load(app: FastAPI) -> None:
+        try:
+            bundle = app.state.bundle = await asyncio.to_thread(_build_real_agent, settings, metrics)
+        except Exception:
+            log.exception("the models could not be loaded")
+            app.state.failed = True
+            if on_load_failed is not None:
+                on_load_failed()
+            return
+        metrics.watch_breaker(lambda: bundle.resilient.breaker.state)
+        app.state.agent = bundle.agent
+        await _warm_up(bundle.agent, settings.warmup_query)
+        set_ready(app, True)
+
+    def set_ready(app: FastAPI, ready: bool) -> None:
+        app.state.ready = ready
+        metrics.ready.set(ready)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        bundle = None
+        provider = start_tracing(settings.otel_exporter_otlp_endpoint)
+        loading = None
         if agent is not None:
             app.state.agent = agent
+            set_ready(app, True)
         else:
-            bundle = _build_real_agent(settings)  # blocking, once, at startup
-            app.state.agent = bundle.agent
-            await _warm_up(app.state.agent, settings.warmup_query)
-        app.state.ready = True
+            loading = asyncio.create_task(load(app))
         try:
             yield
         finally:
-            app.state.ready = False
-            if bundle is not None:
-                await bundle.aclose()
+            set_ready(app, False)
+            if loading is not None:
+                loading.cancel()
+                await asyncio.gather(loading, return_exceptions=True)
+            if app.state.bundle is not None:
+                await app.state.bundle.aclose()
+            if provider is not None:
+                await asyncio.to_thread(provider.shutdown)
 
-    app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan)
-    app.state.ready = False
+    # FastAPI's own telemetry is off: it adds a span for each health check, and the address of the visitor.
+    app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan,
+                  telemetry={"tracing": False, "operation_spans": False, "metrics": False, "logs": False, "auto_configure": False})
+    app.state.ready, app.state.failed, app.state.bundle = False, False, None
     app.state.sessions = SessionStore()  # in this process only: it is empty after a restart
 
     app.add_middleware(
@@ -147,7 +189,10 @@ def create_app(
         rid = incoming if REQUEST_ID_RE.fullmatch(incoming) else new_request_id()
         token = request_id_var.set(rid)
         try:
-            response = await call_next(request)
+            length = request.headers.get("content-length", "0")
+            too_long = not length.isdigit() or int(length) > MAX_BODY_BYTES
+            response = (JSONResponse({"code": "too_long", "message": "The request is too long."}, status_code=413) if too_long
+                        else await call_next(request))
         finally:
             request_id_var.reset(token)
         response.headers["X-Request-ID"] = rid
@@ -158,8 +203,32 @@ def create_app(
     async def health() -> dict[str, Any]:
         return {"status": "ok" if app.state.ready else "starting", "model_ready": bool(app.state.ready), "mode": mode}
 
+    @app.get("/livez")
+    async def livez() -> JSONResponse:
+        """Is the process healthy? 500 only when the models could not be loaded, and then a restart is right."""
+        return JSONResponse({"alive": not app.state.failed}, status_code=500 if app.state.failed else 200)
+
+    @app.get("/readyz")
+    async def readyz() -> JSONResponse:
+        """Can it answer now? The LLM does not count: without it there are still answers from the documents and the order facts."""
+        resilient = getattr(app.state.bundle, "resilient", None)
+        return JSONResponse({"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None},
+                            status_code=200 if app.state.ready else 503)
+
+    @app.get("/metrics", include_in_schema=False)
+    async def metrics_text() -> Response:
+        return Response(metrics.text(), media_type="text/plain; version=0.0.4; charset=utf-8")
+
+    def address(request: Request) -> str:
+        """The web page sends the address of its visitor in X-Forwarded-For. uvicorn puts it here when it trusts the sender."""
+        return f"ip:{request.client.host}" if request.client else "ip:?"
+
     @app.post("/login")
-    async def login(body: LoginRequest) -> JSONResponse:
+    async def login(body: LoginRequest, request: Request) -> JSONResponse:
+        if wait := limits.caller.take(f"login {address(request)}"):
+            metrics.limited.labels("login").inc()
+            return JSONResponse({"code": "too_many_tries", "message": "Too many tries. Please try again later."},
+                                status_code=429, headers={"Retry-After": str(wait)})
         try:
             token, user = await auth.login(body.name, body.password)
         except LoginRefused as exc:
@@ -179,18 +248,51 @@ def create_app(
         return JSONResponse({"user": user and {"name": user.name, "role": user.role}}, headers={"Cache-Control": "no-store"})
 
     @app.post("/chat")
-    async def chat(body: ChatRequest, authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
+    async def chat(body: ChatRequest, request: Request,
+                   authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
+        with tracer.start_as_current_span("invoke_agent support-assistant", record_exception=False) as span:
+            return await answer(body, request, authorization, span)
+
+    def turned_away(user: Any | None, request: Request) -> tuple[str, int] | None:
+        """The code of the error and the seconds to wait, before any model runs."""
+        if limit := limits.check(f"user:{user.name}" if user else address(request)):
+            metrics.limited.labels(limit[0]).inc()
+            return "rate_limited", limit[1]
+        if not app.state.ready:
+            return "starting", 15
+        if limits.full:
+            metrics.limited.labels("active").inc()
+            return "busy", 10
+        return None
+
+    async def run_agent(body: ChatRequest, user: Any | None) -> Any:
+        who: dict[str, Any] = {"user": user} if user else {}
+        if body.conversation_id:  # each user has their own conversations, also when somebody else sends the same id
+            who["session"] = app.state.sessions.get(f"{user.name if user else ''}:{body.conversation_id}")
+        limits.active += 1
+        metrics.active.set(limits.active)
+        try:
+            return await asyncio.wait_for(app.state.agent.handle(body.query, **who), timeout=timeout_s)
+        finally:
+            limits.active -= 1
+            metrics.active.set(limits.active)
+
+    async def answer(body: ChatRequest, request: Request, authorization: str | None, span: otel.Span) -> JSONResponse:
         rid = request_id_var.get()
         t0 = time.perf_counter()
-        result = None
-        user = None
+        result, user, wait = None, None, 0
         try:
-            user = auth.user_of(authorization)
-            who: dict[str, Any] = {"user": user} if user else {}
-            if body.conversation_id:  # each user has their own conversations, also when somebody else sends the same id
-                who["session"] = app.state.sessions.get(f"{user.name if user else ''}:{body.conversation_id}")
-            result = await asyncio.wait_for(app.state.agent.handle(body.query, **who), timeout=timeout_s)
-            response = to_response(result, rid)
+            try:
+                user = auth.user_of(authorization)
+            except NotSignedIn:  # counts too, or guessing tokens would have no limit
+                if not limits.caller.take(address(request)):
+                    raise
+            if stop := turned_away(user, request):
+                code, wait = stop
+                response: Any = error_response(rid, body.query, code, ERROR_MESSAGES[code], True)
+            else:
+                result = await run_agent(body, user)
+                response = to_response(result, rid)
         except NotSignedIn:
             response = error_response(rid, body.query, "unauthorized", SIGN_IN_AGAIN, False)
         except TimeoutError:
@@ -203,6 +305,12 @@ def create_app(
         payload = RESPONSE_ADAPTER.dump_python(response, mode="json")
         http_status = 200 if payload["status"] != "error" else ERROR_HTTP_STATUS.get(payload.get("code"), 500)
         wall_ms = (time.perf_counter() - t0) * 1000
+        span.set_attributes({"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "support-assistant", "request.id": rid,
+                             "assistant.status": str(payload["status"]), "assistant.route": str(payload.get("route")),
+                             "assistant.language": str(payload.get("language")), "user.role": user.role if user else "guest"})
+        if wait:  # one line in the traces for each of these would fill the disk; /metrics counts them
+            return JSONResponse(payload, status_code=http_status, headers={"Retry-After": str(wait)})
+        metrics.chat(payload, result, wall_ms / 1000)
 
         try:
             await trace.write(

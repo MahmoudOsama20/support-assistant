@@ -58,3 +58,25 @@ def test_service_dependencies_are_pinned():
         assert any(d.startswith(pkg + "==") for d in deps), f"{pkg} is not pinned"
     for extra in ("cpu", "cu126"):
         assert project["optional-dependencies"][extra] == ["torch==2.14.1"]
+
+
+def test_every_port_is_open_on_this_pc_only():
+    for name in ("compose.yaml", "compose.monitoring.yaml"):
+        for service in yaml.safe_load((ROOT / name).read_text(encoding="utf-8"))["services"].values():
+            assert all(str(p).startswith("127.0.0.1:") for p in service.get("ports", [])), name
+
+
+def test_dashboard_and_alerts_use_metrics_that_exist():
+    import json
+    import re
+
+    from service.metrics import Metrics
+
+    known = {m.name for m in Metrics().registry.collect()} | {"up"}
+    board = json.loads((ROOT / "deploy/grafana/dashboards/support-assistant.json").read_text(encoding="utf-8"))
+    alerts = yaml.safe_load((ROOT / "deploy/alerts.yml").read_text(encoding="utf-8"))
+    exprs = [t["expr"] for p in board["panels"] for t in p["targets"]] + [r["expr"] for g in alerts["groups"] for r in g["rules"]]
+    for expr in exprs:
+        names = re.findall(r"\b(?:assistant|router|llm|search)_\w+", expr)
+        assert names, expr
+        assert {re.sub(r"_(total|bucket)$", "", n) for n in names} <= known, expr

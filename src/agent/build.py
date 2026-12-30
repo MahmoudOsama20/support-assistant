@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -9,9 +13,10 @@ from typing import TYPE_CHECKING
 
 from agent.core import AgentConfig, NewestOrders, OrderTool, SupportAgent, Tool
 from domains import DEFAULT_DOMAIN, get_domain
-from llm.client import DEFAULT_CACHE_DIR, LLMClient, LLMSettings
+from llm.client import DEFAULT_CACHE_DIR, LLMCall, LLMClient, LLMSettings
 from llm.env import load_dotenv_file
-from rag.answer import DEFAULT_ROLE, RagOutcome, answer_question
+from llm.fallback import ResilientLLM, backup_settings, with_backup
+from rag.answer import DEFAULT_ROLE, LLMLike, RagOutcome, answer_question
 from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
 from rag.dates import name_last_year
 from routing.llm_router import LLMRouter
@@ -25,7 +30,7 @@ from sqltool.llm_adapter import Complete, make_complete_from
 from sqltool.schema import WALLET_SCHEMA, SqlSchema, build_schema_prompt
 
 if TYPE_CHECKING:
-    from rag.retriever import HybridRetriever
+    from rag.retriever import HybridRetriever, RetrievalResult
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,18 +43,25 @@ def pick_device() -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def build_rag_tool(retriever: HybridRetriever, llm: LLMClient, *, tau: float = DEFAULT_TAU,
+def build_rag_tool(retriever: HybridRetriever, llm: LLMLike, *, tau: float = DEFAULT_TAU,
                    assistant_role: str = DEFAULT_ROLE, today: date | None = None) -> Tool:
     """retrieve (blocking, one at a time) -> evidence gate -> grounded answer."""
-    gate = asyncio.Semaphore(1)  # shared encoder/reranker thread-safety is UNVERIFIED: serialize retrieval
+    # One search at a time, in a thread of its own. A request that gives up leaves the queue. With a semaphore and the shared threads it
+    # left a running search behind, the next one started beside it, and under load the searches took all threads and nothing was answered.
+    searcher = ThreadPoolExecutor(1, thread_name_prefix="search")
+
+    def search(query: str, asked: float) -> tuple[RetrievalResult, float]:
+        return retriever.retrieve(query, CONTEXT_FETCH), (time.perf_counter() - asked) * 1000
 
     async def rag_tool(query: str, language: str, *, facts: str = "") -> RagOutcome:
         """``facts``: the facts of the order that the question is about, for the LLM."""
         query = name_last_year(query, today)
-        async with gate:
-            res = await asyncio.to_thread(retriever.retrieve, query, CONTEXT_FETCH)
+        res, total_ms = await asyncio.get_running_loop().run_in_executor(searcher, search, query, time.perf_counter())
         ctx = build_context(res.final, query, tau=tau)
-        return await answer_question(query, ctx, llm, assistant_role=assistant_role, facts=facts)
+        outcome = await answer_question(query, ctx, llm, assistant_role=assistant_role, facts=facts)
+        if isinstance(outcome, RagOutcome):
+            outcome.search_ms = {"search_wait": max(0.0, total_ms - sum(res.timings_ms.values())), **{f"search_{k}": v for k, v in res.timings_ms.items()}}
+        return outcome
 
     return rag_tool
 
@@ -92,16 +104,21 @@ def build_newest_orders(db_path: Path) -> NewestOrders:
 class AgentBundle:
     agent: SupportAgent
     llm: LLMClient
+    resilient: ResilientLLM | None = None  # in the service: the breaker and the backup around ``llm``
 
     async def aclose(self) -> None:
-        await self.llm.aclose()
+        await (self.resilient or self.llm).aclose()
 
 
 def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMAIN,
                 db_path: Path | None = None, device: str | None = None, with_intent: bool = True,
-                today: date | None = None, router: str | None = None, router_run: str = DEFAULT_RUN) -> AgentBundle:
+                today: date | None = None, router: str | None = None, router_run: str = DEFAULT_RUN,
+                search_models: str = "auto", resilient: bool = False,
+                observe: Callable[[LLMCall], None] | None = None) -> AgentBundle:
     """Wire the real models for one domain pack. ``db_path``, ``today`` and ``router`` default to the pack's own.
-    ``router="v2"`` uses results/runs/<router_run> (package ``routing``), trained for the shop domain only."""
+    ``router="v2"`` uses results/runs/<router_run> (package ``routing``), trained for the shop domain only.
+    ``resilient``: for the service, with the circuit breaker and the backup LLM (llm.fallback). An evaluation leaves it out, so
+    the answers of two models never mix in one score."""
     pack = get_domain(domain)
     router = router or pack.router
     if router not in ("v1", "v2"):
@@ -126,16 +143,16 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
     from agent.models import INTENT_DIR, ROUTE_DIR, IntentClassifier, RouteClassifier
     from rag.bm25 import BM25Index
     from rag.chunking import load_chunks
-    from rag.dense import BgeM3Encoder, DenseIndex
+    from rag.dense import DenseIndex
     from rag.dialect import to_search_query
-    from rag.rerank import CrossEncoderReranker
-    from rag.retriever import HybridRetriever
+    from rag.retriever import HybridRetriever, load_search_models
 
     chunks = load_chunks(pack.kb_dir)
+    encoder, reranker = load_search_models(dev, search_models)
     retriever = HybridRetriever(
         BM25Index(chunks),
-        DenseIndex(chunks, BgeM3Encoder(device=dev), cache_path=pack.dense_cache),
-        CrossEncoderReranker(device=dev),
+        DenseIndex(chunks, encoder, cache_path=pack.dense_cache),
+        reranker,
         fetch_k=20, rerank_top=20, rewrite=to_search_query if pack.rewrite_queries else None,
     )
     route = RouteClassifier(ROUTE_DIR, dev) if router == "v1" else None
@@ -145,17 +162,19 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
 
     v2 = load_router(RUNS / router_run, dev) if router == "v2" else None
 
-    llm = LLMClient(settings, cache_dir=DEFAULT_CACHE_DIR)  # last, so a failed load leaks nothing
+    backup = backup_settings(os.environ.get) if resilient else None  # the clients come last, so a failed load leaks nothing
+    llm = LLMClient(with_backup(settings) if backup else settings, cache_dir=DEFAULT_CACHE_DIR, observe=observe)
+    safe = ResilientLLM(llm, LLMClient(backup, cache_dir=DEFAULT_CACHE_DIR, observe=observe) if backup else None) if resilient else None
     if v2 is not None:
-        v2.llm_router = LLMRouter(llm)
+        v2.llm_router = LLMRouter(safe or llm)
     agent = SupportAgent(
         route, intent,
-        build_rag_tool(retriever, llm, assistant_role=pack.assistant_role, today=today),
-        build_sql_tool(db_path, make_complete_from(llm), schema_prompt, schema=pack.sql_schema,
+        build_rag_tool(retriever, safe or llm, assistant_role=pack.assistant_role, today=today),
+        build_sql_tool(db_path, make_complete_from(safe.without_backup if safe else llm), schema_prompt, schema=pack.sql_schema,
                        customer_schema=SHOP_CUSTOMER_SCHEMA if pack.name == "shop" else None, today=today),
         config,
         router=v2,
         order_tool=build_order_tool(db_path, today) if pack.name == "shop" else None,
         newest_orders=build_newest_orders(db_path) if pack.name == "shop" else None,
     )
-    return AgentBundle(agent=agent, llm=llm)
+    return AgentBundle(agent=agent, llm=llm, resilient=safe)

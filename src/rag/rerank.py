@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 
 from rag.bm25 import Hit
 from rag.dense import resolve_device
@@ -14,6 +15,22 @@ def sigmoid(x: float) -> float:
         return 1.0 / (1.0 + math.exp(-x))
     e = math.exp(x)
     return e / (1.0 + e)
+
+
+def by_length(texts: list[str], batch_size: int, run: Callable[[list[str]], list[float]]) -> list[float]:
+    """Run the texts in batches of similar length, so short texts are not filled up to a long one. Scores in the order of ``texts``."""
+    order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+    scores = [0.0] * len(texts)
+    for start in range(0, len(order), batch_size):
+        batch = order[start:start + batch_size]
+        for i, score in zip(batch, run([texts[i] for i in batch])):
+            scores[i] = score
+    return scores
+
+
+def sort_hits(hits: list[Hit], scores: list[float], top_n: int) -> list[Hit]:
+    order = sorted(range(len(hits)), key=lambda i: (-scores[i], i))[:top_n]
+    return [Hit(hits[i].chunk, scores[i]) for i in order]
 
 
 class CrossEncoderReranker:
@@ -32,18 +49,14 @@ class CrossEncoderReranker:
     def score(self, query: str, texts: list[str]) -> list[float]:
         import torch
 
-        scores: list[float] = []
+        def run(batch: list[str]) -> list[float]:
+            enc = self.tokenizer([query] * len(batch), batch, padding=True, truncation=True,
+                                 max_length=self.max_length, return_tensors="pt").to(self.device)
+            logits: list[float] = self.model(**enc).logits.view(-1).float().cpu().tolist()
+            return logits
+
         with torch.inference_mode():
-            for i in range(0, len(texts), self.batch_size):
-                batch = texts[i:i + self.batch_size]
-                enc = self.tokenizer([query] * len(batch), batch, padding=True, truncation=True,
-                                     max_length=self.max_length, return_tensors="pt").to(self.device)
-                scores.extend(self.model(**enc).logits.view(-1).float().cpu().tolist())
-        return scores
+            return by_length(texts, self.batch_size, run)
 
     def rerank(self, query: str, hits: list[Hit], top_n: int) -> list[Hit]:
-        if not hits:
-            return []
-        scores = self.score(query, [h.chunk.index_text for h in hits])
-        order = sorted(range(len(hits)), key=lambda i: (-scores[i], i))[:top_n]
-        return [Hit(hits[i].chunk, scores[i]) for i in order]
+        return sort_hits(hits, self.score(query, [h.chunk.index_text for h in hits]) if hits else [], top_n)

@@ -3,14 +3,17 @@ services:
     build: .
     image: support-assistant:cpu
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"         # only this PC; the web page is the public side
     env_file: .env
     environment:
       HF_HOME: /hf_cache
       HF_HUB_OFFLINE: "1"
       DOMAIN: ${DOMAIN:-shop}       # shop (Delta Cart, default) or wallet (v1.0)
       TRACE_PATH: /app/logs/traces.jsonl
-      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}   # the model of all results
+      FORWARDED_ALLOW_IPS: "*"    # only this PC can reach the port, and the web page sends the address of its visitor
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Ollama on this PC: LLM_BACKUP_URL=http://host.docker.internal:11434/v1
     volumes:
       - hf_cache:/hf_cache
       - index_cache:/app/data/index
@@ -21,7 +24,7 @@ services:
       - ./results/runs/route-e5small/model:/app/results/runs/route-e5small/model:ro       # wallet
       - ./results/runs/e5-small-e15/model:/app/results/runs/e5-small-e15/model:ro
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"]
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).status == 200 else 1)"]
       interval: 30s
       timeout: 5s
       retries: 3
