@@ -1,9 +1,16 @@
 {
- "run": "router-v2-small",
- "model_id": "3a8f188afde3",
+ "run": "router-v2-long",
+ "model_id": "4d2c2b0b4324",
  "train_data": "49aa1aed30f9",
- "long_messages": null,
- "decision": "docs/report/phase2_ship_decision.md",
- "released": "2026-12-25",
- "previous": null
+ "long_messages": "615c0b42b9f4",
+ "decision": "docs/report/phase6_retrain_decision.md",
+ "released": "2026-12-30",
+ "previous": {
+  "run": "router-v2-small",
+  "model_id": "3a8f188afde3",
+  "train_data": "49aa1aed30f9",
+  "long_messages": null,
+  "decision": "docs/report/phase2_ship_decision.md",
+  "released": "2026-12-25"
+ }
 }
