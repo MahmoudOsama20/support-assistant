@@ -296,7 +296,7 @@
     {
      "question": "Where is my last order?",
      "answer": {
-      "request_id": "88e3fb6e24f647a882bad2bc7afe5e2e",
+      "request_id": "b7046aeb56544c308e8ba3c522ea6b43",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -309,9 +309,9 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.18150000050809467,
-        "models": 20.606199999747332,
-        "total": 20.89579999937996
+        "preprocess": 0.17600000046513742,
+        "models": 18.977300000187824,
+        "total": 19.249500000114494
        },
        "degraded": false
       },
@@ -368,7 +368,7 @@
     {
      "question": "Where is my last order?",
      "answer": {
-      "request_id": "5691e80e3df5454ab9300e3111e26326",
+      "request_id": "733906816fbe41e29d7a517e0249e8bd",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -381,10 +381,10 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.0897999998414889,
-        "models": 35.9426999993957,
-        "order": 3.4824000003936817,
-        "total": 39.67430000011518
+        "preprocess": 0.0808000004326459,
+        "models": 27.783499999713968,
+        "order": 2.8611999996428494,
+        "total": 30.863899999530986
        },
        "degraded": false
       },
@@ -422,7 +422,7 @@
     {
      "question": "Can I still return it?",
      "answer": {
-      "request_id": "80796fbc78d541a6a89da227e131eb89",
+      "request_id": "dfa90111b7994014bc7b004955cff530",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -435,18 +435,18 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.07730000015726546,
-        "models": 52.59860000023764,
-        "order": 4.3009999999412685,
-        "rag": 4613.273400000253,
-        "total": 4670.393499999591
+        "preprocess": 0.0638999999864609,
+        "models": 27.83019999969838,
+        "order": 2.950799999780429,
+        "rag": 3986.101899999994,
+        "total": 4017.0818000005966
        },
        "degraded": false
       },
       "type": "combined_answer",
       "status": "success",
       "tool": "rag+sql",
-      "answer": "Order 196692: shipped. The estimated delivery date is 2026-09-03.\n\nNo, you cannot return it yet; the return period is 14 days from the delivery date.",
+      "answer": "Order 196692: shipped. The estimated delivery date is 2026-09-03.\n\nNo, you cannot return it yet because the 14‑day return period starts from the delivery date.",
       "citations": [
        {
         "doc_id": "kb_009",
@@ -457,7 +457,7 @@
         "snippet": "You can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026.",
         "passage": "You can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026. Items must be unused, in their original packaging, and with all accessories, manuals and gifts that came with them.",
         "quotes": [
-         "You can return most items within 14 days from the delivery date"
+         "You can return most items within 14 days from the delivery date."
         ]
        }
       ],
@@ -653,7 +653,7 @@
     {
      "question": "Where is order 196692?",
      "answer": {
-      "request_id": "ad87d069519347c59c268a30465139e5",
+      "request_id": "cfccff48d2344cafb70fc1273f94b982",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -666,10 +666,10 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.09789999967324547,
-        "models": 21.33129999947414,
-        "order": 5.9181999995416845,
-        "total": 27.5459000004048
+        "preprocess": 0.07060000007186318,
+        "models": 12.73869999931776,
+        "order": 2.5567999991835677,
+        "total": 15.500299999985145
        },
        "degraded": false
       },
