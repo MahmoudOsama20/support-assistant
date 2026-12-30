@@ -37,7 +37,8 @@ The browser talks to Next.js only. The routes in `app/api/` pass the requests on
 |---|---|
 | `app/page.tsx`, `app/ops/page.tsx` | The two pages |
 | `app/api/*/route.ts` | Pass requests on to the service, keep the login cookie |
-| `components/` | Sign-in, answer, table, source |
+| `app/*.demo.tsx`, `demo/answers.json` | The recorded demo for GitHub Pages, built with `RECORDED_DEMO=1` |
+| `components/` | Sign-in, answer, table, source, recorded chat |
 | `lib/text.tsx` | All words of the chat in both languages |
 | `lib/use-chat.ts`, `lib/use-account.ts` | The conversation, the login |
 | `lib/types.ts` | The answers of the service |

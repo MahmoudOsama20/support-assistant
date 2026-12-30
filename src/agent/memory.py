@@ -37,6 +37,9 @@ it s its is the my order orders number no nr id and what about how for this here
 el al rakam rakamo ra2am ra2mo raqam howa tab tayeb we w beta3y da aywa
 """
 _FILLER = frozenset(_FILLER_TEXT.split())
+# "Where is my last order?" and nothing else. One more word, for example "the refund of", and it is another question.
+_WHERE = frozenset(["where", "wheres", "فين", "وين", "اين", "fein", "feen", "fen", "fin", "wen", "wayn"])
+_WHERE_REST = _FILLER | frozenset(["s", "last", "latest", "newest", "most", "recent", "package", "parcel", "shipment", "delivery", "now", "right", "please", "hello", "اخر", "الاخير", "الاخيره", "الاخراني", "احدث", "ليا", "لي", "شحنه", "الشحنه", "شحنتي", "طلبيه", "الطلبيه", "طلبيتي", "اوردري", "بتاعتي", "دلوقتي", "الان", "لو", "سمحت", "من", "فضلك", "وصل", "وصلت", "a5er", "akher", "leya", "order", "ordery", "talab", "talaby", "dlwa2ty", "delwa2ty", "law", "sama7t"])
 # What the documents have a rule for. A follow-up with one of these words needs the rule and the order.
 _RULE = re.compile(
     r"\b(cancel\w*|return\w*|refund\w*|compensation|voucher|interest|fees?|money back|do i get|exchange\w*)\b|"
@@ -100,6 +103,12 @@ def is_only_an_order(text: str) -> bool:
 
 def refers_back(text: str) -> bool:
     return bool(_REFERENCE.search(_NOT_A_REFERENCE.sub(" ", plain(text))))
+
+
+def asks_where(text: str) -> bool:
+    """Only where an order is: the status and the dates answer that, and the city it goes to does not."""
+    words = set(plain(_ORDER.sub(" ", text)).split())
+    return bool(words & _WHERE) and not words - _WHERE - _WHERE_REST
 
 
 def asks_for_a_rule(text: str) -> bool:

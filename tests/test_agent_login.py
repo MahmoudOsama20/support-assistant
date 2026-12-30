@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from agent.core import AgentConfig, SupportAgent
-from agent.memory import Session, own_order
+from agent.memory import Session, asks_where, own_order
 from agent.schemas import to_response
 from agent.user import STAFF, User
 from llm.client import LLMClient, LLMReply, LLMSettings
@@ -88,11 +88,19 @@ def test_the_customer_number_comes_from_the_login() -> None:
         ("sql", {"customer": 7}), ("sql", {}), ("order", {"customer": 7}), ("sql", {"customer": 7})]
 
 
-@pytest.mark.parametrize("query", ["Where is my last order?", "فين آخر أوردر ليا؟", "a5er order wesel?"])
+@pytest.mark.parametrize("query", ["How much was my last order?", "بكام آخر أوردر ليا؟", "a5er order wesel?"])
 def test_my_last_order_gets_its_number(query: str) -> None:
     agent, calls = make(Router("clarify"))
     r = ask(agent, query, MONA)
     assert calls == [("sql", f"{query} 190001", {"customer": 7})] and (r.status, r.link) == ("answered", "account")
+
+
+@pytest.mark.parametrize("query", ["Where is my last order?", "فين آخر أوردر ليا؟", "where is order 190001?"])
+def test_where_an_order_is_needs_no_llm(query: str) -> None:
+    """The LLM can take the city of the address for the place where the order is."""
+    agent, calls = make(Router("sql"))
+    r = ask(agent, query, MONA)
+    assert calls == [("order", 190001, {"customer": 7})] and (r.answer, r.degraded) == ("Order: shipped.", False)
 
 
 def test_a_rule_for_my_last_order() -> None:
@@ -109,10 +117,10 @@ def test_my_order_when_there_are_several_and_when_there_is_one() -> None:
     assert r.status == "clarify" and "190001: shipped, from 2026-08-10" in r.answer and "180001" in r.answer and not calls
     router.default = "sql"
     ask(agent, "180001", MONA, session)
-    assert calls == [("sql", "Where is my order? 180001", {"customer": 7})]
+    assert calls == [("order", 180001, {"customer": 7})]
     agent, calls = make(Router("clarify"), ORDERS[:1])
     ask(agent, "طلبي فين", MONA)  # two words: too short for a question without a login
-    assert calls == [("sql", "طلبي فين 190001", {"customer": 7})]
+    assert calls == [("order", 190001, {"customer": 7})]
 
 
 def test_my_order_is_the_order_of_the_conversation() -> None:
@@ -121,7 +129,7 @@ def test_my_order_is_the_order_of_the_conversation() -> None:
     ask(agent, "Where is order 180001?", MONA, session)
     ask(agent, "When did my order arrive?", MONA, session)
     ask(agent, "And my last order?", MONA, session)
-    assert [c[1] for c in calls] == ["Where is order 180001?", "When did my order arrive? 180001", "And my last order? 190001"]
+    assert [c[1] for c in calls] == [180001, "When did my order arrive? 180001", "And my last order? 190001"]
 
 
 def test_my_orders_are_listed_although_the_router_refuses() -> None:
@@ -167,9 +175,9 @@ def test_replies_about_a_customer_are_not_kept_on_disk(tmp_path) -> None:
         return SqlOutcome("answered", "ok", sql="SELECT 1", row_count=1)
 
     agent.sql_tool = sql
-    ask(agent, "where is order 190001?", MONA)
+    ask(agent, "who sold order 190001?", MONA)
     assert not list(tmp_path.iterdir())
-    ask(agent, "where is order 190001?", STAFF)
+    ask(agent, "who sold order 190001?", STAFF)
     assert len(list(tmp_path.iterdir())) == 1
 
 
@@ -201,9 +209,18 @@ def test_without_the_llm_one_order_still_gets_its_facts() -> None:
         raise LLMUnavailable("limit")
 
     agent.sql_tool = down
-    r = ask(agent, "where is order 190001?", MONA)
+    r = ask(agent, "when does order 190001 arrive?", MONA)
     assert r.status == "answered" and r.degraded and r.answer.startswith("Order: shipped.") and "basic facts" in r.answer
     assert calls == [("order", 190001, {"customer": 7})]  # still only their own rows
     r = ask(agent, "which of these is late, 190001 or 180001?", MONA)
     assert (r.status, r.error_code) == ("error", "llm_unavailable")
     assert ask(agent, "where is order 190001?", None).refusal_reason == "login_required"
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Where is my last order? 196692", True), ("where's order 196692", True), ("الأوردر 196692 فين؟", True),
+    ("أين طلبي الأخير؟ 196692", True), ("fein a5er order leya? 196692", True),
+    ("Where is the refund of order 196692?", False), ("Where was order 196692 shipped to?", False), ("When does order 196692 arrive?", False),
+    ("Which seller sent order 196692, and where is he?", False), ("order 196692", False)])
+def test_asks_where(text: str, expected: bool) -> None:
+    assert asks_where(text) is expected

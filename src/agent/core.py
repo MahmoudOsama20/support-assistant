@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from agent.memory import Message, Session, asks_for_a_rule, order_numbers, own_order, read_message
+from agent.memory import Message, Session, asks_for_a_rule, asks_where, order_numbers, own_order, read_message
 from agent.messages import clarify_with_options, text_for, which_order
 from agent.policy import DEFAULT_TAU_ROUTE, decide
 from agent.preprocess import preprocess
@@ -273,6 +273,8 @@ class SupportAgent:
             return make(status="clarify", action="clarify", answer=which_order(message.orders, lang))
         if user is None and (d.action in ("sql", "rag+sql") or (d.action == "clarify" and own_order(text))):
             return await self._without_login(d.action, text, lang, trace, make)
+        if d.action == "sql" and asks_where(text) and (where := await self._order_status(text, lang, trace, make, user)):
+            return where
         if d.action in ("rag", "sql"):
             fn = self.rag_tool if d.action == "rag" else self.sql_tool
             outcome, err = await self._call_tool(d.action, fn, trace, text, lang,
@@ -289,17 +291,20 @@ class SupportAgent:
         return make(status="clarify", action="clarify", options=list(d.options),
                     answer=clarify_with_options(d.options, lang, domain))
 
-    async def _facts_without_llm(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult],
-                                 user: User | None) -> AgentResult | None:
-        """The LLM that writes the SQL is down. For one order the fixed query still finds the status and the dates."""
+    async def _order_status(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult],
+                            user: User | None) -> AgentResult | None:
+        """The status and the dates of the one order in the text, from the fixed query. None: use the SQL tool."""
         orders = order_numbers(text)
         if self.order_tool is None or len(orders) != 1:
             return None
         outcome, err = await self._call_tool("order", self.order_tool, trace, orders[0], lang, **self._scope(user))
-        if err is not None:
-            return None
-        result = self._map_sql(outcome, make, lang)
-        if result.status == "answered":
+        return self._map_sql(outcome, make, lang) if err is None else None
+
+    async def _facts_without_llm(self, text: str, lang: str, trace: Trace, make: Callable[..., AgentResult],
+                                 user: User | None) -> AgentResult | None:
+        """The LLM that writes the SQL is down. For one order the fixed query still finds the status and the dates."""
+        result = await self._order_status(text, lang, trace, make, user)
+        if result is not None and result.status == "answered":
             result.degraded = True
             result.answer += "\n\n" + text_for("basic_facts", lang, self.config.domain)
             result.detail["degraded_reason"] = "llm_unavailable"
