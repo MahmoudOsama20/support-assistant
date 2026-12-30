@@ -110,7 +110,7 @@ class DenseIndex:
             raise ValueError("cannot build a dense index from zero chunks")
         self.chunks = list(chunks)
         self.encoder = encoder
-        fingerprint = _fingerprint(encoder.name, encoder.max_length, self.chunks)
+        self.fingerprint = fingerprint = _fingerprint(encoder.name, encoder.max_length, self.chunks)
         matrix = _load_cache(cache_path, fingerprint, len(self.chunks)) if cache_path else None
         if matrix is None:
             matrix = encoder.encode([c.index_text for c in self.chunks])

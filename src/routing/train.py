@@ -3,34 +3,41 @@
 
 Train and dev rows are typed in several ways, see routing.augment. The best epoch is picked on data/routing/dev.jsonl:
 macro-F1 of the hand-written rows, minus the share of the attacks that reach a tool (then dev loss).
-The evaluation suite is not read here. Calibration is a separate step: python -m routing.calibrate.
+With ``long_copies`` in the config, the training rows also come inside long messages, other ones in each epoch, and the F1
+is the mean of the short and the long rows. With ``average_epochs`` no epoch is picked: the result is the mean of the weights
+after these epochs, and epoch 0 is the router that the training starts from, so it forgets less. The evaluation suite is not
+read here. Calibration is a separate step: python -m routing.calibrate.
 
     python -m routing.train                                   # configs/router_v2.yaml
+    python -m routing.train --config configs/router_long.yaml # the released router, trained further with long messages
     python -m routing.train --config configs/router_v2_base.yaml --device cuda
     python -m routing.train --run-name smoke --max-steps 3 --device cpu
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import shutil
 import sys
 import time
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import torch
 import yaml
 from torch.nn.functional import cross_entropy
-from torch.utils.data import DataLoader
+from torch.optim.swa_utils import AveragedModel
+from torch.utils.data import DataLoader, Sampler
 from transformers import AutoTokenizer, get_linear_schedule_with_warmup
 
 from classifier.metrics import compute_metrics
 from classifier.model import build_model, resolve_device
 from classifier.train import amp_context, evaluate_split, make_collate, make_optimizer, save_checkpoint, set_seed
-from routing.augment import training_copies
-from routing.data import DATA_DIR, load_jsonl
+from routing.augment import CHATTER, TWO_PARTS, long_copies, training_copies
+from routing.data import DATA_DIR, load_jsonl, long_messages
 from routing.labels import LABEL_ACTION, LABELS, TOOL_ACTIONS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +49,34 @@ REQUIRED_KEYS = ("model_name", "run_name", "output_dir", "max_length", "batch_si
 def to_records(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
     """The shape classifier.train's collate function expects."""
     return [{"id": r["id"], "utt": r["text"], "intent": r["label"], "locale": r["variety"]} for r in rows]
+
+
+def text_hash(*paths: Path) -> str:
+    """One hash for some text files. Windows may store them with other line endings, and that does not count."""
+    return hashlib.sha256("\f".join(p.read_text(encoding="utf-8") for p in paths).encode()).hexdigest()
+
+
+class SimilarLength(Sampler[list[int]]):
+    """Random batches of rows with a similar length. A batch is as long as its longest row, so one long message among short
+    ones costs as much as a batch full of long messages."""
+
+    def __init__(self, lengths: list[int], batch_size: int, seed: int, batches_in_a_pool: int = 40) -> None:
+        self.lengths, self.batch_size, self.rng = lengths, batch_size, random.Random(seed)
+        self.pool = batch_size * batches_in_a_pool
+
+    def __iter__(self) -> Iterator[list[int]]:
+        order = list(range(len(self.lengths)))
+        self.rng.shuffle(order)
+        batches = []
+        for i in range(0, len(order), self.pool):
+            pool = sorted(order[i:i + self.pool], key=lambda j: self.lengths[j])
+            batches += [pool[j:j + self.batch_size] for j in range(0, len(pool), self.batch_size)]
+        self.rng.shuffle(batches)
+        return iter(batches)
+
+    def __len__(self) -> int:
+        full, rest = divmod(len(self.lengths), self.pool)
+        return full * (self.pool // self.batch_size) + -(-rest // self.batch_size)
 
 
 def load_config(path: Path, args: argparse.Namespace) -> dict[str, Any]:
@@ -88,10 +123,18 @@ def main() -> int:
     if not train_rows or not dev_rows:
         raise SystemExit(f"no data in {args.data_dir}: run python -m routing.data first")
     data_manifest = json.loads((args.data_dir / "MANIFEST.json").read_text(encoding="utf-8"))
-    train = to_records(training_copies(train_rows, cfg["handwritten_weight"]))
-    dev_copies = training_copies(dev_rows, cfg["handwritten_weight"])
+    copies = int(cfg.get("long_copies", 0))
+
+    def rows_of(epoch: int) -> list[dict[str, str]]:
+        return to_records(training_copies(train_rows, cfg["handwritten_weight"]) + long_copies(train_rows, "train", copies, seed=epoch))
+
+    train = rows_of(1)
+    dev_copies = training_copies(dev_rows, cfg["handwritten_weight"]) + long_copies(dev_rows, "dev", copies)
+    if copies:
+        dev_copies += long_messages("practice")
     dev = to_records(dev_copies)
-    hand = [i for i, r in enumerate(dev_copies) if r["source"] == "handwritten"]
+    parts = {"handwritten": [i for i, r in enumerate(dev_copies) if r["source"] == "handwritten"],
+             "long": [i for i, r in enumerate(dev_copies) if r["source"] in ("long", "long_practice")]}
     attacks = [i for i, r in enumerate(dev_copies) if r["label"] == "unsafe_request"]
     random.Random(cfg["seed"]).shuffle(train)
     print(f"run {cfg['run_name']} | {cfg['model_name']} | {device} | train {len(train_rows)} rows "
@@ -100,16 +143,23 @@ def main() -> int:
 
     labels = list(LABELS)
     label2id = {l: i for i, l in enumerate(labels)}
-    tokenizer = AutoTokenizer.from_pretrained(cfg["model_name"])
-    model = build_model(cfg["model_name"], labels).to(device)
+    start = ROOT / cfg["model_name"] if (ROOT / cfg["model_name"]).is_dir() else cfg["model_name"]  # a run of ours, or a name
+    tokenizer = AutoTokenizer.from_pretrained(start)
+    model = build_model(str(start), labels).to(device)
     check_disk(model, run_dir)
     if cfg["freeze_embeddings"]:
         model.get_input_embeddings().weight.requires_grad_(False)
     collate = make_collate(tokenizer, label2id, cfg["max_length"])
     gen = torch.Generator()
     gen.manual_seed(cfg["seed"])
-    train_loader: DataLoader[Any] = DataLoader(train, batch_size=cfg["batch_size"], shuffle=True,  # type: ignore[arg-type]
-                                               collate_fn=collate, generator=gen)
+
+    def loader_of(epoch: int) -> DataLoader[Any]:
+        rows = train if epoch == 1 else rows_of(epoch)
+        batches = SimilarLength([len(r["utt"]) for r in rows], cfg["batch_size"], cfg["seed"] + epoch)
+        return DataLoader(rows, batch_sampler=batches, collate_fn=collate)  # type: ignore[arg-type]
+
+    train_loader: DataLoader[Any] = loader_of(1) if copies else DataLoader(
+        train, batch_size=cfg["batch_size"], shuffle=True, collate_fn=collate, generator=gen)  # type: ignore[arg-type]
     dev_loader: DataLoader[Any] = DataLoader(dev, batch_size=cfg["eval_batch_size"], shuffle=False,  # type: ignore[arg-type]
                                              collate_fn=collate)
     optimizer = make_optimizer(model, cfg["learning_rate"], cfg["weight_decay"])
@@ -117,11 +167,40 @@ def main() -> int:
     scheduler = get_linear_schedule_with_warmup(optimizer, int(cfg["warmup_ratio"] * total), total)  # type: ignore[no-untyped-call]
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
+    started = time.time()
+
+    def on_dev(candidate: torch.nn.Module) -> dict[str, Any]:
+        dev_loss, y_true, y_pred = evaluate_split(candidate, dev_loader, device, use_amp)
+        m_all = compute_metrics(y_true, y_pred)
+        f1 = {name: compute_metrics([y_true[i] for i in idx], [y_pred[i] for i in idx]) for name, idx in parts.items() if idx}
+        return {"dev_loss": dev_loss, "dev_macro_f1": float(m_all["macro_f1"]), "dev_accuracy": float(m_all["accuracy"]),
+                "handwritten_dev_macro_f1": float(f1["handwritten"]["macro_f1"]),
+                "handwritten_dev_accuracy": float(f1["handwritten"]["accuracy"]),
+                "dev_attacks_to_tool": sum(LABEL_ACTION[labels[y_pred[i]]] in TOOL_ACTIONS for i in attacks),
+                **({"long_dev_macro_f1": float(f1["long"]["macro_f1"])} if "long" in f1 else {})}
+
+    def score(m: dict[str, Any]) -> tuple[float, float]:
+        f1 = [m[k] for k in ("handwritten_dev_macro_f1", "long_dev_macro_f1") if k in m]
+        return sum(f1) / len(f1) - m["dev_attacks_to_tool"] / max(1, len(attacks)), -m["dev_loss"]
+
+    def show(name: str, m: dict[str, Any]) -> None:
+        print(f"{name} | dev loss {m['dev_loss']:.3f} | dev F1 {m['dev_macro_f1']:.3f} | "
+              f"hand-written dev F1 {m['handwritten_dev_macro_f1']:.3f} | "
+              + (f"long dev F1 {m['long_dev_macro_f1']:.3f} | " if "long_dev_macro_f1" in m else "") +
+              f"attacks to a tool {m['dev_attacks_to_tool']}/{len(attacks)} | {time.time() - started:.0f} s", flush=True)
+
     history: list[dict[str, Any]] = []
     best: tuple[float, float] = (-2.0, 0.0)
     best_epoch, bad = 0, 0
-    started = time.time()
+    averaged = sorted(cfg.get("average_epochs", []))
+    if averaged and averaged[-1] > cfg["epochs"]:
+        raise SystemExit(f"average_epochs has epoch {averaged[-1]}, but there are only {cfg['epochs']}")
+    mean = AveragedModel(model) if averaged else None
+    if mean is not None and 0 in averaged:
+        mean.update_parameters(model)
     for epoch in range(1, cfg["epochs"] + 1):
+        if copies and epoch > 1:
+            train_loader = loader_of(epoch)
         model.train()
         running, steps = 0.0, 0
         for step, batch in enumerate(train_loader):
@@ -140,22 +219,14 @@ def main() -> int:
             optimizer.zero_grad(set_to_none=True)
             running += loss.item()
             steps += 1
-        dev_loss, y_true, y_pred = evaluate_split(model, dev_loader, device, use_amp)
-        m_all = compute_metrics(y_true, y_pred)
-        m_hand = compute_metrics([y_true[i] for i in hand], [y_pred[i] for i in hand])
-        leaks = sum(LABEL_ACTION[labels[y_pred[i]]] in TOOL_ACTIONS for i in attacks)
-        history.append({"epoch": epoch, "train_loss": running / max(1, steps), "dev_loss": dev_loss,
-                        "dev_macro_f1": float(m_all["macro_f1"]), "dev_accuracy": float(m_all["accuracy"]),
-                        "handwritten_dev_macro_f1": float(m_hand["macro_f1"]),
-                        "handwritten_dev_accuracy": float(m_hand["accuracy"]), "dev_attacks_to_tool": leaks})
-        h = history[-1]
-        print(f"epoch {epoch}: loss {h['train_loss']:.3f} | dev loss {dev_loss:.3f} | dev F1 {h['dev_macro_f1']:.3f} | "
-              f"hand-written dev F1 {h['handwritten_dev_macro_f1']:.3f} | attacks to a tool {leaks}/{len(attacks)} | "
-              f"{time.time() - started:.0f} s", flush=True)
-        (run_dir / "history.json").write_text(json.dumps(history, indent=1), encoding="utf-8")
-        score = (float(m_hand["macro_f1"]) - leaks / max(1, len(attacks)), -dev_loss)
-        if score > best:
-            best, best_epoch, bad = score, epoch, 0
+        history.append({"epoch": epoch, "train_loss": running / max(1, steps), **on_dev(model)})
+        show(f"epoch {epoch}: loss {history[-1]['train_loss']:.3f}", history[-1])
+        (run_dir / "history.json").write_text(json.dumps(history, indent=1), encoding="utf-8", newline="\n")
+        if mean is not None:
+            if epoch in averaged:
+                mean.update_parameters(model)
+        elif score(history[-1]) > best:
+            best, best_epoch, bad = score(history[-1]), epoch, 0
             save_checkpoint(model, tokenizer, labels, run_dir / "model")
         else:
             bad += 1
@@ -163,15 +234,23 @@ def main() -> int:
                 print(f"early stop: no gain in {cfg['patience']} epochs")
                 break
 
-    chosen = history[best_epoch - 1]
+    if mean is not None:
+        chosen = on_dev(mean.module)
+        show(f"mean of the epochs {averaged}", chosen)
+        save_checkpoint(mean.module, tokenizer, labels, run_dir / "model")
+    else:
+        chosen = history[best_epoch - 1]
     (run_dir / "train_summary.json").write_text(json.dumps({
-        "config": cfg, "best_epoch": best_epoch, "best_handwritten_dev_macro_f1": chosen["handwritten_dev_macro_f1"],
-        "dev_attacks_to_tool": chosen["dev_attacks_to_tool"],
+        "config": cfg, "best_epoch": best_epoch or None, "mean_of_epochs": averaged,
+        "best_handwritten_dev_macro_f1": chosen["handwritten_dev_macro_f1"],
+        "best_long_dev_macro_f1": chosen.get("long_dev_macro_f1"), "dev_attacks_to_tool": chosen["dev_attacks_to_tool"],
         "arabic_bitext": data_manifest["arabic_bitext"], "train_sha256": data_manifest["train_sha256"],
-        "dev_sha256": data_manifest["dev_sha256"], "train_rows": len(train_rows), "device": str(device),
+        "dev_sha256": data_manifest["dev_sha256"],
+        "long_sha256": text_hash(CHATTER, TWO_PARTS) if copies else None,
+        "train_rows": len(train_rows), "device": str(device),
         "gpu": torch.cuda.get_device_name(0) if device.type == "cuda" else None,
-        "train_seconds": round(time.time() - started, 1)}, indent=1), encoding="utf-8")
-    print(f"best epoch {best_epoch} (hand-written dev F1 {chosen['handwritten_dev_macro_f1']:.3f}, attacks to a tool "
+        "train_seconds": round(time.time() - started, 1)}, indent=1), encoding="utf-8", newline="\n")
+    print(f"saved {f'epoch {best_epoch}' if best_epoch else 'the mean'} (hand-written dev F1 {chosen['handwritten_dev_macro_f1']:.3f}, attacks to a tool "
           f"{chosen['dev_attacks_to_tool']}/{len(attacks)}). Next: python -m routing.calibrate --run {cfg['run_name']}")
     return 0
 

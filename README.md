@@ -96,7 +96,7 @@ The test suite needs no model download: without MASSIVE the 23 `data`-marked tes
 
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
-**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/router-v2-small/model` (router v2), and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
+**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and the released router v2, whose folder under `results/runs` is named in `src/routing/release.json`, and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
 
 ## Delta Cart data and the evaluation suite (Phase 1)
 
@@ -145,7 +145,7 @@ The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` 
 
 ## Router v2 (Phase 2, the default for the shop)
 
-These commands rebuild the released router. `--no-arabic` leaves the Arabic translation of Bitext out: the run without it was better on dev.
+These commands build the first router v2, `router-v2-small`. The next one starts from its weights, see "MLOps" below. `--no-arabic` leaves the Arabic translation of Bitext out: the run without it was better on dev.
 
 ```
 uv run python -m intents.bitext
@@ -157,6 +157,25 @@ uv run python -m routing.report --run router-v2-small
 ```
 
 A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. Text with the wording of an attack is refused whatever the model says (`routing.guard`). `routing.compare --llm` adds the LLM arms and works with a local Ollama model. `ROUTER=v1` brings the old router back.
+
+## MLOps: drift, retraining, release (Phase 6)
+
+![Right decisions by week](docs/report/img/phase6_cycle.svg)
+
+The router was trained on short messages. When customers start to write long, friendly ones, it takes them for attacks. One command replays this story:
+a drift check that needs no labels, a training that starts from the released router, a quality check with a rule that was written before, and a report.
+The check stopped the first new router, because 2 of 12 attacks in long messages got through. The second one has 61 of 72 new long messages right (the
+old one 25), lets none of these attacks through, and is a little better on the short messages, too.
+
+```
+uv sync --extra cpu --group mlops                 # or --extra cu126. MLflow, DVC and Evidently, about 0.7 GB
+uv run --group mlops python -m mlops.cycle        # `dvc repro` with some checks before it, about half an hour on a CPU
+uv run python -m mlops.release promote router-v2-long
+uv run --group mlops python -m mlops.track        # then: uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+`promote` refuses a router that did not pass the check. Every answer names its router in the trace log, and `src/routing/release.json` names the data and the
+decision behind it. The report is `docs/report/phase6_mlops.md`.
 
 ## Run
 
@@ -226,7 +245,7 @@ uv run mypy src scripts          # strict on agent, rag, sqltool, service, llm
 uv run pre-commit install        # run ruff and basic checks on every commit
 ```
 
-On Linux, macOS or Git Bash, `make help` lists the same commands. CI (`.github/workflows/ci.yml`) runs lint, type checks, the test suite, the frontend checks and a Docker build on every push and pull request.
+On Linux, macOS or Git Bash, `make help` lists the same commands. CI (`.github/workflows/ci.yml`) runs lint, type checks, the test suite, the tests of the MLOps tools, the frontend checks and a Docker build on every push and pull request.
 
 ## Tests and evaluation
 
@@ -250,7 +269,7 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/mlops` drift check, quality check, release, MLflow. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
 
 ## Assumptions and limitations
 
@@ -261,4 +280,4 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 - **Known weakness of router v1** (wallet domain): natural short questions can be refused or clarified (see the report). Router v2 fixes this for the shop.
 - **LLM:** Groq free tier, gpt-oss-120b for the reported run, temperature 0, on-disk response cache. Quotas bound throughput.
 - **SQL:** sqlglot 30.21.0. Answers are column dumps, not localized. The validator and authorizer layers are unit-tested but were not reached by any eval case.
-- **Not built:** `/metrics`, `/trace/{id}`, a general rate limit (only wrong passwords are limited), LLM-judge hallucination scoring.
+- **Not built:** `/trace/{id}`, a password reset, answers in small pieces while the LLM writes (streaming).

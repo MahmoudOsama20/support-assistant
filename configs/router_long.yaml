@@ -1,0 +1,20 @@
+# The released router, trained further so that it understands long messages (docs/report/phase6_retrain_rule.md).
+# It starts from the released weights and sees all the old rows again, so it does not forget the short messages.
+model_name: results/runs/router-v2-small/model
+run_name: router-v2-long
+output_dir: results/runs
+max_length: 192              # tokens. The older router reads 64, which cuts most long messages
+batch_size: 32
+eval_batch_size: 64
+learning_rate: 5.0e-5        # half of router_v2.yaml: the weights are already good
+weight_decay: 0.01
+warmup_ratio: 0.1
+label_smoothing: 0.05
+handwritten_weight: 3
+long_copies: 1               # each hand-written row once more inside a long message, a new one in each epoch. Arabizi twice (routing.augment)
+freeze_embeddings: true
+epochs: 6
+average_epochs: [0, 4, 5, 6]  # the new router is the mean of these weights. 0 is the released router: with it, less is forgotten
+patience: 6                  # not used with average_epochs
+seed: 42
+fp16: true

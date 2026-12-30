@@ -60,6 +60,7 @@ def build_record(
     log_query: bool = False,
     role: str | None = None,
     user: str | None = None,
+    router: str | None = None,
 ) -> dict[str, Any]:
     """Flatten the public response + AgentResult internals into one trace record. ``user`` is a code, not a name. For a
     customer the claims of the answer are left out: they say what happened to their order."""
@@ -87,6 +88,7 @@ def build_record(
         "type": payload.get("type"),
         "status": payload.get("status"),
         "tool": payload.get("tool"),
+        "router": router,  # name and id of the model that decided
         "route_basis": getattr(result, "route_basis", None),  # router v2 only
         "route_set": getattr(result, "route_set", None),
         "link": getattr(result, "link", None),

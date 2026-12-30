@@ -6,7 +6,7 @@ import os
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -20,7 +20,7 @@ from rag.answer import DEFAULT_ROLE, LLMLike, RagOutcome, answer_question
 from rag.context import CONTEXT_FETCH, DEFAULT_TAU, build_context
 from rag.dates import name_last_year
 from routing.llm_router import LLMRouter
-from routing.router import DEFAULT_RUN, RUNS, load_router
+from routing.router import DEFAULT_RUN, RUNS, load_router, model_id
 from shopdb.order_facts import OrderFacts, newest_orders, order_facts
 from shopdb.sql_schema import SHOP_CUSTOMER_SCHEMA
 from sqltool.execute import fetch_sample_rows
@@ -105,6 +105,7 @@ class AgentBundle:
     agent: SupportAgent
     llm: LLMClient
     resilient: ResilientLLM | None = None  # in the service: the breaker and the backup around ``llm``
+    versions: dict[str, str] = field(default_factory=dict)  # which router and which search index answer now
 
     async def aclose(self) -> None:
         await (self.resilient or self.llm).aclose()
@@ -149,9 +150,10 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
 
     chunks = load_chunks(pack.kb_dir)
     encoder, reranker = load_search_models(dev, search_models)
+    index = DenseIndex(chunks, encoder, cache_path=pack.dense_cache)
     retriever = HybridRetriever(
         BM25Index(chunks),
-        DenseIndex(chunks, encoder, cache_path=pack.dense_cache),
+        index,
         reranker,
         fetch_k=20, rerank_top=20, rewrite=to_search_query if pack.rewrite_queries else None,
     )
@@ -177,4 +179,6 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
         order_tool=build_order_tool(db_path, today) if pack.name == "shop" else None,
         newest_orders=build_newest_orders(db_path) if pack.name == "shop" else None,
     )
-    return AgentBundle(agent=agent, llm=llm, resilient=safe)
+    model_dir = RUNS / router_run / "model" if router == "v2" else ROUTE_DIR
+    versions = {"router": f"{model_dir.parent.name}@{model_id(model_dir)}", "index": index.fingerprint[:12]}
+    return AgentBundle(agent=agent, llm=llm, resilient=safe, versions=versions)

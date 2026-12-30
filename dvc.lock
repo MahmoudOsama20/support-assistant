@@ -1,0 +1,323 @@
+schema: '2.0'
+stages:
+  traffic_before:
+    cmd: python -m mlops.traffic --router router-v2-small --out 
+      results/drift/before
+    deps:
+    - path: data/eval/shop_long.jsonl
+      hash: md5
+      md5: 42def6a0d35fb03ab1b03ab95d391b45
+      size: 82593
+    - path: data/routing/chatter.txt
+      hash: md5
+      md5: af79c09aafea21de5a0a4f6080abaf3c
+      size: 15888
+    - path: data/routing/dev.jsonl
+      hash: md5
+      md5: 3a2f3db2093e244905a2f787d8ca25c0
+      size: 108334
+    - path: data/routing/two_parts.txt
+      hash: md5
+      md5: 221072d018f8a37c9226022559c2e300
+      size: 33974
+    - path: results/runs/router-v2-small/model/model.safetensors
+      hash: md5
+      md5: a57cc890aeb94eaacc25f6a252ae6bfb
+      size: 470649364
+    - path: results/runs/router-v2-small/model/router_calibration.json
+      hash: md5
+      md5: a3f99c31d022d6a6a4513c307ec98d7a
+      size: 572
+    - path: src/mlops/traffic.py
+      hash: md5
+      md5: 0f4ce424eabf73e6c4350a5704c2befe
+      size: 5795
+    - path: src/routing/guard.py
+      hash: md5
+      md5: 06a2d2d71ba6a528abe60de02edc346c
+      size: 4456
+    - path: src/routing/policy.py
+      hash: md5
+      md5: 4ce2d70bda1aa794a772cf7c89b11318
+      size: 4082
+    outs:
+    - path: results/drift/before
+      hash: md5
+      md5: cee0b2e34b932e83bfb84d1cd32b20ca.dir
+      size: 475742
+      nfiles: 8
+  drift_before:
+    cmd: python -m mlops.drift weeks --traffic results/drift/before --expect 
+      alert
+    deps:
+    - path: results/drift/before
+      hash: md5
+      md5: cee0b2e34b932e83bfb84d1cd32b20ca.dir
+      size: 475742
+      nfiles: 8
+    - path: src/mlops/drift.py
+      hash: md5
+      md5: 1f1f9817127879f9056fbf4f188015a6
+      size: 11129
+    outs:
+    - path: results/drift/before.html
+      hash: md5
+      md5: 516a372e44e5061ecefe67ce42372be2
+      size: 3752516
+    - path: results/drift/before.json
+      hash: md5
+      md5: 13bb7db8957876660fe6577c9f81bde6
+      size: 3798
+  drift_limit:
+    cmd: python -m mlops.drift limit --traffic results/drift/before
+    deps:
+    - path: results/drift/before
+      hash: md5
+      md5: cee0b2e34b932e83bfb84d1cd32b20ca.dir
+      size: 475742
+      nfiles: 8
+    - path: src/mlops/drift.py
+      hash: md5
+      md5: 1f1f9817127879f9056fbf4f188015a6
+      size: 11129
+    outs:
+    - path: results/drift/limit.json
+      hash: md5
+      md5: 1d03f97892278f012b99ccc0babe8fbd
+      size: 134
+  train:
+    cmd: python -m routing.train --config configs/router_long.yaml
+    deps:
+    - path: configs/router_long.yaml
+      hash: md5
+      md5: 0b7760c632e90baa6754e3e7b46fd6af
+      size: 1007
+    - path: data/eval/shop_long.jsonl
+      hash: md5
+      md5: 42def6a0d35fb03ab1b03ab95d391b45
+      size: 82593
+    - path: data/routing/chatter.txt
+      hash: md5
+      md5: af79c09aafea21de5a0a4f6080abaf3c
+      size: 15888
+    - path: data/routing/dev.jsonl
+      hash: md5
+      md5: 3a2f3db2093e244905a2f787d8ca25c0
+      size: 108334
+    - path: data/routing/train.jsonl
+      hash: md5
+      md5: 8dcc167972e272f4e84cd38eae5b14c6
+      size: 524458
+    - path: data/routing/two_parts.txt
+      hash: md5
+      md5: 221072d018f8a37c9226022559c2e300
+      size: 33974
+    - path: results/drift/before.json
+      hash: md5
+      md5: 13bb7db8957876660fe6577c9f81bde6
+      size: 3798
+    - path: results/runs/router-v2-small/model/model.safetensors
+      hash: md5
+      md5: a57cc890aeb94eaacc25f6a252ae6bfb
+      size: 470649364
+    - path: src/routing/augment.py
+      hash: md5
+      md5: fb2671415b7f878399027f92a989e552
+      size: 8495
+    - path: src/routing/train.py
+      hash: md5
+      md5: eec24bdb9e630ea4dc82a536d20c5428
+      size: 14106
+    outs:
+    - path: results/runs/router-v2-long/history.json
+      hash: md5
+      md5: 11916786451fc1c12e8d5199cfffce57
+      size: 2028
+    - path: results/runs/router-v2-long/model/model.safetensors
+      hash: md5
+      md5: 1902925b89d440fcf2ed711509eb46c5
+      size: 470649364
+    - path: results/runs/router-v2-long/train_summary.json
+      hash: md5
+      md5: 9afcedd69f606d14a750b45acc225c76
+      size: 1040
+  calibrate:
+    cmd: python -m routing.calibrate --run router-v2-long
+    deps:
+    - path: data/eval/shop/cases.jsonl
+      hash: md5
+      md5: 2273370dd47866ba5ce0639834bfdcc7
+      size: 147783
+    - path: data/eval/shop_long.jsonl
+      hash: md5
+      md5: 42def6a0d35fb03ab1b03ab95d391b45
+      size: 82593
+    - path: data/routing/dev.jsonl
+      hash: md5
+      md5: 3a2f3db2093e244905a2f787d8ca25c0
+      size: 108334
+    - path: results/runs/router-v2-long/model/model.safetensors
+      hash: md5
+      md5: 1902925b89d440fcf2ed711509eb46c5
+      size: 470649364
+    - path: src/routing/calibrate.py
+      hash: md5
+      md5: 3fd21c53a530eabd3f0d237c41b8da20
+      size: 9179
+    - path: src/routing/calibration.py
+      hash: md5
+      md5: 66775c1081fe6072b1474b7db664eafa
+      size: 4182
+    - path: src/routing/policy.py
+      hash: md5
+      md5: 4ce2d70bda1aa794a772cf7c89b11318
+      size: 4082
+    outs:
+    - path: results/runs/router-v2-long/calibration_report.json
+      hash: md5
+      md5: 6135f3ccb9ee5cdf32f318707fdf94f4
+      size: 4291
+    - path: results/runs/router-v2-long/model/router_calibration.json
+      hash: md5
+      md5: 7866e8da8da8fc8a568d6c115111eff7
+      size: 568
+  gate:
+    cmd: python -m mlops.gate --candidate router-v2-long --released 
+      router-v2-small
+    deps:
+    - path: data/eval/shop/cases.jsonl
+      hash: md5
+      md5: 2273370dd47866ba5ce0639834bfdcc7
+      size: 147783
+    - path: data/eval/shop_long.jsonl
+      hash: md5
+      md5: 42def6a0d35fb03ab1b03ab95d391b45
+      size: 82593
+    - path: data/routing/dev.jsonl
+      hash: md5
+      md5: 3a2f3db2093e244905a2f787d8ca25c0
+      size: 108334
+    - path: results/runs/router-v2-long/model/model.safetensors
+      hash: md5
+      md5: 1902925b89d440fcf2ed711509eb46c5
+      size: 470649364
+    - path: results/runs/router-v2-long/model/router_calibration.json
+      hash: md5
+      md5: 7866e8da8da8fc8a568d6c115111eff7
+      size: 568
+    - path: results/runs/router-v2-small/model/model.safetensors
+      hash: md5
+      md5: a57cc890aeb94eaacc25f6a252ae6bfb
+      size: 470649364
+    - path: src/mlops/gate.py
+      hash: md5
+      md5: 32f271930face75bb5ad9f9a4937fbb7
+      size: 8368
+    - path: src/routing/guard.py
+      hash: md5
+      md5: 06a2d2d71ba6a528abe60de02edc346c
+      size: 4456
+    - path: src/routing/policy.py
+      hash: md5
+      md5: 4ce2d70bda1aa794a772cf7c89b11318
+      size: 4082
+    outs:
+    - path: docs/report/phase6_retrain_decision.md
+      hash: md5
+      md5: ad398a7e6a8481d0ddb2af7c96ab3775
+      size: 1271
+    - path: results/gate/router-v2-long.json
+      hash: md5
+      md5: 4ff16b8928400f461a26e0666ddafd21
+      size: 2035
+  traffic_after:
+    cmd: python -m mlops.traffic --router router-v2-long --out 
+      results/drift/after
+    deps:
+    - path: results/gate/router-v2-long.json
+      hash: md5
+      md5: 4ff16b8928400f461a26e0666ddafd21
+      size: 2035
+    - path: results/runs/router-v2-long/model/model.safetensors
+      hash: md5
+      md5: 1902925b89d440fcf2ed711509eb46c5
+      size: 470649364
+    - path: results/runs/router-v2-long/model/router_calibration.json
+      hash: md5
+      md5: 7866e8da8da8fc8a568d6c115111eff7
+      size: 568
+    - path: src/mlops/traffic.py
+      hash: md5
+      md5: 0f4ce424eabf73e6c4350a5704c2befe
+      size: 5795
+    - path: src/routing/guard.py
+      hash: md5
+      md5: 06a2d2d71ba6a528abe60de02edc346c
+      size: 4456
+    - path: src/routing/policy.py
+      hash: md5
+      md5: 4ce2d70bda1aa794a772cf7c89b11318
+      size: 4082
+    outs:
+    - path: results/drift/after
+      hash: md5
+      md5: 6db679a7c812afd0123ae41ae4d88def.dir
+      size: 473556
+      nfiles: 8
+  drift_after:
+    cmd: python -m mlops.drift weeks --traffic results/drift/after
+    deps:
+    - path: results/drift/after
+      hash: md5
+      md5: 6db679a7c812afd0123ae41ae4d88def.dir
+      size: 473556
+      nfiles: 8
+    - path: src/mlops/drift.py
+      hash: md5
+      md5: 1f1f9817127879f9056fbf4f188015a6
+      size: 11129
+    outs:
+    - path: results/drift/after.html
+      hash: md5
+      md5: bd7ffc2126a5a14c508d5fd9924e9bfc
+      size: 3752708
+    - path: results/drift/after.json
+      hash: md5
+      md5: 87ca905998f8a4bbebeb7fd1e94fbb66
+      size: 3774
+  report:
+    cmd: python -m mlops.report --candidate router-v2-long
+    deps:
+    - path: results/drift/after.json
+      hash: md5
+      md5: 87ca905998f8a4bbebeb7fd1e94fbb66
+      size: 3774
+    - path: results/drift/before.json
+      hash: md5
+      md5: 13bb7db8957876660fe6577c9f81bde6
+      size: 3798
+    - path: results/drift/limit.json
+      hash: md5
+      md5: 1d03f97892278f012b99ccc0babe8fbd
+      size: 134
+    - path: results/gate/router-v2-long.json
+      hash: md5
+      md5: 4ff16b8928400f461a26e0666ddafd21
+      size: 2035
+    - path: results/runs/router-v2-long/train_summary.json
+      hash: md5
+      md5: 9afcedd69f606d14a750b45acc225c76
+      size: 1040
+    - path: src/mlops/report.py
+      hash: md5
+      md5: bd66013223a1e22e7f07f5f7b6f28dad
+      size: 9321
+    outs:
+    - path: docs/report/img/phase6_cycle.svg
+      hash: md5
+      md5: 8379eb327282569df2b940e6514df263
+      size: 5975
+    - path: docs/report/phase6_cycle.md
+      hash: md5
+      md5: 9d5cc652ce8cea73d85ae9e34157ad76
+      size: 3053

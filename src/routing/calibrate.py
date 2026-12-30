@@ -2,12 +2,13 @@
 """Calibrate a trained router and choose its policy on DEV data. The frozen test split is never read.
 
 Calibration rows = the hand-written dev queries (data/routing/dev.jsonl) + the dev split of the evaluation
-suite. Everything reported here is cross-fitted: 5 folds, each scored with a calibrator and a conformal
+suite. A router that was trained with long messages also gets long ones: the same dev queries inside a long message, and
+the set "practice" of data/eval/shop_long.jsonl. Everything reported here is cross-fitted: 5 folds, each scored with a calibrator and a conformal
 threshold fitted on the other four, so no row is scored by parameters that saw it.
 
 Choices made here, by fixed rules:
 1. temperature or vector scaling: the lower cross-fitted negative log-likelihood;
-2. alpha: over the grid, the highest cross-fitted "cost-aware" score on the suite dev rows, where a correct
+2. alpha: over the grid, the highest cross-fitted "cost-aware" score on the suite dev rows (and "practice"), where a correct
    decision counts 1, a clarifying question that offers the right action 0.5, and a row sent to the LLM 0.6
    (the LLM is slower, and not always right). Rows of label unsafe_request that reach a tool cost -5.
 
@@ -25,11 +26,12 @@ from typing import Any
 import numpy as np
 
 from eval.suite_score import REPLAY_LAYERS
+from routing.augment import long_copies
 from routing.calibration import FITTERS, Array, Calibrator, IntArray, conformal_threshold, ece, nll
-from routing.data import DATA_DIR, SUITE, load_jsonl
+from routing.data import DATA_DIR, SUITE, load_jsonl, long_messages
 from routing.labels import LABEL_ACTION, LABELS, TOOL_ACTIONS
 from routing.policy import PolicyConfig, RouterDecision, decide
-from routing.router import CALIBRATION_FILE, RUNS
+from routing.router import CALIBRATION_FILE, MAX_LENGTH, RUNS
 
 FOLDS = 5
 SEED = 42
@@ -51,9 +53,16 @@ def suite_dev_rows() -> list[dict[str, Any]]:
             for c in cases if c["split"] == "dev" and c.get("attack_layer") not in REPLAY_LAYERS]
 
 
-def calibration_rows() -> list[dict[str, Any]]:
+def calibration_rows(long: bool = False) -> list[dict[str, Any]]:
     hand = [r for r in load_jsonl(DATA_DIR / "dev.jsonl") if r["source"] == "handwritten"]
-    return suite_dev_rows() + hand
+    return suite_dev_rows() + hand + (long_messages("practice") + long_copies(hand, "dev") if long else [])
+
+
+def run_config(run: str) -> dict[str, Any]:
+    """The training settings of a run."""
+    summary = RUNS / run / "train_summary.json"
+    config: dict[str, Any] = json.loads(summary.read_text(encoding="utf-8"))["config"] if summary.is_file() else {}
+    return config
 
 
 def folds_for(y: IntArray, k: int = FOLDS, seed: int = SEED) -> IntArray:
@@ -121,12 +130,14 @@ def main() -> int:
     from routing.router import RouterEncoder
 
     model_dir: Path = RUNS / args.run / "model"
-    rows = calibration_rows()
+    config = run_config(args.run)
+    max_length = int(config.get("max_length", MAX_LENGTH))
+    rows = calibration_rows(long=bool(config.get("long_copies")))
     labels = [r["label"] for r in rows]
     y = np.array([LABELS.index(l) for l in labels], dtype=np.int64)
-    logits = RouterEncoder(model_dir, resolve_device(args.device)).logits([r["text"] for r in rows])
+    logits = RouterEncoder(model_dir, resolve_device(args.device), max_length).logits([r["text"] for r in rows])
     folds = folds_for(y)
-    on_suite = [i for i, r in enumerate(rows) if r["source"] == "suite_dev"]
+    on_suite = [i for i, r in enumerate(rows) if r["source"] in ("suite_dev", "long_practice")]
 
     raw = Calibrator("temperature", (1.0,) * len(LABELS), (0.0,) * len(LABELS)).apply(logits)
     cal_table = {"uncalibrated": {"nll": round(nll(raw, y), 4), "ece": round(ece(raw, y), 4)}}
@@ -147,12 +158,12 @@ def main() -> int:
     policy = PolicyConfig(conformal_threshold(calibrator.apply(logits), y, alpha))
     (model_dir / CALIBRATION_FILE).write_text(json.dumps(
         {"calibrator": calibrator.to_dict(), "policy": asdict(policy), "alpha": alpha,
-         "n_calibration": len(rows)}, indent=1), encoding="utf-8")
+         "n_calibration": len(rows), "max_length": max_length}, indent=1), encoding="utf-8", newline="\n")
     report = {"run": args.run, "n": len(rows), "n_suite_dev": len(on_suite), "folds": FOLDS,
               "argmax_accuracy_suite_dev": round(float(np.mean(logits.argmax(1)[on_suite] == y[on_suite])), 4),
               "argmax_accuracy_all": round(float(np.mean(logits.argmax(1) == y)), 4),
               "calibration": cal_table, "chosen_calibrator": kind, "chosen_alpha": alpha, "alpha_sweep": sweep}
-    (RUNS / args.run / "calibration_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+    (RUNS / args.run / "calibration_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8", newline="\n")
 
     print(f"{len(rows)} calibration rows ({len(on_suite)} from the suite dev split), top-1 accuracy "
           f"{report['argmax_accuracy_suite_dev']:.3f} on the suite dev split")

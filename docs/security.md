@@ -66,7 +66,7 @@ The dev rows were also used to pick the best epoch of the router, so its 74 is a
 | LLM03 Excessive agency | Read-only. Cancelling or refunding goes to a person. |
 | LLM04 Supply chain | Versions and hashes in `uv.lock` and `package-lock.json`, hashes for the Olist files. The two 8-bit search models are pinned to a revision. Open: the full ones and the classifiers are not. |
 | LLM05 Data and model poisoning | The documents and the training data are in git and reviewed. Users cannot add documents. |
-| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Since Phase 6: 20 questions a minute for each caller, 60 for all, 30 at the same time, and requests of at most 16 KB. |
+| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Since Phase 6: 20 questions a minute for each caller, 60 for all, 20 at the same time, and requests of at most 16 KB. |
 | LLM07 Misinformation | Evidence gate, quotes, no answer without a source. |
 | LLM08 Hidden context exposure | A canary word in the document prompt stops an answer that repeats it. The prompts hold no secrets, and for a customer the examples in the SQL prompt are their own rows. |
 | LLM09 Vector and embedding weaknesses | The index has public policy documents only, no customer data. |

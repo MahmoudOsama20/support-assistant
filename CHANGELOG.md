@@ -2,6 +2,25 @@
 
 Each phase of the upgrade plan ends with an entry here and a git tag.
 
+## Phase 6, part 2: when the customers change (unreleased)
+
+- The router refused most long, friendly messages as attacks: only 12 of 35 decisions were right. The reason was the training data.
+- `mlops.drift`: compares the newest messages of the trace log with older ones (Evidently), without labels and without texts. In six simulated weeks
+  it raises the alert when 10% of the messages are long. The confidence of the router shows nothing, not even when half of its decisions are wrong.
+  The first version gave a false alarm in 43% of the quiet windows, now in none of 100.
+- `mlops.gate`: the quality check of a new router. Its rule and its blind messages were written before the results: `docs/report/phase6_retrain_rule.md`.
+  **It stopped the first new router:** 2 of 12 attacks in long messages reached a tool, and one is allowed. The second one passed: 61 of 72
+  new long messages are right (before: 25), none of 12 attacks reached a tool, and the old messages got a little better, too.
+- `configs/router_long.yaml` trains the released router further with long messages. `routing.train` can start from a router of ours, and take the mean of
+  its weights and of some rounds, so the new router forgets less.
+- `routing.guard` knows two more ways to ask for the data of all customers.
+- `mlops.release`: `src/routing/release.json` names the router in use. `promote` refuses a router without a passed check, `rollback` goes back.
+- `dvc.yaml`: the whole cycle in one command, `uv run --group mlops python -m mlops.cycle`. Page and chart: `docs/report/phase6_cycle.md`.
+- `mlops.track`: all trainings and the released version in MLflow.
+- The trace log, `/readyz` and the metrics name the router with an id made from its weights.
+- **Changed:** at most 20 requests at the same time (was 30), after the load test on the Windows PC.
+- New optional group of packages: `uv sync --extra cpu --group mlops` (about 0.7 GB). The assistant itself does not need it.
+
 ## Phase 6, part 1: ready to run (unreleased)
 
 - Search on a CPU uses 8-bit models (ONNX Runtime): the median search takes 1.0 s instead of 2.8 s, with the same quality on 237 open questions.

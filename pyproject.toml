@@ -44,6 +44,13 @@ dev = [
     "ruff>=0.8",
     "types-pyyaml>=6.0",
 ]
+# Experiment tracking, data versions and drift reports. Not needed to run the assistant: uv sync --extra cpu --group mlops
+mlops = [
+    "dvc>=3.68",
+    "evidently>=0.7.23",
+    "mlflow>=3.19",
+    "pandas<3.1",  # evidently 0.7.23 fails on import with pandas 3.1
+]
 
 [build-system]
 requires = ["setuptools>=75"]
@@ -102,7 +109,7 @@ ignore = [
 extend-immutable-calls = ["agent.core.AgentConfig"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["agent", "classifier", "domains", "eval", "intents", "kb", "llm", "rag", "route", "routing", "service", "shopdb", "sqltool", "supportdb"]
+known-first-party = ["agent", "classifier", "domains", "eval", "intents", "kb", "llm", "mlops", "rag", "route", "routing", "service", "shopdb", "sqltool", "supportdb"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
@@ -116,7 +123,7 @@ check_untyped_defs = true
 
 # The runtime path (agent, RAG, SQL tool, service) is held to strict typing.
 [[tool.mypy.overrides]]
-module = ["agent.*", "rag.*", "sqltool.*", "service.*", "llm.*", "domains.*", "shopdb.*", "routing.*"]
+module = ["agent.*", "rag.*", "sqltool.*", "service.*", "llm.*", "domains.*", "shopdb.*", "routing.*", "mlops.*"]
 disallow_untyped_defs = true
 disallow_incomplete_defs = true
 disallow_untyped_calls = true

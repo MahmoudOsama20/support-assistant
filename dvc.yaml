@@ -1,0 +1,146 @@
+# From a change in the messages to a checked new router. One command runs every step that is out of date:
+#
+#     uv run dvc repro
+#
+# dvc.lock then holds the hash of every input and output, so git says which data made which router.
+# cache: false: DVC keeps no second copy on the disk. The weights are on Hugging Face (scripts/hf_models.py).
+stages:
+  traffic_before:
+    desc: Six simulated weeks of messages through the router of version 2
+    cmd: python -m mlops.traffic --router router-v2-small --out results/drift/before
+    deps:
+      - src/mlops/traffic.py
+      - data/routing/dev.jsonl
+      - data/routing/chatter.txt
+      - data/routing/two_parts.txt
+      - data/eval/shop_long.jsonl
+      - results/runs/router-v2-small/model/model.safetensors
+      - results/runs/router-v2-small/model/router_calibration.json
+      - src/routing/guard.py
+      - src/routing/policy.py
+    outs:
+      - results/drift/before:
+          cache: false
+
+  drift_before:
+    desc: The drift check of each week. The last one must raise the alert, or nothing below runs
+    cmd: python -m mlops.drift weeks --traffic results/drift/before --expect alert
+    deps:
+      - src/mlops/drift.py
+      - results/drift/before
+    outs:
+      - results/drift/before.json:
+          cache: false
+      - results/drift/before.html:
+          cache: false
+
+  drift_limit:
+    desc: How often the check raises an alert, with and without a change. This says whether the limit is a good one
+    cmd: python -m mlops.drift limit --traffic results/drift/before
+    deps:
+      - src/mlops/drift.py
+      - results/drift/before
+    outs:
+      - results/drift/limit.json:
+          cache: false
+
+  train:
+    desc: Train the released router further, with long messages
+    cmd: python -m routing.train --config configs/router_long.yaml
+    deps:
+      - configs/router_long.yaml
+      - src/routing/train.py
+      - src/routing/augment.py
+      - data/routing/train.jsonl
+      - data/routing/dev.jsonl
+      - data/routing/chatter.txt
+      - data/routing/two_parts.txt
+      - data/eval/shop_long.jsonl
+      - results/drift/before.json
+      - results/runs/router-v2-small/model/model.safetensors
+    outs:
+      - results/runs/router-v2-long/model/model.safetensors:
+          cache: false
+      - results/runs/router-v2-long/train_summary.json:
+          cache: false
+      - results/runs/router-v2-long/history.json:
+          cache: false
+
+  calibrate:
+    desc: Honest probabilities, and when to ask instead of guess
+    cmd: python -m routing.calibrate --run router-v2-long
+    deps:
+      - src/routing/calibrate.py
+      - src/routing/calibration.py
+      - src/routing/policy.py
+      - data/routing/dev.jsonl
+      - data/eval/shop/cases.jsonl
+      - data/eval/shop_long.jsonl
+      - results/runs/router-v2-long/model/model.safetensors
+    outs:
+      - results/runs/router-v2-long/model/router_calibration.json:
+          cache: false
+      - results/runs/router-v2-long/calibration_report.json:
+          cache: false
+
+  gate:
+    desc: The quality check of docs/report/phase6_retrain_rule.md. It stops with an error when the new router is not good enough
+    cmd: python -m mlops.gate --candidate router-v2-long --released router-v2-small
+    deps:
+      - src/mlops/gate.py
+      - src/routing/guard.py
+      - src/routing/policy.py
+      - data/routing/dev.jsonl
+      - data/eval/shop/cases.jsonl
+      - data/eval/shop_long.jsonl
+      - results/runs/router-v2-small/model/model.safetensors
+      - results/runs/router-v2-long/model/model.safetensors
+      - results/runs/router-v2-long/model/router_calibration.json
+    outs:
+      - docs/report/phase6_retrain_decision.md:
+          cache: false
+    metrics:
+      - results/gate/router-v2-long.json:
+          cache: false
+
+  traffic_after:
+    desc: The same six weeks through the new router
+    cmd: python -m mlops.traffic --router router-v2-long --out results/drift/after
+    deps:
+      - src/mlops/traffic.py
+      - results/gate/router-v2-long.json
+      - results/runs/router-v2-long/model/model.safetensors
+      - results/runs/router-v2-long/model/router_calibration.json
+      - src/routing/guard.py
+      - src/routing/policy.py
+    outs:
+      - results/drift/after:
+          cache: false
+
+  drift_after:
+    desc: What the drift check says about the new router
+    cmd: python -m mlops.drift weeks --traffic results/drift/after
+    deps:
+      - src/mlops/drift.py
+      - results/drift/after
+    outs:
+      - results/drift/after.json:
+          cache: false
+      - results/drift/after.html:
+          cache: false
+
+  report:
+    desc: One page and one chart about the whole cycle
+    cmd: python -m mlops.report --candidate router-v2-long
+    deps:
+      - src/mlops/report.py
+      - results/drift/before.json
+      - results/drift/after.json
+      - results/drift/limit.json
+      - results/gate/router-v2-long.json
+      - results/runs/router-v2-long/train_summary.json
+    outs:
+      - docs/report/phase6_cycle.md:
+          cache: false
+      - docs/report/img/phase6_cycle.svg:
+          cache: false

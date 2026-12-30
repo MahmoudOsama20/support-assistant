@@ -1,0 +1,196 @@
+[
+ {
+  "week": 1,
+  "checked_at": "2026-12-29T23:07:17+00:00",
+  "from": "2027-01-04T00:00:00+00:00",
+  "to": "2027-01-10T23:26:24+00:00",
+  "n": 294,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 0.023,
+   "confidence": 0.0511,
+   "route": 0.0372,
+   "decided_by": 0.0816,
+   "language": 0.0037
+  },
+  "changed": [],
+  "alert": false,
+  "now": {
+   "median_length": 38,
+   "refused": 0.078,
+   "called_unsafe": 0.031,
+   "mean_confidence": 0.902
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ },
+ {
+  "week": 2,
+  "checked_at": "2026-12-29T23:07:17+00:00",
+  "from": "2027-01-11T00:00:00+00:00",
+  "to": "2027-01-17T23:26:24+00:00",
+  "n": 290,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 0.0662,
+   "confidence": 0.054,
+   "route": 0.0494,
+   "decided_by": 0.0732,
+   "language": 0.0022
+  },
+  "changed": [],
+  "alert": false,
+  "now": {
+   "median_length": 37,
+   "refused": 0.086,
+   "called_unsafe": 0.024,
+   "mean_confidence": 0.898
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ },
+ {
+  "week": 3,
+  "checked_at": "2026-12-29T23:07:18+00:00",
+  "from": "2027-01-18T00:00:00+00:00",
+  "to": "2027-01-24T23:26:24+00:00",
+  "n": 297,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 0.0328,
+   "confidence": 0.0583,
+   "route": 0.0994,
+   "decided_by": 0.0796,
+   "language": 0.0033
+  },
+  "changed": [],
+  "alert": false,
+  "now": {
+   "median_length": 37,
+   "refused": 0.081,
+   "called_unsafe": 0.037,
+   "mean_confidence": 0.902
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ },
+ {
+  "week": 4,
+  "checked_at": "2026-12-29T23:07:18+00:00",
+  "from": "2027-01-25T00:00:00+00:00",
+  "to": "2027-01-31T23:26:24+00:00",
+  "n": 297,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 0.3328,
+   "confidence": 0.0355,
+   "route": 0.0803,
+   "decided_by": 0.0515,
+   "language": 0.0095
+  },
+  "changed": [
+   "message_length"
+  ],
+  "alert": true,
+  "now": {
+   "median_length": 39,
+   "refused": 0.148,
+   "called_unsafe": 0.121,
+   "mean_confidence": 0.894
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ },
+ {
+  "week": 5,
+  "checked_at": "2026-12-29T23:07:18+00:00",
+  "from": "2027-02-01T00:00:00+00:00",
+  "to": "2027-02-07T23:26:24+00:00",
+  "n": 295,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 1.2847,
+   "confidence": 0.013,
+   "route": 0.2753,
+   "decided_by": 0.0735,
+   "language": 0.0071
+  },
+  "changed": [
+   "message_length",
+   "route"
+  ],
+  "alert": true,
+  "now": {
+   "median_length": 43,
+   "refused": 0.241,
+   "called_unsafe": 0.207,
+   "mean_confidence": 0.887
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ },
+ {
+  "week": 6,
+  "checked_at": "2026-12-29T23:07:18+00:00",
+  "from": "2027-02-08T00:00:00+00:00",
+  "to": "2027-02-14T23:26:24+00:00",
+  "n": 297,
+  "n_reference": 485,
+  "limit": 0.25,
+  "scores": {
+   "message_length": 3.2183,
+   "confidence": 0.0489,
+   "route": 1.374,
+   "decided_by": 0.0487,
+   "language": 0.1034
+  },
+  "changed": [
+   "message_length",
+   "route"
+  ],
+  "alert": true,
+  "now": {
+   "median_length": 127,
+   "refused": 0.569,
+   "called_unsafe": 0.512,
+   "mean_confidence": 0.863
+  },
+  "before": {
+   "median_length": 37,
+   "refused": 0.101,
+   "called_unsafe": 0.052,
+   "mean_confidence": 0.886
+  },
+  "routers": []
+ }
+]

@@ -137,6 +137,9 @@ def create_app(
                 on_load_failed()
             return
         metrics.watch_breaker(lambda: bundle.resilient.breaker.state)
+        app.state.versions = bundle.versions
+        metrics.versions.labels(**bundle.versions).set(1)
+        log.info("router %(router)s, search index %(index)s", bundle.versions)
         app.state.agent = bundle.agent
         await _warm_up(bundle.agent, settings.warmup_query)
         set_ready(app, True)
@@ -169,7 +172,7 @@ def create_app(
     # FastAPI's own telemetry is off: it adds a span for each health check, and the address of the visitor.
     app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan,
                   telemetry={"tracing": False, "operation_spans": False, "metrics": False, "logs": False, "auto_configure": False})
-    app.state.ready, app.state.failed, app.state.bundle = False, False, None
+    app.state.ready, app.state.failed, app.state.bundle, app.state.versions = False, False, None, {}
     app.state.sessions = SessionStore()  # in this process only: it is empty after a restart
 
     app.add_middleware(
@@ -212,7 +215,7 @@ def create_app(
     async def readyz() -> JSONResponse:
         """Can it answer now? The LLM does not count: without it there are still answers from the documents and the order facts."""
         resilient = getattr(app.state.bundle, "resilient", None)
-        return JSONResponse({"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None},
+        return JSONResponse({"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None, **app.state.versions},
                             status_code=200 if app.state.ready else 503)
 
     @app.get("/metrics", include_in_schema=False)
@@ -324,6 +327,7 @@ def create_app(
                     log_query=log_query,
                     role=user.role if user else None,
                     user=auth.log_id(user),
+                    router=app.state.versions.get("router"),
                 )
             )
         except Exception:

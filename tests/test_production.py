@@ -96,7 +96,8 @@ def test_health_while_the_models_load(tmp_path, monkeypatch) -> None:
         closed.append(True)
 
     closed: list[bool] = []
-    bundle = SimpleNamespace(agent=FakeAgent(make_result()), aclose=close, resilient=SimpleNamespace(breaker=SimpleNamespace(state="open")))
+    bundle = SimpleNamespace(agent=FakeAgent(make_result()), aclose=close, resilient=SimpleNamespace(breaker=SimpleNamespace(state="open")),
+                             versions={"router": "router-x@abc", "index": "def"})
     monkeypatch.setattr(app_module, "_build_real_agent", lambda *a: go.wait(5) and bundle)
     app = create_app(trace_path=tmp_path / "t.jsonl", settings=settings(tmp_path))
     with TestClient(app) as client:
@@ -108,10 +109,12 @@ def test_health_while_the_models_load(tmp_path, monkeypatch) -> None:
             if client.get("/readyz").status_code == 200:
                 break
             time.sleep(0.02)
-        assert client.get("/readyz").json() == {"ready": True, "llm": "open"}
+        assert client.get("/readyz").json() == {"ready": True, "llm": "open", "router": "router-x@abc", "index": "def"}
         assert client.post("/chat", json=ASK).status_code == 200
         text = client.get("/metrics").text
         assert "llm_breaker_state 2.0" in text and "assistant_ready 1.0" in text
+        assert 'assistant_versions_info{index="def",router="router-x@abc"} 1.0' in text
+        assert json.loads((tmp_path / "t.jsonl").read_text(encoding="utf-8").splitlines()[-1])["router"] == "router-x@abc"
     assert closed == [True]
 
 
