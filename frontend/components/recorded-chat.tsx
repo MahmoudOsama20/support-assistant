@@ -105,9 +105,10 @@ export function RecordedChat({ recording }: { recording: Recording }) {
             <p className="text-sm text-slate-500 dark:text-slate-400">{words.who[who]}</p>
             {turns.map(({ question, answer }, n) => (
               <div key={`${picked}-${n}`} className="space-y-3">
-                <p dir="auto" className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-emerald-700 px-4 py-2 whitespace-pre-line text-white">
-                  {question}
-                </p>
+                {/* The place comes from the page, the direction of the letters from the text. */}
+                <div className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-emerald-700 px-4 py-2 whitespace-pre-line text-white">
+                  <p dir="auto">{question}</p>
+                </div>
                 <AnswerCard answer={answer} onSource={setSource} onAgain={() => {}} />
               </div>
             ))}

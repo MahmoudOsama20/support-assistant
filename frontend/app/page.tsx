@@ -85,9 +85,9 @@ export default function ChatPage() {
               )}
               {turns.map(({ id, question, answer }) => (
                 <div key={id} className="space-y-3">
-                  <p dir="auto" className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-emerald-700 px-4 py-2 whitespace-pre-line text-white">
-                    {question}
-                  </p>
+                  <div className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-sm bg-emerald-700 px-4 py-2 whitespace-pre-line text-white">
+                    <p dir="auto">{question}</p>
+                  </div>
                   {answer ? (
                     <AnswerCard answer={answer} onSource={setSource} onAgain={() => !waiting && ask(question)} />
                   ) : (

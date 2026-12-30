@@ -4,6 +4,7 @@
 python scripts/hf_models.py upload --repo-id USER/nile-wallet-classifiers [--public]   # needs HF_TOKEN (write), .env works
 python scripts/hf_models.py fetch  --repo-id USER/nile-wallet-classifiers              # into results/runs/
 Both take --run router-v2-small to handle only this one.
+python scripts/hf_models.py card   --repo-id USER/nile-wallet-classifiers              # its page: docs/model_card.md. Needs HF_TOKEN
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from routing.router import CALIBRATION_FILE, DEFAULT_RUN
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "results" / "runs"
+CARD = ROOT / "docs" / "model_card.md"
 MODELS = ("e5-small-e15", "route-e5small", DEFAULT_RUN)  # intent, router v1, the released router v2; weights live in <run>/model
 
 
@@ -37,11 +39,25 @@ def check_local(name: str) -> Path:
     return d
 
 
-def upload(repo_id: str, public: bool, names: Sequence[str] = MODELS) -> None:
+def write_token() -> str:
     load_dotenv_file()
     token = os.getenv("HF_TOKEN")
     if not token:
         raise SystemExit("set HF_TOKEN to a Hugging Face write token (never commit it)")
+    return token
+
+
+def card(repo_id: str) -> None:
+    token = write_token()
+    from huggingface_hub import HfApi
+
+    HfApi(token=token).upload_file(path_or_fileobj=str(CARD), path_in_repo="README.md", repo_id=repo_id, repo_type="model",
+                                   commit_message="Model card")
+    print(f"CARD OK: https://huggingface.co/{repo_id}")
+
+
+def upload(repo_id: str, public: bool, names: Sequence[str] = MODELS) -> None:
+    token = write_token()
     folders = [(name, check_local(name)) for name in names]  # fail before any network call
     from huggingface_hub import HfApi
 
@@ -74,8 +90,11 @@ def main() -> None:
     fe = sub.add_parser("fetch")
     fe.add_argument("--repo-id", required=True)
     fe.add_argument("--run", action="append", help="only this one, for example the router before the released one")
+    sub.add_parser("card").add_argument("--repo-id", required=True)
     args = p.parse_args()
-    if args.cmd == "upload":
+    if args.cmd == "card":
+        card(args.repo_id)
+    elif args.cmd == "upload":
         upload(args.repo_id, args.public, args.run or MODELS)
     else:
         fetch(args.repo_id, args.run or MODELS)

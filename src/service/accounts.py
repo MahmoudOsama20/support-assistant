@@ -101,6 +101,19 @@ def demo_users(shop_db: Path) -> list[tuple[User, str]]:
             (User("agent", "agent"), "support agent: sees the orders of all customers")]
 
 
+def make(store: AccountStore, users: list[tuple[User, str]]) -> None:
+    """Accounts with new random passwords, which are printed."""
+    print("Write these passwords down. They are not shown again; run the same command to make new ones.")
+    for user, about in users:
+        password = secrets.token_urlsafe(9)
+        store.save(user, password)
+        print(f"  name: {user.name:<8} password: {password}   {about}")
+
+
+def make_demo(file: Path, shop_db: Path) -> None:
+    make(AccountStore(file), demo_users(shop_db))
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--file", type=Path, default=DEFAULT_ACCOUNTS)
@@ -118,13 +131,10 @@ def main() -> None:
     store = AccountStore(args.file)
     if args.cmd == "remove":
         sys.exit(None if store.remove(args.name) else f"there is no account {args.name!r}")
-    users = demo_users(args.db) if args.cmd == "demo" else [
-        (User(args.name, "agent") if args.agent else User(args.name, "customer", args.customer), "")]
-    print("Write these passwords down. They are not shown again; run the same command to make new ones.")
-    for user, about in users:
-        password = secrets.token_urlsafe(9)
-        store.save(user, password)
-        print(f"  name: {user.name:<8} password: {password}   {about}")
+    if args.cmd == "demo":
+        make_demo(args.file, args.db)
+    else:
+        make(store, [(User(args.name, "agent") if args.agent else User(args.name, "customer", args.customer), "")])
 
 
 if __name__ == "__main__":

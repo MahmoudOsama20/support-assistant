@@ -113,3 +113,22 @@ def test_upload_checks_local_files_first(tmp_path, monkeypatch):
     monkeypatch.setattr(hf, "RUNS", tmp_path)
     with pytest.raises(SystemExit, match="missing"):
         hf.upload("user/repo", public=False)
+
+
+def test_card_is_the_page_of_the_models(monkeypatch, capsys):
+    calls = []
+
+    class Api:
+        def __init__(self, token):
+            assert token == "t"
+
+        def upload_file(self, **kw):
+            calls.append((kw["path_in_repo"], Path(kw["path_or_fileobj"])))
+
+    monkeypatch.setattr("huggingface_hub.HfApi", Api)
+    monkeypatch.setattr(hf, "load_dotenv_file", lambda: None)
+    monkeypatch.setenv("HF_TOKEN", "t")
+    hf.card("user/repo")
+    assert calls == [("README.md", hf.CARD)] and "CARD OK" in capsys.readouterr().out
+    text = hf.CARD.read_text(encoding="utf-8")
+    assert yaml.safe_load(text.split("---")[1])["license"] == "mit" and all(f"`{name}`" in text for name in hf.MODELS)

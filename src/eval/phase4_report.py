@@ -4,7 +4,7 @@
     python -m eval.phase4_report --check-dev    # before the test run: is the dev run good enough?
     python -m eval.phase4_report                # after it: compare v2-agent with v2-search, the same test before Phase 4
 
-The second command also writes the short result in README.md, between the two "phase 4 result" comments.
+The second command also writes the short result in docs/results.md, between the two "phase 4 result" comments.
 """
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ def main() -> None:
     p.add_argument("--before", type=Path, default=RESULTS_DIR / "v2-search.json")
     p.add_argument("--after", type=Path, default=RESULTS_DIR / "v2-agent.json")
     p.add_argument("--out", type=Path, default=ROOT / "docs" / "report" / "phase4_test.md")
-    p.add_argument("--readme", type=Path, default=ROOT / "README.md")
+    p.add_argument("--readme", type=Path, default=ROOT / "docs" / "results.md")
     args = p.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
