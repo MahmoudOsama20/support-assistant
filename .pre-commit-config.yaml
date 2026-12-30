@@ -16,7 +16,7 @@ repos:
     hooks:
       - id: ruff-check
         args: ["--fix"]
-        files: ^(src|tests|scripts)/
+        files: ^(src|tests|scripts|demo)/
   - repo: local
     hooks:
       - id: mypy

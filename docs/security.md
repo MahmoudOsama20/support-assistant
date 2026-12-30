@@ -22,7 +22,12 @@ The main idea: **a model can be fooled, so no model decides who may read what.**
 4. The older layers still run on top: one `SELECT` only, a list of allowed tables and columns, SQLite's authorizer, a time limit and 50 rows.
 5. An order of somebody else gets the same answer as an order that does not exist.
 6. The memory of a conversation belongs to one account. Another account with the same `conversation_id` gets its own.
-7. **Web page.** The token is in a cookie that scripts cannot read (`HttpOnly`, `SameSite=Strict`). Signing out removes the saved chats.
+7. **Web page.** The token is in a cookie that scripts cannot read (`HttpOnly`, `SameSite=Strict`). The browser stores no conversation, and
+   signing out clears the page.
+8. **Ops page.** `GET /ops` answers support agents only. It has times and decisions, no texts, names or order numbers.
+
+The public demo (`demo/`) has no login: every visitor can pick any of its accounts, also the support agent. Its orders are public data (Olist).
+Its Groq key is a secret of the Space with a daily limit, and the key has no way to cost money.
 
 **Why a copy and not views.** The plan was a view for each table with `WHERE customer_id = ...`, and SQLite's authorizer to block the real
 tables. That can be bypassed: in `WITH orders AS (SELECT ... FROM main.orders) ...` SQLite reports the read as if it came from the view
@@ -66,11 +71,11 @@ The dev rows were also used to pick the best epoch of the router, so its 74 is a
 | LLM03 Excessive agency | Read-only. Cancelling or refunding goes to a person. |
 | LLM04 Supply chain | Versions and hashes in `uv.lock` and `package-lock.json`, hashes for the Olist files. The two 8-bit search models are pinned to a revision. Open: the full ones and the classifiers are not. |
 | LLM05 Data and model poisoning | The documents and the training data are in git and reviewed. Users cannot add documents. |
-| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Since Phase 6: 20 questions a minute for each caller, 60 for all, 30 at the same time, and requests of at most 16 KB. |
+| LLM06 Unbounded consumption | Limits for the length of a message, the time and the rows, at most two SQL tries, a wait after 5 wrong passwords. Since Phase 6: 20 questions a minute for each caller, 60 for all, 20 at the same time, and requests of at most 16 KB. |
 | LLM07 Misinformation | Evidence gate, quotes, no answer without a source. |
 | LLM08 Hidden context exposure | A canary word in the document prompt stops an answer that repeats it. The prompts hold no secrets, and for a customer the examples in the SQL prompt are their own rows. |
 | LLM09 Vector and embedding weaknesses | The index has public policy documents only, no customer data. |
-| LLM10 Improper output handling | SQL from the LLM is parsed, checked and run on the read-only copy. The page renders Markdown without HTML. |
+| LLM10 Improper output handling | SQL from the LLM is parsed, checked and run on the read-only copy. The page shows every answer as plain text, never as HTML or Markdown. |
 
 ## Logs and saved replies
 
@@ -88,4 +93,4 @@ The dev rows were also used to pick the best epoch of the router, so its 74 is a
 * The wait after wrong passwords is counted for each name, in the memory of one process. So somebody can lock a known name for 5 minutes.
 * A login cannot be ended from the server without a new password. Signing out deletes the cookie.
 * No HTTPS here: that is the job of the server in front. The cookie is marked `Secure` when the page uses HTTPS.
-* The page shows the SQL and a developer panel to everybody. That is for the demo, a real shop would hide it.
+* The page shows the SQL and the decision of the router to everybody, under "Details". That is for the demo, a real shop would hide it.

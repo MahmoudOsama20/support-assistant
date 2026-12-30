@@ -30,7 +30,7 @@ jobs:
         run: uv sync --frozen --extra cpu
 
       - name: Ruff
-        run: uv run ruff check --output-format=github src tests scripts
+        run: uv run ruff check --output-format=github src tests scripts demo
 
       - name: mypy
         run: uv run mypy src scripts
@@ -64,6 +64,29 @@ jobs:
         env:
           HF_HUB_OFFLINE: "1"
         run: uv run pytest -q
+
+  mlops:
+    name: MLOps tools (drift check, MLflow, DVC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install (with the mlops group)
+        run: uv sync --frozen --extra cpu --group mlops
+
+      - name: Tests that need these tools
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: uv run --group mlops pytest -q tests/test_mlops.py
+
+      - name: dvc.yaml can be read
+        run: uv run --group mlops dvc dag
 
   frontend:
     name: Frontend (lint, types, tests, build)

@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml)
 
+<!-- the link to the live demo comes here -->
+
 > `main` is being upgraded in phases; see `CHANGELOG.md`.
 
 AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal.
@@ -96,7 +98,7 @@ The test suite needs no model download: without MASSIVE the 23 `data`-marked tes
 
 Copy `.env.example` to `.env` (gitignored) and set `GROQ_API_KEY`. Every other setting is optional and documented there; the service settings are validated at startup by `src/service/settings.py` (pydantic-settings).
 
-**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and `results/runs/router-v2-small/model` (router v2), and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
+**Model weights are not in git.** The service needs `results/runs/e5-small-e15/model` (intent) and the released router v2, whose folder under `results/runs` is named in `src/routing/release.json`, and with `DOMAIN=wallet` `results/runs/route-e5small/model` (router v1). Fetch them from the Hugging Face Hub (about 1.5 GB): `python scripts/hf_models.py fetch --repo-id MahmoudOsama20/nile-wallet-classifiers` (the author's upload; the same script's `upload` command recreates it from local weights). The v1 route model was trained on the data at git tag `route-data-v1` (`generate.py` at HEAD produces the rejected v2 data).
 
 ## Delta Cart data and the evaluation suite (Phase 1)
 
@@ -145,7 +147,7 @@ The suite is defined in `src/eval/suite_specs.py`; `python -m eval.suite_build` 
 
 ## Router v2 (Phase 2, the default for the shop)
 
-These commands rebuild the released router. `--no-arabic` leaves the Arabic translation of Bitext out: the run without it was better on dev.
+These commands build the first router v2, `router-v2-small`. The next one starts from its weights, see "MLOps" below. `--no-arabic` leaves the Arabic translation of Bitext out: the run without it was better on dev.
 
 ```
 uv run python -m intents.bitext
@@ -157,6 +159,25 @@ uv run python -m routing.report --run router-v2-small
 ```
 
 A fine-tuned encoder gives calibrated probabilities, split-conformal prediction turns them into a set of plausible labels, and code decides: one action is taken, two or three become a clarifying question with options, anything else goes to an LLM that can only answer with a label from a fixed list. Text with the wording of an attack is refused whatever the model says (`routing.guard`). `routing.compare --llm` adds the LLM arms and works with a local Ollama model. `ROUTER=v1` brings the old router back.
+
+## MLOps: drift, retraining, release (Phase 6)
+
+![Right decisions by week](docs/report/img/phase6_cycle.svg)
+
+The router was trained on short messages. When customers start to write long, friendly ones, it takes them for attacks. One command replays this story:
+a drift check that needs no labels, a training that starts from the released router, a quality check with a rule that was written before, and a report.
+The check stopped the first new router, because 2 of 12 attacks in long messages got through. The second one has 61 of 72 new long messages right (the
+old one 25), lets none of these attacks through, and is a little better on the short messages, too.
+
+```
+uv sync --extra cpu --group mlops                 # or --extra cu126. MLflow, DVC and Evidently, about 0.7 GB
+uv run --group mlops python -m mlops.cycle        # `dvc repro` with some checks before it, about half an hour on a CPU
+uv run python -m mlops.release promote router-v2-long
+uv run --group mlops python -m mlops.track        # then: uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+`promote` refuses a router that did not pass the check. Every answer names its router in the trace log, and `src/routing/release.json` names the data and the
+decision behind it. The report is `docs/report/phase6_mlops.md`.
 
 ## Run
 
@@ -177,34 +198,29 @@ python -m agent.ask_agent --customer 9520 "Where is my last order?"
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`), `GET /livez` and `GET /readyz` (for Docker), and `GET /metrics` (Prometheus). Too many questions in a short time get status 429 with `Retry-After`. CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`), `GET /livez` and `GET /readyz` (for Docker), `GET /metrics` (Prometheus), and `GET /ops` (numbers for the ops page, for support agents only). Too many questions in a short time get status 429 with `Retry-After`. CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
-## Web UI (Next.js + TypeScript + Tailwind CSS)
+## Web page
 
-A complete, production-style web interface is provided in the `frontend/` directory with full English & Arabic (RTL) support, interactive citations, structured SQL tables, developer inspection panel, and theme customization.
-
-### Start the Web UI
-
-```powershell
+```cmd
 cd frontend
-npm install
-npm run dev        # http://localhost:3000
+npm ci
+npm run dev
 ```
 
-Configure backend connectivity in `frontend/.env.local`:
-```
-BACKEND_URL=http://127.0.0.1:8000
-```
+http://localhost:3000 has the chat in English and Arabic: sign-in, sources with the words that the answer is based on, and database rows as a
+table. A support agent also gets the ops page (`/ops`): requests, errors and times, the decisions of the router, the time of each step, and the
+last drift check. About 1,000 lines, and only Next.js and React at runtime: `frontend/README.md`.
 
-Run frontend quality checks:
-```powershell
-npm run test         # Vitest
-npm run type-check   # strict TypeScript passing
-npm run lint         # ESLint passing (0 errors, 0 warnings)
-npm run build        # Production Next.js build
-```
+![The ops page](docs/report/img/phase6_ops.png)
 
-Full frontend documentation, architecture, and deployment guide: `frontend/README.md`.
+The ops page after 226 practice questions, a third of them long. The router, the search and the database are real, the language model is a stand-in here.
+
+## Public demo
+
+`demo/` is a page for a free GPU Space of Hugging Face ("ZeroGPU") with the same assistant. The free Groq key answers 60 calls a day there. After
+that an open model writes the policy answers on a GPU that Hugging Face lends for some seconds, and it never writes SQL. One command makes or
+updates the Space: `uv run python scripts/demo_space.py`. More: `docs/operations.md`.
 
 ## Docker
 
@@ -221,12 +237,12 @@ CPU image. Models are not baked in. The DB and the classifiers are mounted read-
 
 ```powershell
 uv run pytest                    # fast suite, no models or API keys
-uv run ruff check src tests scripts
+uv run ruff check src tests scripts demo
 uv run mypy src scripts          # strict on agent, rag, sqltool, service, llm
 uv run pre-commit install        # run ruff and basic checks on every commit
 ```
 
-On Linux, macOS or Git Bash, `make help` lists the same commands. CI (`.github/workflows/ci.yml`) runs lint, type checks, the test suite, the frontend checks and a Docker build on every push and pull request.
+On Linux, macOS or Git Bash, `make help` lists the same commands. CI (`.github/workflows/ci.yml`) runs lint, type checks, the test suite, the tests of the MLOps tools, the frontend checks and a Docker build on every push and pull request.
 
 ## Tests and evaluation
 
@@ -250,7 +266,7 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/mlops` drift check, quality check, release, MLflow. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings, limits, metrics, tracing and the numbers of the ops page. `frontend/` the web page. `demo/` the public demo. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
 
 ## Assumptions and limitations
 
@@ -261,4 +277,4 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 - **Known weakness of router v1** (wallet domain): natural short questions can be refused or clarified (see the report). Router v2 fixes this for the shop.
 - **LLM:** Groq free tier, gpt-oss-120b for the reported run, temperature 0, on-disk response cache. Quotas bound throughput.
 - **SQL:** sqlglot 30.21.0. Answers are column dumps, not localized. The validator and authorizer layers are unit-tested but were not reached by any eval case.
-- **Not built:** `/metrics`, `/trace/{id}`, a general rate limit (only wrong passwords are limited), LLM-judge hallucination scoring.
+- **Not built:** `/trace/{id}`, a password reset, answers in small pieces while the LLM writes (streaming).

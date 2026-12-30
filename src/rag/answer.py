@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
@@ -86,10 +87,11 @@ def extractive_answer(chunk: Chunk, max_chars: int = 400) -> str:
     return cut[:end + 1] if end >= 40 else cut
 
 
-def citation(chunk: Chunk) -> dict[str, Any]:
-    """Built from stored chunk metadata only; never from LLM text."""
-    return {"doc_id": chunk.doc_id, "chunk_id": chunk.chunk_id, "title": chunk.title,
-            "heading": chunk.heading, "status": chunk.status, "snippet": extractive_answer(chunk, 160)}
+def citation(chunk: Chunk, quotes: Sequence[str] = ()) -> dict[str, Any]:
+    """Built from the stored chunk, never from LLM text. ``quotes`` were checked against it, and the web page marks them in the passage."""
+    passage = "\n".join(line.strip() for line in chunk.text.split("\n") if line.strip() and unsafe_reason(line) is None)
+    return {"doc_id": chunk.doc_id, "chunk_id": chunk.chunk_id, "title": chunk.title, "heading": chunk.heading, "status": chunk.status,
+            "snippet": extractive_answer(chunk, 160), "passage": passage, "quotes": list(quotes)}
 
 
 def with_limits(answer: str, quotes: list[str]) -> str:
@@ -136,10 +138,8 @@ async def answer_question(query: str, ctx: ContextDecision, llm: LLMLike, *,
     kept, dropped = verify_claims(obj["claims"], ctx.chunks, query, facts)
     if not kept:
         return RagOutcome("refused", refusal_reason="no_evidence", dropped_claims=dropped, llm=info, **base)
-    citations: list[dict[str, Any]] = []
-    for _, chunk in kept:
-        if chunk.chunk_id not in {c["chunk_id"] for c in citations}:
-            citations.append(citation(chunk))
+    cited = {chunk.chunk_id: chunk for _, chunk in kept}
+    citations = [citation(chunk, [claim.quote for claim, _ in kept if claim.chunk_id == name]) for name, chunk in cited.items()]
     answer = " ".join(claim.text for claim, _ in kept)
     if facts:
         answer = with_limits(answer, [claim.quote for claim, _ in kept])

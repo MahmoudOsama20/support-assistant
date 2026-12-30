@@ -30,6 +30,7 @@ from service.accounts import AccountStore
 from service.auth import Auth, LoginRefused, LoginRequest, NotSignedIn
 from service.limits import Limits
 from service.metrics import Metrics
+from service.ops import last_drift, overview, tail
 from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
 from service.tracing import start_tracing
@@ -137,6 +138,9 @@ def create_app(
                 on_load_failed()
             return
         metrics.watch_breaker(lambda: bundle.resilient.breaker.state)
+        app.state.versions = bundle.versions
+        metrics.versions.labels(**bundle.versions).set(1)
+        log.info("router %(router)s, search index %(index)s", bundle.versions)
         app.state.agent = bundle.agent
         await _warm_up(bundle.agent, settings.warmup_query)
         set_ready(app, True)
@@ -169,7 +173,7 @@ def create_app(
     # FastAPI's own telemetry is off: it adds a span for each health check, and the address of the visitor.
     app = FastAPI(title=f"{settings.domain_pack.brand} Support Assistant", lifespan=lifespan,
                   telemetry={"tracing": False, "operation_spans": False, "metrics": False, "logs": False, "auto_configure": False})
-    app.state.ready, app.state.failed, app.state.bundle = False, False, None
+    app.state.ready, app.state.failed, app.state.bundle, app.state.versions = False, False, None, {}
     app.state.sessions = SessionStore()  # in this process only: it is empty after a restart
 
     app.add_middleware(
@@ -212,7 +216,7 @@ def create_app(
     async def readyz() -> JSONResponse:
         """Can it answer now? The LLM does not count: without it there are still answers from the documents and the order facts."""
         resilient = getattr(app.state.bundle, "resilient", None)
-        return JSONResponse({"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None},
+        return JSONResponse({"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None, **app.state.versions},
                             status_code=200 if app.state.ready else 503)
 
     @app.get("/metrics", include_in_schema=False)
@@ -246,6 +250,22 @@ def create_app(
         except NotSignedIn:
             return JSONResponse({"code": "unauthorized", "message": SIGN_IN_AGAIN}, status_code=401)
         return JSONResponse({"user": user and {"name": user.name, "role": user.role}}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/ops")
+    async def ops(authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
+        """Numbers for the ops page. Support agents only: the list shows when customers write and what they need."""
+        try:
+            user = auth.user_of(authorization)
+        except NotSignedIn:
+            user = None
+        if user is None or user.role != "agent":
+            code, message = (401, SIGN_IN_AGAIN) if user is None else (403, "Only a support agent can see this.")
+            return JSONResponse({"code": "unauthorized", "message": message}, status_code=code)
+        resilient = getattr(app.state.bundle, "resilient", None)
+        requests, drift = await asyncio.to_thread(lambda: (overview(tail(trace.path)), last_drift(trace.path.with_name("drift.json"))))
+        now = {"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None, "active": limits.active,
+               "mode": mode, **app.state.versions}
+        return JSONResponse({"now": now, **requests, "drift": drift}, headers={"Cache-Control": "no-store"})
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request,
@@ -324,6 +344,7 @@ def create_app(
                     log_query=log_query,
                     role=user.role if user else None,
                     user=auth.log_id(user),
+                    router=app.state.versions.get("router"),
                 )
             )
         except Exception:

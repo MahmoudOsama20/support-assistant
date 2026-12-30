@@ -36,6 +36,7 @@ BITEXT_EN = ROOT / "data" / "intents" / "bitext_en.jsonl"
 BITEXT_AR = ROOT / "data" / "intents" / "bitext_ar.jsonl"
 ROUTE_V1 = ROOT / "data" / "route"
 SUITE = ROOT / "data" / "eval" / "shop"
+LONG = ROOT / "data" / "eval" / "shop_long.jsonl"
 VARIETIES = ("en", "msa", "egy", "arabizi", "mixed")
 SEED = 42
 HAND_DEV_SHARE = 0.25
@@ -51,6 +52,13 @@ def load_jsonl(path: Path) -> list[Row]:
     if not path.is_file():
         return []
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def long_messages(name: str) -> list[Row]:
+    """Whole long messages, written as a customer would. ``practice`` helps to choose the epoch and the calibration.
+    ``blind`` is for the final check of a new router only (mlops.gate). Neither is training data."""
+    return [{"id": r["id"], "text": r["text"], "label": r["label"], "variety": r["variety"], "source": f"long_{name}"}
+            for r in load_jsonl(LONG) if r["set"] == name]
 
 
 # ---------------------------------------------------------------- hand-written queries
@@ -75,7 +83,8 @@ def parse_handwritten(text: str) -> list[Row]:
     return rows
 
 
-def _share(key: str) -> float:
+def share(key: str) -> float:
+    """A number from 0 to 1 that depends on the key only: the same key always lands in the same split."""
     return int.from_bytes(hashlib.sha256(f"{SEED}|{key}".encode()).digest()[:8], "big") / 2**64
 
 
@@ -88,7 +97,7 @@ def handwritten_rows(text: str) -> list[Row]:
     rng = random.Random(SEED)
     out: list[Row] = []
     for r in parse_handwritten(text):
-        split = "dev" if _share(compare_key(r["template"])) < HAND_DEV_SHARE else "train"
+        split = "dev" if share(compare_key(r["template"])) < HAND_DEV_SHARE else "train"
         copies = NUMBER_COPIES if split == "train" and "{" in r["template"] else 1
         for _ in range(copies):
             out.append({"text": fill_numbers(r["template"], rng), "label": r["label"], "variety": r["variety"],

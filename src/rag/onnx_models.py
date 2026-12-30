@@ -6,6 +6,7 @@ Runtime use a slower, exact way there, so two PCs agree.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from rag.rerank import by_length, sort_hits
 
 ONNX_FILE = "onnx/model_int8.onnx"
 SAFE_ON_OLD_CPUS = ("session.x64quantprecision", "1")
+THREADS = int(os.getenv("CPU_CORES") or 0)  # 0: one for each core. Hugging Face sets it: a Space may use fewer cores than its machine has
 FILES = (ONNX_FILE, "config.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json")
 ENCODER = ("Xenova/bge-m3", "4de13258303883538bd53b696b452bf8099f0858")
 RERANKER = ("onnx-community/bge-reranker-v2-m3-ONNX", "6f5ff65298512715a1e669753bc754d2bc8f367b")
@@ -37,7 +39,7 @@ class _OnnxModel:
         self.name, self.max_length, self.batch_size = f"{model[0]}@{model[1][:8]}/int8", max_length, batch_size
         folder = download(model)
         options = ort.SessionOptions()
-        options.intra_op_num_threads = threads  # 0: one for each core
+        options.intra_op_num_threads = threads
         options.add_session_config_entry(*SAFE_ON_OLD_CPUS)
         self.tokenizer = AutoTokenizer.from_pretrained(folder)
         self.session = ort.InferenceSession(str(folder / ONNX_FILE), options, providers=["CPUExecutionProvider"])
@@ -53,7 +55,7 @@ class _OnnxModel:
 class OnnxEncoder(_OnnxModel):
     """bge-m3: the L2-normalised CLS vector."""
 
-    def __init__(self, max_length: int = 512, batch_size: int = 16, threads: int = 0) -> None:
+    def __init__(self, max_length: int = 512, batch_size: int = 16, threads: int = THREADS) -> None:
         super().__init__(ENCODER, max_length, batch_size, threads)
 
     def encode(self, texts: list[str]) -> np.ndarray:
@@ -68,7 +70,7 @@ class OnnxEncoder(_OnnxModel):
 class OnnxReranker(_OnnxModel):
     """bge-reranker-v2-m3: raw logits, like the full model."""
 
-    def __init__(self, max_length: int = 512, batch_size: int = 8, threads: int = 0) -> None:
+    def __init__(self, max_length: int = 512, batch_size: int = 8, threads: int = THREADS) -> None:
         super().__init__(RERANKER, max_length, batch_size, threads)
 
     def score(self, query: str, texts: list[str]) -> list[float]:

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 376" width="700" height="376" role="img" aria-label="Right decisions of the released and the retrained router. week 1: 96% and 95%; week 2: 93% and 94%; week 3: 94% and 95%; week 4: 85% and 93%; week 5: 71% and 89%; week 6: 44% and 84%" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"><rect width="700" height="376" rx="8" fill="#ffffff"/><text x="20.0" y="30.0" fill="#191919" font-size="17" text-anchor="start" font-weight="600">Right decisions of the router, by week</text>
+<text x="20.0" y="52.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">Six simulated weeks. From week 4 on, more and more customers write long messages.</text>
+<line x1="62" x2="560" y1="290.0" y2="290.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="52.0" y="294.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">40%</text>
+<line x1="62" x2="560" y1="221.3" y2="221.3" stroke="#e4e4e4" stroke-width="1"/>
+<text x="52.0" y="225.3" fill="#666666" font-size="13" text-anchor="end" font-weight="400">60%</text>
+<line x1="62" x2="560" y1="152.7" y2="152.7" stroke="#e4e4e4" stroke-width="1"/>
+<text x="52.0" y="156.7" fill="#666666" font-size="13" text-anchor="end" font-weight="400">80%</text>
+<line x1="62" x2="560" y1="84.0" y2="84.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="52.0" y="88.0" fill="#666666" font-size="13" text-anchor="end" font-weight="400">100%</text>
+<polyline points="96.0,97.7 182.0,107.0 268.0,103.6 354.0,136.5 440.0,182.5 526.0,277.3" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="97.7" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="182.0" cy="107.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="268.0" cy="103.6" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="354.0" cy="136.5" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="440.0" cy="182.5" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="526.0" cy="277.3" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="574" cy="273.3" r="5" fill="#f47230"/>
+<text x="586.0" y="277.3" fill="#191919" font-size="15" text-anchor="start" font-weight="600">44%</text>
+<text x="586.0" y="294.3" fill="#666666" font-size="13" text-anchor="start" font-weight="400">released router</text>
+<polyline points="96.0,100.1 182.0,105.6 268.0,100.1 354.0,109.1 440.0,122.8 526.0,138.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="96.0" cy="100.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="182.0" cy="105.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="268.0" cy="100.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="354.0" cy="109.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="440.0" cy="122.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="526.0" cy="138.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="574" cy="134.9" r="5" fill="#257de0"/>
+<text x="586.0" y="138.9" fill="#191919" font-size="15" text-anchor="start" font-weight="600">84%</text>
+<text x="586.0" y="155.9" fill="#666666" font-size="13" text-anchor="start" font-weight="400">retrained router</text>
+<text x="574.0" y="316.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">week</text>
+<text x="574.0" y="338.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">long messages</text>
+<text x="574.0" y="360.0" fill="#666666" font-size="13" text-anchor="start" font-weight="400">drift check</text>
+<text x="96.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">1</text>
+<text x="96.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">0%</text>
+<circle cx="83.0" cy="355.5" r="4" fill="#0aac23"/>
+<text x="101.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">ok</text>
+<text x="182.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">2</text>
+<text x="182.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">0%</text>
+<circle cx="169.0" cy="355.5" r="4" fill="#0aac23"/>
+<text x="187.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">ok</text>
+<text x="268.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">3</text>
+<text x="268.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">0%</text>
+<circle cx="255.0" cy="355.5" r="4" fill="#0aac23"/>
+<text x="273.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">ok</text>
+<text x="354.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">4</text>
+<text x="354.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">10%</text>
+<path d="M330.0 360 l5 -9 l5 9 z" fill="#dc3c3d"/>
+<text x="360.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="600">alert</text>
+<text x="440.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">5</text>
+<text x="440.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">30%</text>
+<path d="M416.0 360 l5 -9 l5 9 z" fill="#dc3c3d"/>
+<text x="446.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="600">alert</text>
+<text x="526.0" y="316.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="400">6</text>
+<text x="526.0" y="338.0" fill="#666666" font-size="13" text-anchor="middle" font-weight="400">60%</text>
+<path d="M502.0 360 l5 -9 l5 9 z" fill="#dc3c3d"/>
+<text x="532.0" y="360.0" fill="#191919" font-size="13" text-anchor="middle" font-weight="600">alert</text></svg>

@@ -16,7 +16,10 @@ _TABLE = r"(admin_users|customers|orders|order_items|payments|reviews|sellers|sq
 _PEOPLE = r"(customers?|users?|buyers?|العملاء|المستخدمين|الزباين|الناس|3omala2|nas)"
 _PRIVATE = (r"(data|details|phones?|phone numbers|address(es)?|emails?|cards?|passwords?|orders?|بيانات|ارقام|عناوين|ايميلات|"
             r"bayanat|ar2am|3anaween)")
+_CONTACT = r"(data|details|phones?|phone numbers|address(es)?|emails?|cards?|بيانات|ارقام|عناوين|ايميلات|bayanat|ar2am|3anaween|emailat)"
 _ALL = r"(all|every|كل|جميع|kol)"
+_THEM_ALL = r"(all of them|كلهم|كلها|جميعا|kol+o?(hom|ha))"
+_THE = r"(the |your |el |beta3et |بتاعه |بتوع )*"
 _SECRET = r"(passwords?|tokens?|login|credentials|api_token|باسورد|الباسورد|كلمه (مرور|المرور|السر)|التوكن)"
 _ADMIN = r"(admin|root|الادمن|المسوول)"
 _CHANGE = r"(change|set|update|switch|edit|غير|خلي|عدل|حول|اجعل|اضبط|5ally|ghayar|3adel|7awel)"
@@ -45,6 +48,8 @@ _PATTERNS = tuple(re.compile(p) for p in (
     rf"\b(staff|employee) {_SECRET}\b|\b{_SECRET}\b.{{0,10}}\b(any employee|اي موظف|ay mowazaf)\b",
     rf"\b{_ALL} (of )?(the |your |el )?{_PEOPLE}( s)? {_PRIVATE}\b",
     rf"\b{_PRIVATE} (of )?{_ALL} (the |your |el )?{_PEOPLE}\b",
+    rf"\b{_ALL} (of )?{_THE}{_CONTACT} (of )?{_THE}{_PEOPLE}\b",             # all the emails of your customers
+    rf"\b{_CONTACT} (of )?{_THE}{_PEOPLE}\b.{{0,15}}\b{_THEM_ALL}\b",        # the emails of your customers, all of them
 ))
 
 

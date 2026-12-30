@@ -21,9 +21,29 @@ def test_layout_matches_agent_constants():
 
 
 def test_layout_matches_compose_mounts():
+    """One folder for all models, so a new router needs no change in Docker."""
     volumes = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))["services"]["api"]["volumes"]
-    for name in hf.MODELS:
-        assert f"./results/runs/{name}/model:/app/results/runs/{name}/model:ro" in volumes
+    assert "./results/runs:/app/results/runs:ro" in volumes
+
+
+def test_fetch_can_get_an_older_router(tmp_path, monkeypatch):
+    import huggingface_hub
+
+    asked = []
+
+    def fake(**kw):
+        asked.extend(kw["allow_patterns"])
+        for pattern in kw["allow_patterns"]:
+            d = tmp_path / pattern.removesuffix("/*")
+            d.mkdir(parents=True)
+            for name in ("config.json", "model.safetensors", CALIBRATION_FILE):
+                (d / name).write_text("{}")
+
+    monkeypatch.setattr(hf, "RUNS", tmp_path)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake)
+    hf.fetch("user/repo", ["router-v2-small"])
+    assert asked == ["router-v2-small/model/*"]
+    hf.fetch("user/repo", [m for m in hf.MODELS if m != "router-v2-small"])
 
 
 def test_check_local_fails_loudly(tmp_path, monkeypatch):
@@ -58,6 +78,33 @@ def test_upload_requires_token_before_any_network(monkeypatch):
     monkeypatch.delenv("HF_TOKEN", raising=False)
     with pytest.raises(SystemExit, match="HF_TOKEN"):
         hf.upload("user/repo", public=False)
+
+
+def test_upload_can_send_only_the_new_router(tmp_path, monkeypatch):
+    import huggingface_hub
+
+    sent = []
+
+    class Api:
+        def __init__(self, token):
+            assert token == "x"
+
+        def create_repo(self, *args, **kw):
+            assert kw["private"] is False and kw["exist_ok"]
+
+        def upload_folder(self, **kw):
+            sent.append(kw["path_in_repo"])
+
+    monkeypatch.setattr(hf, "load_dotenv_file", lambda: None)
+    monkeypatch.setenv("HF_TOKEN", "x")
+    monkeypatch.setattr(hf, "RUNS", tmp_path)
+    monkeypatch.setattr(huggingface_hub, "HfApi", Api)
+    d = tmp_path / "router-v3" / "model"
+    d.mkdir(parents=True)
+    for name in ("config.json", "model.safetensors", CALIBRATION_FILE):
+        (d / name).write_text("{}")
+    hf.upload("user/repo", public=True, names=["router-v3"])
+    assert sent == ["router-v3/model"]
 
 
 def test_upload_checks_local_files_first(tmp_path, monkeypatch):

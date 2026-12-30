@@ -24,6 +24,8 @@ class Metrics:
         self.steps = Histogram("assistant_step_seconds", "Time of one step", ["step"], buckets=SECONDS, registry=r)
         self.active = Gauge("assistant_active_requests", "Chat requests at work now", registry=r)
         self.ready = Gauge("assistant_ready", "1 when the models are loaded", registry=r)
+        self.versions = Gauge("assistant_versions_info", "Always 1. The labels say which router and search index answer", ["router", "index"],
+                              registry=r)
         self.limited = Counter("assistant_limited_total", "Requests stopped by a limit", ["limit"], registry=r)
         self.degraded = Counter("assistant_degraded_total", "Answers with less than usual, for example without the LLM", registry=r)
         self.basis = Counter("router_decisions_total", "Why the router decided", ["basis", "route"], registry=r)

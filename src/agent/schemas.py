@@ -54,6 +54,8 @@ class Citation(BaseModel):
     heading: str | None = None
     status: str | None = None
     snippet: str = ""
+    passage: str = ""                                    # the whole passage, and the sentences of it that the answer is based on
+    quotes: list[str] = Field(default_factory=list)
 
 
 class _Base(BaseModel):

@@ -1,0 +1,2 @@
+# The same bytes on Windows and Linux. dvc.lock has a hash of each file, and other line endings would give another hash.
+* text=auto eol=lf

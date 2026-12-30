@@ -37,6 +37,16 @@ In the row with 18 errors the policy questions timed out, so the fast half is re
 The search is the bottleneck: one runs at a time and uses all cores. 5 users are comfortable. With 20 users a policy answer takes about 19 s, which is too slow
 for customers, but nothing fails. A GPU or a second machine is the next step, not more threads.
 
+The same test on the Windows PC of the project (8-bit models, no GPU used for the search). There a search takes 1.7 s, and 5.0 s with the full models:
+
+| Search models | Users | Answers a minute | Errors | Half are faster than | 95% are faster than | Policy answers, half / 95% |
+|---|---|---|---|---|---|---|
+| 8-bit | 1 | 16 | 0 of 16 | 2.2 s | 3.1 s | 2.2 / 3.7 s |
+| 8-bit | 5 | 65 | 0 of 71 | 1.8 s | 6.3 s | 4.7 / 6.7 s |
+| 8-bit | 20 | 65 | 0 of 104 | 2.4 s | 31.5 s | 28.5 / 32.3 s |
+
+With 20 users a policy answer takes 28 s, and the service gives up after 45 s. So the default for requests at the same time went from 30 to 20.
+
 ## A bug that only the load test found
 
 With the full models and 20 users, 20 requests got no answer at all, not even the timeout error. A request that gave up after 45 s left its search running in

@@ -21,6 +21,6 @@ export async function POST(req: NextRequest) {
     setSession(req, res, data.token, data.expires_in);
     return res;
   } catch {
-    return NextResponse.json({ code: "backend_unavailable" }, { status: 503 });
+    return NextResponse.json({ code: "unreachable" }, { status: 503 });
   }
 }

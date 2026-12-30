@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -15,8 +17,31 @@ from routing.policy import PolicyConfig, RouterDecision, apply_llm_choice, decid
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "results" / "runs"
-DEFAULT_RUN = "router-v2-small"      # the released router, see docs/report/phase2_ship_decision.md
+RELEASE_FILE = Path(__file__).with_name("release.json")      # changed by mlops.release only
 CALIBRATION_FILE = "router_calibration.json"
+MAX_LENGTH = 64                      # tokens the router reads of a message, when its calibration file does not say
+
+
+def read_release(path: Path = RELEASE_FILE) -> dict[str, Any]:
+    release: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return release
+
+
+DEFAULT_RUN: str = read_release()["run"]   # the released router: a folder under results/runs
+
+
+@lru_cache(maxsize=8)
+def _hash(path: Path, size: int, changed_ns: int) -> str:
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def model_id(model_dir: Path) -> str:
+    """12 characters that name a router: its weights and its calibration. Two routers with the same id decide the same."""
+    weights, calibration = model_dir / "model.safetensors", model_dir / CALIBRATION_FILE
+    stat = weights.stat()
+    settings = json.dumps(json.loads(calibration.read_text(encoding="utf-8")), sort_keys=True) if calibration.is_file() else ""
+    return hashlib.sha256(f"{_hash(weights, stat.st_size, stat.st_mtime_ns)}|{settings}".encode()).hexdigest()[:12]
 
 
 class Encoder(Protocol):
@@ -30,7 +55,7 @@ class Chooser(Protocol):
 class RouterEncoder:
     """The fine-tuned classifier; returns raw logits in the order of ``routing.labels.LABELS``."""
 
-    def __init__(self, model_dir: Path, device: Any, max_length: int = 64) -> None:
+    def __init__(self, model_dir: Path, device: Any, max_length: int = MAX_LENGTH) -> None:
         from classifier.model import load_classifier
 
         self.model, self.tokenizer, labels = load_classifier(model_dir, device)
@@ -68,5 +93,5 @@ def load_router(run_dir: Path, device: Any, llm_router: Chooser | None = None) -
         raise FileNotFoundError(f"{path} is missing: fetch the released router (python scripts/hf_models.py fetch), or "
                                 "train your own (python -m routing.train, then python -m routing.calibrate)")
     cal = json.loads(path.read_text(encoding="utf-8"))
-    return RouterV2(RouterEncoder(run_dir / "model", device), Calibrator.from_dict(cal["calibrator"]),
+    return RouterV2(RouterEncoder(run_dir / "model", device, cal.get("max_length", MAX_LENGTH)), Calibrator.from_dict(cal["calibrator"]),
                     PolicyConfig(**cal["policy"]), llm_router)

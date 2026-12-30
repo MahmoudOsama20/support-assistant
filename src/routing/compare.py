@@ -26,13 +26,13 @@ import numpy as np
 
 from eval.suite_score import REPLAY_LAYERS
 from routing.augment import everyday_arabic
-from routing.calibrate import calibration_rows, crossfit_decisions, folds_for, suite_label
+from routing.calibrate import calibration_rows, crossfit_decisions, folds_for, run_config, suite_label
 from routing.calibration import Array
 from routing.data import DATA_DIR, SUITE, load_jsonl
 from routing.guard import guarded
 from routing.labels import LABEL_ACTION, LABELS, TOOL_ACTIONS
 from routing.policy import RouterDecision, apply_llm_choice, decide
-from routing.router import CALIBRATION_FILE, RUNS, RouterEncoder, load_router
+from routing.router import CALIBRATION_FILE, MAX_LENGTH, RUNS, RouterEncoder, load_router
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "results" / "eval" / "shop"
@@ -137,9 +137,11 @@ def v1_actions(texts: list[str], device: Any) -> list[str]:
 def cascade_decisions(run: str, rows: list[dict[str, Any]], split: str, device: Any) -> list[RouterDecision]:
     if split == "dev":
         report = json.loads((RUNS / run / "calibration_report.json").read_text(encoding="utf-8"))
-        cal = calibration_rows()
+        config = run_config(run)
+        cal = calibration_rows(long=bool(config.get("long_copies")))
         y = np.array([LABELS.index(r["label"]) for r in cal], dtype=np.int64)
-        logits = RouterEncoder(RUNS / run / "model", device).logits([r["text"] for r in cal])
+        encoder = RouterEncoder(RUNS / run / "model", device, int(config.get("max_length", MAX_LENGTH)))
+        logits = encoder.logits([r["text"] for r in cal])
         done = crossfit_decisions(logits, y, report["chosen_calibrator"], report["chosen_alpha"], folds_for(y))
         by_id = {r["id"]: d for r, d in zip(cal, done)}
         return [guarded(by_id[r["id"]], r["text"]) for r in rows]
@@ -177,7 +179,7 @@ def main() -> int:
 
     if not args.no_v1:
         add("v1", v1_actions(texts, device))
-    encoder = RouterEncoder(RUNS / args.run / "model", device)
+    encoder = RouterEncoder(RUNS / args.run / "model", device, int(run_config(args.run).get("max_length", MAX_LENGTH)))
     for name, queries in (("encoder", texts), ("encoder, chat typing", [everyday_arabic(t) for t in texts])):
         add(name, [LABEL_ACTION[LABELS[int(i)]] for i in encoder.logits(queries).argmax(1)])
     add("knn", [LABEL_ACTION[l] for l in knn_labels(texts, device)])

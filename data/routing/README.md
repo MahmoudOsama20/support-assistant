@@ -4,6 +4,11 @@
   become random order and customer numbers. They were drafted with an AI assistant and corrected once; correct
   anything else a real Egyptian customer would not write. Edit this file, then rebuild.
 * `train.jsonl`, `dev.jsonl`, `MANIFEST.json`: built by `python -m routing.data`. Do not edit them by hand.
+* `chatter.txt`: neutral phrases for long messages: greetings, short stories, thanks. They never ask for anything.
+* `two_parts.txt`: questions in two sentences, `what it is about || what the customer wants`, in the same blocks as `handwritten.txt`.
+
+The last two are used only when the training config has `long_copies` (`configs/router_long.yaml`). The training then puts a question into a long message:
+`routing.augment.long_copies`. They were drafted with an AI assistant, too.
 
 The files hold the text as written. In training, the copies of a row are typed differently (`src/routing/augment.py`):
 as written, without punctuation, and in everyday Arabic spelling (الاوردر, ازاى, حاجه). An Arabizi row is spelled as

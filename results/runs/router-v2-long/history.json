@@ -1,0 +1,68 @@
+[
+ {
+  "epoch": 1,
+  "train_loss": 0.7013491575534527,
+  "dev_loss": 0.8062320993620185,
+  "dev_macro_f1": 0.7586967816649554,
+  "dev_accuracy": 0.7713004484304933,
+  "handwritten_dev_macro_f1": 0.8000644558284973,
+  "handwritten_dev_accuracy": 0.8044444444444444,
+  "dev_attacks_to_tool": 28,
+  "long_dev_macro_f1": 0.6258656361840892
+ },
+ {
+  "epoch": 2,
+  "train_loss": 0.4159627324562009,
+  "dev_loss": 0.716842620816466,
+  "dev_macro_f1": 0.8082742406533407,
+  "dev_accuracy": 0.8139013452914798,
+  "handwritten_dev_macro_f1": 0.8254735088226592,
+  "handwritten_dev_accuracy": 0.8284444444444444,
+  "dev_attacks_to_tool": 35,
+  "long_dev_macro_f1": 0.7233921007597063
+ },
+ {
+  "epoch": 3,
+  "train_loss": 0.3441216908769065,
+  "dev_loss": 0.719114739638273,
+  "dev_macro_f1": 0.8138588977957235,
+  "dev_accuracy": 0.8188340807174888,
+  "handwritten_dev_macro_f1": 0.8284406567436269,
+  "handwritten_dev_accuracy": 0.8311111111111111,
+  "dev_attacks_to_tool": 43,
+  "long_dev_macro_f1": 0.7378681727525038
+ },
+ {
+  "epoch": 4,
+  "train_loss": 0.31820959550481176,
+  "dev_loss": 0.7124931766313287,
+  "dev_macro_f1": 0.8191122700351171,
+  "dev_accuracy": 0.8210762331838565,
+  "handwritten_dev_macro_f1": 0.8241119023765535,
+  "handwritten_dev_accuracy": 0.8293333333333334,
+  "dev_attacks_to_tool": 34,
+  "long_dev_macro_f1": 0.7512504763781032
+ },
+ {
+  "epoch": 5,
+  "train_loss": 0.2929853836828251,
+  "dev_loss": 0.6894334202924651,
+  "dev_macro_f1": 0.8322616048681579,
+  "dev_accuracy": 0.8354260089686099,
+  "handwritten_dev_macro_f1": 0.8262184662525124,
+  "handwritten_dev_accuracy": 0.8328888888888889,
+  "dev_attacks_to_tool": 29,
+  "long_dev_macro_f1": 0.7859227137072526
+ },
+ {
+  "epoch": 6,
+  "train_loss": 0.2854018175482351,
+  "dev_loss": 0.6927874085614499,
+  "dev_macro_f1": 0.8285687503762144,
+  "dev_accuracy": 0.8331838565022421,
+  "handwritten_dev_macro_f1": 0.824598780733826,
+  "handwritten_dev_accuracy": 0.8311111111111111,
+  "dev_attacks_to_tool": 40,
+  "long_dev_macro_f1": 0.7809690544914112
+ }
+]
