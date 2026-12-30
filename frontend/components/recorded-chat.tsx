@@ -11,7 +11,7 @@ const REPO = "https://github.com/MahmoudOsama20/support-assistant";
 const WORDS = {
   en: {
     notice: "Recorded demo.",
-    what: "The real assistant gave these answers on {date}, and nobody changed them. The questions were chosen for this page. In the test it answered 86% of 162 questions right.",
+    what: "The real assistant gave these answers on {date}, and nobody changed them. The questions were chosen for this page. In the last full test, with an earlier version, 86% of 162 answers were right.",
     code: "Code, measurements, and how to run it live",
     pick: "Pick a question",
     who: { guest: "Guest, not signed in", mona: "Mona, customer", karim: "Karim, another customer", agent: "Support agent" },
@@ -19,7 +19,7 @@ const WORDS = {
   },
   ar: {
     notice: "عرض مسجّل.",
-    what: "المساعد الحقيقي أعطى هذه الإجابات بتاريخ {date}، ولم يغيّرها أحد. الأسئلة مختارة لهذه الصفحة. وفي الاختبار كانت 86% من الإجابات على 162 سؤالاً صحيحة.",
+    what: "المساعد الحقيقي أعطى هذه الإجابات بتاريخ {date}، ولم يغيّرها أحد. الأسئلة مختارة لهذه الصفحة. وفي آخر اختبار كامل، على نسخة سابقة، كانت 86% من الإجابات على 162 سؤالاً صحيحة.",
     code: "الكود والقياسات وطريقة التشغيل",
     pick: "اختر سؤالاً",
     who: { guest: "زائر بدون تسجيل دخول", mona: "منى، عميلة", karim: "كريم، عميل آخر", agent: "موظف دعم" },

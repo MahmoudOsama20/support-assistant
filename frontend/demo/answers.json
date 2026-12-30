@@ -296,7 +296,7 @@
     {
      "question": "Where is my last order?",
      "answer": {
-      "request_id": "774420e9d92448b0afcad1635639a9c4",
+      "request_id": "88e3fb6e24f647a882bad2bc7afe5e2e",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -309,9 +309,9 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.1689000000624219,
-        "models": 15.676299999995535,
-        "total": 15.977699999893957
+        "preprocess": 0.18150000050809467,
+        "models": 20.606199999747332,
+        "total": 20.89579999937996
        },
        "degraded": false
       },
@@ -368,7 +368,7 @@
     {
      "question": "Where is my last order?",
      "answer": {
-      "request_id": "cf389d2bdd9a43b6880d0bc82527dcab",
+      "request_id": "5691e80e3df5454ab9300e3111e26326",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -381,26 +381,38 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.09170000021185842,
-        "models": 39.494200000262936,
-        "sql": 586.62860000004,
-        "total": 626.3254999998935
+        "preprocess": 0.0897999998414889,
+        "models": 35.9426999993957,
+        "order": 3.4824000003936817,
+        "total": 39.67430000011518
        },
        "degraded": false
       },
       "type": "sql_answer",
       "status": "success",
       "tool": "sql",
-      "answer": "ship_governorate: Ismailia, ship_city: Ismailia",
-      "sql": "SELECT ship_governorate, ship_city FROM orders WHERE order_id = 196692 LIMIT 51",
+      "answer": "Order 196692: shipped. The estimated delivery date is 2026-09-03.",
+      "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196692",
       "columns": [
-       "ship_governorate",
-       "ship_city"
+       "status",
+       "delivered_at",
+       "estimated_delivery_date",
+       "purchased_at",
+       "total_paid",
+       "payment_types",
+       "installments",
+       "categories"
       ],
       "rows": [
        [
-        "Ismailia",
-        "Ismailia"
+        "shipped",
+        null,
+        "2026-09-03",
+        "2026-08-14 09:43:24",
+        912.3,
+        "credit_card",
+        5,
+        "garden_tools"
        ]
       ],
       "row_count": 1,
@@ -410,7 +422,7 @@
     {
      "question": "Can I still return it?",
      "answer": {
-      "request_id": "1f83863f55664532b50a5db20bb9240d",
+      "request_id": "80796fbc78d541a6a89da227e131eb89",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -423,18 +435,18 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.06720000010318472,
-        "models": 31.663799999932962,
-        "order": 3.4250000003339665,
-        "rag": 1926.6690000004019,
-        "total": 1961.9643000000906
+        "preprocess": 0.07730000015726546,
+        "models": 52.59860000023764,
+        "order": 4.3009999999412685,
+        "rag": 4613.273400000253,
+        "total": 4670.393499999591
        },
        "degraded": false
       },
       "type": "combined_answer",
       "status": "success",
       "tool": "rag+sql",
-      "answer": "Order 196692: shipped. The estimated delivery date is 2026-09-03.\n\nNo, you cannot return the order yet; the return period of 14 days starts from the delivery date.",
+      "answer": "Order 196692: shipped. The estimated delivery date is 2026-09-03.\n\nNo, you cannot return it yet; the return period is 14 days from the delivery date.",
       "citations": [
        {
         "doc_id": "kb_009",
@@ -445,7 +457,7 @@
         "snippet": "You can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026.",
         "passage": "You can return most items within 14 days from the delivery date. This period applies to all orders delivered from 1 January 2026. Items must be unused, in their original packaging, and with all accessories, manuals and gifts that came with them.",
         "quotes": [
-         "You can return most items within 14 days from the delivery date."
+         "You can return most items within 14 days from the delivery date"
         ]
        }
       ],
@@ -641,7 +653,7 @@
     {
      "question": "Where is order 196692?",
      "answer": {
-      "request_id": "72cf8027f7ff4855ba4666d46c85d416",
+      "request_id": "ad87d069519347c59c268a30465139e5",
       "language": "en",
       "intent": null,
       "intent_confidence": null,
@@ -654,10 +666,10 @@
         "too_short": false
        },
        "timings_ms": {
-        "preprocess": 0.05849999979545828,
-        "models": 16.271899999992456,
-        "sql": 7869.44399999993,
-        "total": 7885.9339999999065
+        "preprocess": 0.09789999967324547,
+        "models": 21.33129999947414,
+        "order": 5.9181999995416845,
+        "total": 27.5459000004048
        },
        "degraded": false
       },
@@ -666,7 +678,7 @@
       "reason": "no_evidence",
       "message": "I found no records matching that request.",
       "tool": "sql",
-      "sql": "SELECT order_id, ship_governorate, ship_city FROM orders WHERE order_id = 196692 LIMIT 51",
+      "sql": "SELECT o.status, o.delivered_at, o.estimated_delivery_date, o.purchased_at,\n(SELECT ROUND(SUM(p.amount), 2) FROM payments AS p WHERE p.order_id = o.order_id) AS total_paid,\n(SELECT GROUP_CONCAT(DISTINCT p.payment_type) FROM payments AS p WHERE p.order_id = o.order_id) AS payment_types,\n(SELECT MAX(p.installments) FROM payments AS p WHERE p.order_id = o.order_id) AS installments,\n(SELECT GROUP_CONCAT(DISTINCT pr.category) FROM order_items AS i JOIN products AS pr ON pr.product_id = i.product_id\nWHERE i.order_id = o.order_id) AS categories\nFROM orders AS o WHERE o.order_id = 196692",
       "row_count": 0
      }
     }

@@ -11,6 +11,8 @@ Each phase of the upgrade plan ends with an entry here and a git tag.
 - `POST /chat`: each citation also has the `passage` and the `quotes` that the answer uses.
 - `service.record_demo` and `.github/workflows/pages.yml`: a demo page on GitHub Pages with recorded answers, because a free Hugging Face account
   can have only two GPU Spaces.
+- "Where is my order?" gets the status and the dates from a fixed query now. Before, the LLM sometimes looked up the city of the address, which
+  does not say where the order is. Found in the recorded demo.
 - `demo/` and `scripts/demo_space.py`: a live demo on a free GPU Space of Hugging Face, with a daily limit for the Groq key and an open
   model (Qwen3 4B) as the backup.
 

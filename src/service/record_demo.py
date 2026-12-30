@@ -4,9 +4,12 @@
 
 Every answer is written down as it came. When the LLM's free limit is reached, the program stops and keeps what it has. The same command
 goes on from there. A new router starts a new recording.
+
+    python -m service.record_demo --again "Where is"     # only the conversations with these words, the others stay
 """
 from __future__ import annotations
 
+import argparse
 import asyncio
 import io
 import json
@@ -93,15 +96,18 @@ def write(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-async def run() -> int:
+async def run(again: str | None = None) -> int:
     os.environ.setdefault("LLM_MAX_WAIT_S", "120")  # the free limit counts per minute: wait, and do not give a short answer
     db = get_domain("shop").db_path
     users = {user.name: user for user, _ in demo_users(db)}
     release = read_release()
     head = {"router": f"{release['run']}@{release['model_id']}"}
     bundle = build_agent(with_intent=False)
-    old = json.loads(PART.read_text(encoding="utf-8")) if PART.is_file() else {}
+    source = OUT if again else PART
+    old = json.loads(source.read_text(encoding="utf-8")) if source.is_file() else {}
     done: list[dict[str, Any]] = old["conversations"] if old.get("router") == head["router"] else []
+    if again:
+        done = [c for c in done if not any(again in t["question"] for t in c["turns"])]
     plan = questions(db, users)
     try:
         ok = await record(bundle.agent, plan, users, done, lambda: write(PART, {**head, "conversations": done}))
@@ -121,7 +127,9 @@ async def run() -> int:
 def main() -> int:
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(encoding="utf-8")  # Arabic on Windows consoles
-    return asyncio.run(run())
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--again", metavar="WORDS", help="record only the conversations with these words again")
+    return asyncio.run(run(p.parse_args().again))
 
 
 if __name__ == "__main__":
