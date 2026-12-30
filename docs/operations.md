@@ -39,6 +39,8 @@ docker compose -f compose.yaml -f compose.monitoring.yaml up -d
 
 The images need about 4 GB of disk, the API image 2.2 GB. None of it is needed to run the assistant: `python -m service.serve` is enough.
 
+A support agent sees the main numbers on the ops page of the web page (`/ops`), without Docker.
+
 `logs/traces.jsonl` has one line for each request. At 50 MB it becomes `traces.jsonl.1` and a new file starts.
 
 ## One process
@@ -74,6 +76,21 @@ uv run --group mlops python -m mlops.track                  # all trainings and 
 ```
 
 A release works after the next start of the service. Upload the model first (`scripts/hf_models.py upload --run NAME`), then commit `release.json`.
+
+## The public demo
+
+`uv run python scripts/demo_space.py` makes the Space, or updates it after a change: it uploads the code, the documents, the shop database and the
+search index, and waits until the page runs. It needs `HF_TOKEN` (a write token) and `GROQ_API_KEY` in `.env`. The key becomes a secret of the
+Space. Upload a new router first (`scripts/hf_models.py upload`), because the Space fetches it from there.
+
+| Limit | Where | What happens then |
+|---|---|---|
+| 60 calls a day to Groq, for all visitors together | `DEMO_CALLS_PER_DAY`, a variable in the settings of the Space | Qwen3 4B writes the policy answers on the lent GPU; free questions about orders have to wait |
+| 2 minutes of GPU a day for a visitor, 5 with a free Hugging Face account | Hugging Face | The assistant shows the passage that fits best |
+| 6 questions a minute for one visitor | `demo/app.py` | "Please wait" |
+
+The answers to the examples are kept until the next start, so they work without any call. The Space goes to sleep after some days without
+visitors and starts again with the next one, which takes some minutes. Not measured: the quality of the answers of Qwen3 4B.
 
 ## Load test
 

@@ -30,6 +30,7 @@ from service.accounts import AccountStore
 from service.auth import Auth, LoginRefused, LoginRequest, NotSignedIn
 from service.limits import Limits
 from service.metrics import Metrics
+from service.ops import last_drift, overview, tail
 from service.settings import Settings, get_settings
 from service.trace_log import TraceWriter, build_record
 from service.tracing import start_tracing
@@ -249,6 +250,22 @@ def create_app(
         except NotSignedIn:
             return JSONResponse({"code": "unauthorized", "message": SIGN_IN_AGAIN}, status_code=401)
         return JSONResponse({"user": user and {"name": user.name, "role": user.role}}, headers={"Cache-Control": "no-store"})
+
+    @app.get("/ops")
+    async def ops(authorization: Annotated[str | None, Header()] = None) -> JSONResponse:
+        """Numbers for the ops page. Support agents only: the list shows when customers write and what they need."""
+        try:
+            user = auth.user_of(authorization)
+        except NotSignedIn:
+            user = None
+        if user is None or user.role != "agent":
+            code, message = (401, SIGN_IN_AGAIN) if user is None else (403, "Only a support agent can see this.")
+            return JSONResponse({"code": "unauthorized", "message": message}, status_code=code)
+        resilient = getattr(app.state.bundle, "resilient", None)
+        requests, drift = await asyncio.to_thread(lambda: (overview(tail(trace.path)), last_drift(trace.path.with_name("drift.json"))))
+        now = {"ready": bool(app.state.ready), "llm": resilient.breaker.state if resilient else None, "active": limits.active,
+               "mode": mode, **app.state.versions}
+        return JSONResponse({"now": now, **requests, "drift": drift}, headers={"Cache-Control": "no-store"})
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request,

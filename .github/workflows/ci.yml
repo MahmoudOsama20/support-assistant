@@ -30,7 +30,7 @@ jobs:
         run: uv sync --frozen --extra cpu
 
       - name: Ruff
-        run: uv run ruff check --output-format=github src tests scripts
+        run: uv run ruff check --output-format=github src tests scripts demo
 
       - name: mypy
         run: uv run mypy src scripts

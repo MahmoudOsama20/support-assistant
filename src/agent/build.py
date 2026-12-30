@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import os
 import time
 from collections.abc import Callable
@@ -10,6 +11,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING
+
+import httpx
 
 from agent.core import AgentConfig, NewestOrders, OrderTool, SupportAgent, Tool
 from domains import DEFAULT_DOMAIN, get_domain
@@ -56,7 +59,8 @@ def build_rag_tool(retriever: HybridRetriever, llm: LLMLike, *, tau: float = DEF
     async def rag_tool(query: str, language: str, *, facts: str = "") -> RagOutcome:
         """``facts``: the facts of the order that the question is about, for the LLM."""
         query = name_last_year(query, today)
-        res, total_ms = await asyncio.get_running_loop().run_in_executor(searcher, search, query, time.perf_counter())
+        with_context = contextvars.copy_context().run  # a trace needs it: the search belongs to this request
+        res, total_ms = await asyncio.get_running_loop().run_in_executor(searcher, with_context, search, query, time.perf_counter())
         ctx = build_context(res.final, query, tau=tau)
         outcome = await answer_question(query, ctx, llm, assistant_role=assistant_role, facts=facts)
         if isinstance(outcome, RagOutcome):
@@ -115,11 +119,14 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
                 db_path: Path | None = None, device: str | None = None, with_intent: bool = True,
                 today: date | None = None, router: str | None = None, router_run: str = DEFAULT_RUN,
                 search_models: str = "auto", resilient: bool = False,
-                observe: Callable[[LLMCall], None] | None = None) -> AgentBundle:
+                observe: Callable[[LLMCall], None] | None = None,
+                transport: httpx.AsyncBaseTransport | None = None,
+                backup_transport: httpx.AsyncBaseTransport | None = None) -> AgentBundle:
     """Wire the real models for one domain pack. ``db_path``, ``today`` and ``router`` default to the pack's own.
     ``router="v2"`` uses results/runs/<router_run> (package ``routing``), trained for the shop domain only.
     ``resilient``: for the service, with the circuit breaker and the backup LLM (llm.fallback). An evaluation leaves it out, so
-    the answers of two models never mix in one score."""
+    the answers of two models never mix in one score.
+    ``transport`` and ``backup_transport``: another way to the first LLM and to the backup, used by the public demo."""
     pack = get_domain(domain)
     router = router or pack.router
     if router not in ("v1", "v2"):
@@ -165,8 +172,9 @@ def build_agent(*, config: AgentConfig | None = None, domain: str = DEFAULT_DOMA
     v2 = load_router(RUNS / router_run, dev) if router == "v2" else None
 
     backup = backup_settings(os.environ.get) if resilient else None  # the clients come last, so a failed load leaks nothing
-    llm = LLMClient(with_backup(settings) if backup else settings, cache_dir=DEFAULT_CACHE_DIR, observe=observe)
-    safe = ResilientLLM(llm, LLMClient(backup, cache_dir=DEFAULT_CACHE_DIR, observe=observe) if backup else None) if resilient else None
+    llm = LLMClient(with_backup(settings) if backup else settings, cache_dir=DEFAULT_CACHE_DIR, observe=observe, transport=transport)
+    second = LLMClient(backup, cache_dir=DEFAULT_CACHE_DIR, observe=observe, transport=backup_transport) if backup else None
+    safe = ResilientLLM(llm, second) if resilient else None
     if v2 is not None:
         v2.llm_router = LLMRouter(safe or llm)
     agent = SupportAgent(

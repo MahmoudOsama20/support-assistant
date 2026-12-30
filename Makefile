@@ -52,10 +52,10 @@ report:  ## docs/report/phase1_baseline.md and full_test.md from the result file
 	uv run python -m eval.full_report
 
 lint:  ## Ruff lint (includes import sorting)
-	uv run ruff check src tests scripts
+	uv run ruff check src tests scripts demo
 
 format:  ## Auto-fix lint issues
-	uv run ruff check --fix src tests scripts
+	uv run ruff check --fix src tests scripts demo
 
 typecheck:  ## mypy (strict on agent, rag, sqltool, service, llm)
 	uv run mypy src scripts

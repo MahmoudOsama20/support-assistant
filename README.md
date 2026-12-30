@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/MahmoudOsama20/support-assistant/actions/workflows/ci.yml)
 
+<!-- the link to the live demo comes here -->
+
 > `main` is being upgraded in phases; see `CHANGELOG.md`.
 
 AI Engineer take-home. A fine-tuned intent classifier (Part A) and an async service (Parts B-D) that routes each request to hybrid RAG with citations, a safe read-only SQL tool, a clarification or a refusal.
@@ -196,34 +198,29 @@ python -m agent.ask_agent --customer 9520 "Where is my last order?"
 python -m service.trace_stats --exclude-cached              # p50/p95 per route
 ```
 
-Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`), `GET /livez` and `GET /readyz` (for Docker), and `GET /metrics` (Prometheus). Too many questions in a short time get status 429 with `Retry-After`. CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
+Endpoints: `POST /login` (`{"name": "...", "password": "..."}`) returns a token for the header `Authorization: Bearer ...`, and `GET /me` says who it belongs to. `POST /chat` (`{"query": "..."}`, 1-2000 chars, and an optional `conversation_id`: with the same id the assistant remembers the earlier messages for an hour), `GET /health` (reports `mode`: `full` or `demo-stub`), `GET /livez` and `GET /readyz` (for Docker), `GET /metrics` (Prometheus), and `GET /ops` (numbers for the ops page, for support agents only). Too many questions in a short time get status 429 with `Retry-After`. CORS allows only the origins in `CORS_ORIGINS` (default: the local Next.js dev server). Response types: `rag_answer`, `sql_answer`, `clarification`, `refusal`, `error`, and with router v2 also `combined_answer` and `handoff`. Every response carries a `request_id` (also the `X-Request-ID` header).
 
-## Web UI (Next.js + TypeScript + Tailwind CSS)
+## Web page
 
-A complete, production-style web interface is provided in the `frontend/` directory with full English & Arabic (RTL) support, interactive citations, structured SQL tables, developer inspection panel, and theme customization.
-
-### Start the Web UI
-
-```powershell
+```cmd
 cd frontend
-npm install
-npm run dev        # http://localhost:3000
+npm ci
+npm run dev
 ```
 
-Configure backend connectivity in `frontend/.env.local`:
-```
-BACKEND_URL=http://127.0.0.1:8000
-```
+http://localhost:3000 has the chat in English and Arabic: sign-in, sources with the words that the answer is based on, and database rows as a
+table. A support agent also gets the ops page (`/ops`): requests, errors and times, the decisions of the router, the time of each step, and the
+last drift check. About 1,000 lines, and only Next.js and React at runtime: `frontend/README.md`.
 
-Run frontend quality checks:
-```powershell
-npm run test         # Vitest
-npm run type-check   # strict TypeScript passing
-npm run lint         # ESLint passing (0 errors, 0 warnings)
-npm run build        # Production Next.js build
-```
+![The ops page](docs/report/img/phase6_ops.png)
 
-Full frontend documentation, architecture, and deployment guide: `frontend/README.md`.
+The ops page after 226 practice questions, a third of them long. The router, the search and the database are real, the language model is a stand-in here.
+
+## Public demo
+
+`demo/` is a page for a free GPU Space of Hugging Face ("ZeroGPU") with the same assistant. The free Groq key answers 60 calls a day there. After
+that an open model writes the policy answers on a GPU that Hugging Face lends for some seconds, and it never writes SQL. One command makes or
+updates the Space: `uv run python scripts/demo_space.py`. More: `docs/operations.md`.
 
 ## Docker
 
@@ -240,7 +237,7 @@ CPU image. Models are not baked in. The DB and the classifiers are mounted read-
 
 ```powershell
 uv run pytest                    # fast suite, no models or API keys
-uv run ruff check src tests scripts
+uv run ruff check src tests scripts demo
 uv run mypy src scripts          # strict on agent, rag, sqltool, service, llm
 uv run pre-commit install        # run ruff and basic checks on every commit
 ```
@@ -269,7 +266,7 @@ python -m classifier.train --config configs/classifier_e5small.yaml --run-name e
 
 ## Layout
 
-`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/mlops` drift check, quality check, release, MLflow. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings and tracing. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
+`src/classifier` Part A. `src/kb`, `src/rag` knowledge base and retrieval. `src/sqltool` SQL tool. `src/route` v1 routing data and model. `src/routing` router v2. `src/mlops` drift check, quality check, release, MLflow. `src/agent` policy, core, builder, schemas. `src/service` FastAPI, settings, limits, metrics, tracing and the numbers of the ops page. `frontend/` the web page. `demo/` the public demo. `src/eval` evaluation. `data/kb`, `data/route`, `data/eval` tracked data; `results/` metrics. `docs/` reports and production note.
 
 ## Assumptions and limitations
 
